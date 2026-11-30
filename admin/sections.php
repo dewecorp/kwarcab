@@ -1,6 +1,39 @@
 <?php declare(strict_types=1); Auth::requireRole(['administrator','editor']); $title='Section Builder';
 $types = ['hero'=>['Hero','fa-panorama'],'carousel'=>['Carousel','fa-clone'],'carousel-berita'=>['Carousel Berita','fa-clone'],'kategori-berita'=>['Kategori Berita','fa-tags'],'countdown'=>['Countdown Timer','fa-clock'],'image'=>['Image','fa-image'],'video'=>['Video','fa-video'],'audio'=>['Audio','fa-music'],'html'=>['Custom HTML','fa-code'],'sambutan'=>['Sambutan','fa-user-tie'],'statistik'=>['Statistik','fa-chart-simple'],'berita'=>['Berita','fa-newspaper'],'agenda'=>['Agenda','fa-calendar-days'],'pengumuman'=>['Pengumuman','fa-bullhorn'],'galeri'=>['Galeri','fa-images'],'guru'=>['Guru','fa-chalkboard-user'],'prestasi'=>['Prestasi','fa-trophy'],'ekskul'=>['Ekskul','fa-futbol'],'cta'=>['CTA','fa-bullhorn']];
-$styles = ['default'=>'Default','card'=>'Card','minimal'=>'Minimal','gradient'=>'Grad Emerald','sunset'=>'Grad Sunset','ocean'=>'Grad Ocean','dark'=>'Dark','glass'=>'Glass','bordered'=>'Bordered','outline'=>'Outline','glow'=>'Glow','band'=>'Band','soft'=>'Soft','emerald-soft'=>'Emerald Soft','shadow'=>'Shadow'];
+$styles = [
+  'default' => 'Default (Polos)',
+  'card' => 'Card (Kartu)',
+  'minimal' => 'Minimal (Top Bar)',
+  'gradient' => 'Grad Emerald',
+  'sunset' => 'Grad Sunset',
+  'ocean' => 'Grad Ocean',
+  'dark' => 'Dark (Gelap)',
+  'glass' => 'Glass (Kaca)',
+  'bordered' => 'Bordered (Bingkai)',
+  'outline' => 'Outline (Putus)',
+  'glow' => 'Glow (Bercahaya)',
+  'band' => 'Band (Pita Bar)',
+  'soft' => 'Soft (Abu Lembut)',
+  'emerald-soft' => 'Emerald Soft',
+  'shadow' => 'Shadow (Bayangan)'
+];
+$stylePreviewHtml = [
+  'default' => '<div class="w-full h-full flex flex-col justify-center px-1.5 gap-1 opacity-70"><div class="h-1 bg-slate-400 rounded w-4/5"></div><div class="h-0.5 bg-slate-300 rounded w-1/2"></div></div>',
+  'card' => '<div class="w-full h-full bg-white rounded border border-slate-300 shadow-sm flex flex-col justify-center px-1.5 gap-1"><div class="h-1 bg-slate-700 rounded w-4/5"></div><div class="h-0.5 bg-slate-400 rounded w-1/2"></div></div>',
+  'minimal' => '<div class="w-full h-full bg-white border-t-2 border-emerald-500 rounded-b flex flex-col justify-center px-1.5 gap-1 shadow-2xs"><div class="h-1 bg-slate-700 rounded w-4/5"></div><div class="h-0.5 bg-slate-300 rounded w-1/2"></div></div>',
+  'gradient' => '<div class="w-full h-full rounded bg-gradient-to-r from-emerald-600 to-teal-500 shadow-sm flex flex-col justify-center px-1.5 gap-1"><div class="h-1 bg-white rounded w-4/5"></div><div class="h-0.5 bg-white/70 rounded w-1/2"></div></div>',
+  'sunset' => '<div class="w-full h-full rounded bg-gradient-to-r from-orange-500 to-rose-500 shadow-sm flex flex-col justify-center px-1.5 gap-1"><div class="h-1 bg-white rounded w-4/5"></div><div class="h-0.5 bg-white/70 rounded w-1/2"></div></div>',
+  'ocean' => '<div class="w-full h-full rounded bg-gradient-to-r from-sky-600 to-indigo-600 shadow-sm flex flex-col justify-center px-1.5 gap-1"><div class="h-1 bg-white rounded w-4/5"></div><div class="h-0.5 bg-white/70 rounded w-1/2"></div></div>',
+  'dark' => '<div class="w-full h-full rounded bg-slate-900 border border-slate-700 shadow-sm flex flex-col justify-center px-1.5 gap-1"><div class="h-1 bg-white rounded w-4/5"></div><div class="h-0.5 bg-slate-400 rounded w-1/2"></div></div>',
+  'glass' => '<div class="w-full h-full rounded border border-white/90 bg-white/60 backdrop-blur shadow-sm flex flex-col justify-center px-1.5 gap-1 relative overflow-hidden"><span class="absolute -right-1 -bottom-1 w-3.5 h-3.5 rounded-full bg-emerald-400/40"></span><span class="absolute left-1 -top-1 w-2.5 h-2.5 rounded-full bg-sky-400/30"></span><div class="h-1 bg-slate-700 rounded w-4/5 relative z-10"></div><div class="h-0.5 bg-slate-400 rounded w-1/2 relative z-10"></div></div>',
+  'bordered' => '<div class="w-full h-full rounded border-2 border-emerald-500 bg-emerald-50/50 flex flex-col justify-center px-1.5 gap-1"><div class="h-1 bg-emerald-700 rounded w-4/5"></div><div class="h-0.5 bg-emerald-500 rounded w-1/2"></div></div>',
+  'outline' => '<div class="w-full h-full rounded border-2 border-dashed border-slate-400 bg-white flex flex-col justify-center px-1.5 gap-1"><div class="h-1 bg-slate-600 rounded w-4/5"></div><div class="h-0.5 bg-slate-400 rounded w-1/2"></div></div>',
+  'glow' => '<div class="w-full h-full rounded bg-white border border-emerald-300 shadow-[0_0_8px_rgba(16,185,129,0.7)] flex flex-col justify-center px-1.5 gap-1"><div class="h-1 bg-emerald-800 rounded w-4/5"></div><div class="h-0.5 bg-emerald-500 rounded w-1/2"></div></div>',
+  'band' => '<div class="w-full h-full bg-white border-y-2 border-emerald-600 flex flex-col justify-center px-1.5 gap-1"><div class="h-1 bg-slate-700 rounded w-4/5"></div><div class="h-0.5 bg-slate-300 rounded w-1/2"></div></div>',
+  'soft' => '<div class="w-full h-full rounded-lg bg-slate-200/90 border border-slate-300/50 flex flex-col justify-center px-1.5 gap-1"><div class="h-1 bg-slate-600 rounded w-4/5"></div><div class="h-0.5 bg-slate-400 rounded w-1/2"></div></div>',
+  'emerald-soft' => '<div class="w-full h-full rounded-lg bg-emerald-100 border border-emerald-200 flex flex-col justify-center px-1.5 gap-1"><div class="h-1 bg-emerald-800 rounded w-4/5"></div><div class="h-0.5 bg-emerald-500 rounded w-1/2"></div></div>',
+  'shadow' => '<div class="w-full h-full rounded bg-white border border-slate-100 shadow-[0_4px_10px_-1px_rgba(0,0,0,0.35)] flex flex-col justify-center px-1.5 gap-1"><div class="h-1 bg-slate-800 rounded w-4/5"></div><div class="h-0.5 bg-slate-400 rounded w-1/2"></div></div>'
+];
 $stylePrev = ['default'=>'#f1f5f9','card'=>'#ffffff','minimal'=>'#f8fafc','gradient'=>'linear-gradient(90deg,#059669,#14b8a6)','sunset'=>'linear-gradient(90deg,#f97316,#f43f5e)','ocean'=>'linear-gradient(90deg,#0284c7,#4f46e5)','dark'=>'#0f172a','glass'=>'linear-gradient(90deg,#e2e8f080,#f8fafc80)','bordered'=>'#ecfdf5','outline'=>'#ecfdf5','glow'=>'#ffffff','band'=>'#059669','soft'=>'#f8fafc','emerald-soft'=>'#ecfdf5','shadow'=>'#ffffff'];
 $bgs = ['white'=>'Putih','slate'=>'Slate','emerald-soft'=>'Emerald muda','emerald'=>'Emerald','dark'=>'Gelap','gradient-emerald'=>'Grad Emerald','gradient-indigo'=>'Grad Indigo','gradient-sunset'=>'Grad Sunset','gradient-ocean'=>'Grad Ocean','transparent'=>'Transparan'];
 $bgPrev = ['white'=>'#ffffff','slate'=>'#f1f5f9','emerald-soft'=>'#d1fae5','emerald'=>'#047857','dark'=>'#0f172a','gradient-emerald'=>'linear-gradient(90deg,#059669,#14b8a6)','gradient-indigo'=>'linear-gradient(90deg,#4f46e5,#8b5cf6)','gradient-sunset'=>'linear-gradient(90deg,#f97316,#f43f5e)','gradient-ocean'=>'linear-gradient(90deg,#0284c7,#4f46e5)','transparent'=>'repeating-conic-gradient(#e5e7eb 0 25%,#fff 0 50%) 0 0/16px 16px'];
@@ -190,6 +223,13 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
       $ctaAlign=in_array($_POST['cta_align']??'center',['left','center'],true)?$_POST['cta_align']:'center';
       $bjT=['cta_bg'=>$ctaBg,'cta_style'=>$ctaStyle,'cta_btn'=>$ctaBtn,'cta_btn_hover'=>$ctaHover,'cta_align'=>$ctaAlign]; if(!empty($buttonsJson)){ $jb2=json_decode($buttonsJson,true); if(is_array($jb2))$bjT=array_merge($jb2,$bjT); } $buttonsJson=json_encode($bjT);
     }
+    if(in_array($stype,['prestasi'],true)){
+      $cardColor=in_array($_POST['card_color']??'amber',['theme','amber','emerald','ocean','royal','violet','rose','cyan','midnight','custom'],true)?$_POST['card_color']:'amber';
+      $cardCustom=trim((string)($_POST['card_color_custom']??''));
+      $bjP=['card_color'=>$cardColor,'card_color_custom'=>$cardCustom];
+      if(!empty($buttonsJson)){ $jb2=json_decode($buttonsJson,true); if(is_array($jb2))$bjP=array_merge($jb2,$bjP); }
+      $buttonsJson=json_encode($bjP);
+    }
     $imgFx=$_POST['img_fx'] ?? 'none';
     $imgSizeOpts=array_keys(['thumb'=>1,'sm'=>1,'md'=>1,'lg'=>1,'full'=>1,'orig'=>1,'lead'=>1,'wide'=>1,'banner'=>1,'ads'=>1,'sq'=>1,'port'=>1,'story'=>1,'custom'=>1]);
     $imgSize=in_array($_POST['img_size']??'full',$imgSizeOpts,true)?$_POST['img_size']:'full';
@@ -368,29 +408,6 @@ $limitLabel = ['carousel' => 'Jumlah slide', 'berita' => 'Jumlah berita', 'carou
 ?>
 <div data-pane="konten" class="grid gap-2">
 <input type="hidden" name="type" id="f_type" value="<?= Helper::e($edit['type'] ?? ($_GET['new_type'] ?? 'custom')) ?>">
-<?php $curAlign = (!empty($edit) && in_array($edit['align'] ?? '', ['left', 'right', 'center'], true)) ? $edit['align'] : 'left'; ?>
-<div class="border-2 border-emerald-300/80 rounded-2xl p-3 bg-gradient-to-br from-emerald-50/70 to-teal-50/40 grid gap-2 shadow-sm" data-f="hero_align_box"<?= in_array($curType, ['hero', 'carousel'], true) ? '' : ' style="display:none"' ?>>
-  <div class="flex items-center justify-between">
-    <p class="text-xs font-bold text-slate-800"><i class="fa fa-arrows-left-right text-emerald-600 mr-1.5"></i>Letak Narasi Singkat Hero</p>
-    <span class="text-[10px] text-emerald-800 bg-emerald-200/80 font-bold px-2 py-0.5 rounded-full uppercase tracking-wider">Atur Posisi</span>
-  </div>
-  <p class="text-[11px] text-slate-600">Pilih tata letak narasi (judul, deskripsi narasi singkat & tombol) di samping kanan atau kiri:</p>
-  <div class="grid grid-cols-2 gap-2" id="heroAlignPick">
-    <button type="button" data-hpos="left" class="hero-pos-btn border rounded-xl p-2.5 text-left transition bg-white <?= $curAlign === 'left' ? 'ring-2 ring-emerald-500 border-emerald-500 bg-emerald-50/80 shadow-sm' : 'hover:border-emerald-300' ?>">
-      <div class="flex items-center gap-1.5 font-bold text-xs text-slate-800">
-        <i class="fa fa-arrow-left text-emerald-600"></i> Di Samping Kiri
-      </div>
-      <p class="text-[10px] text-slate-500 mt-1 leading-tight">Narasi di samping kiri, foto di samping kanan</p>
-    </button>
-    <button type="button" data-hpos="right" class="hero-pos-btn border rounded-xl p-2.5 text-left transition bg-white <?= $curAlign === 'right' ? 'ring-2 ring-emerald-500 border-emerald-500 bg-emerald-50/80 shadow-sm' : 'hover:border-emerald-300' ?>">
-      <div class="flex items-center gap-1.5 font-bold text-xs text-slate-800">
-        <i class="fa fa-arrow-right text-emerald-600"></i> Di Samping Kanan
-      </div>
-      <p class="text-[10px] text-slate-500 mt-1 leading-tight">Narasi di samping kanan, foto di samping kiri</p>
-    </button>
-  </div>
-  <input type="hidden" name="hero_align" id="heroAlignInput" value="<?= Helper::e($curAlign) ?>">
-</div>
 <label class="grid gap-1" data-f="title">Judul<textarea name="title" rows="2" class="border rounded-lg p-2 leading-snug resize-y"><?= Helper::e($edit['title'] ?? '') ?></textarea></label>
 <label class="grid gap-1" data-f="subtitle"<?= $showSubtitle ? '' : ' style="display:none"' ?>><span id="subLabel">Subjudul / Narasi Singkat</span><textarea name="subtitle" rows="4" class="border rounded-lg p-2 leading-relaxed resize-y"><?= Helper::e($edit['subtitle'] ?? '') ?></textarea></label>
 <label class="grid gap-1" data-f="content"<?= $showContent ? '' : ' style="display:none"' ?>>Konten / HTML<textarea name="content" rows="3" class="border rounded-lg p-2 font-mono text-xs"><?= Helper::e($edit['content'] ?? '') ?></textarea></label>
@@ -475,13 +492,75 @@ $limitLabel = ['carousel' => 'Jumlah slide', 'berita' => 'Jumlah berita', 'carou
 </div>
 </div>
 <div data-pane="gaya" class="hidden grid gap-2">
+<?php $curAlign = (!empty($edit) && in_array($edit['align'] ?? '', ['left', 'right', 'center'], true)) ? $edit['align'] : 'left'; ?>
+<div class="border-2 border-emerald-300/80 rounded-2xl p-3 bg-gradient-to-br from-emerald-50/70 to-teal-50/40 grid gap-2 shadow-sm" data-f="hero_align_box"<?= in_array($curType, ['hero', 'carousel'], true) ? '' : ' style="display:none"' ?>>
+  <div class="flex items-center justify-between">
+    <p class="text-xs font-bold text-slate-800"><i class="fa fa-arrows-left-right text-emerald-600 mr-1.5"></i>Letak Narasi Singkat Hero</p>
+    <span class="text-[10px] text-emerald-800 bg-emerald-200/80 font-bold px-2 py-0.5 rounded-full uppercase tracking-wider">Atur Posisi</span>
+  </div>
+  <p class="text-[11px] text-slate-600">Pilih tata letak narasi (judul, deskripsi narasi singkat & tombol) di samping kanan atau kiri:</p>
+  <div class="grid grid-cols-2 gap-2" id="heroAlignPick">
+    <button type="button" data-hpos="left" class="hero-pos-btn border rounded-xl p-2.5 text-left transition bg-white <?= $curAlign === 'left' ? 'ring-2 ring-emerald-500 border-emerald-500 bg-emerald-50/80 shadow-sm' : 'hover:border-emerald-300' ?>">
+      <div class="flex items-center gap-1.5 font-bold text-xs text-slate-800">
+        <i class="fa fa-arrow-left text-emerald-600"></i> Di Samping Kiri
+      </div>
+      <p class="text-[10px] text-slate-500 mt-1 leading-tight">Narasi di samping kiri, foto di samping kanan</p>
+    </button>
+    <button type="button" data-hpos="right" class="hero-pos-btn border rounded-xl p-2.5 text-left transition bg-white <?= $curAlign === 'right' ? 'ring-2 ring-emerald-500 border-emerald-500 bg-emerald-50/80 shadow-sm' : 'hover:border-emerald-300' ?>">
+      <div class="flex items-center gap-1.5 font-bold text-xs text-slate-800">
+        <i class="fa fa-arrow-right text-emerald-600"></i> Di Samping Kanan
+      </div>
+      <p class="text-[10px] text-slate-500 mt-1 leading-tight">Narasi di samping kanan, foto di samping kiri</p>
+    </button>
+  </div>
+  <input type="hidden" name="hero_align" id="heroAlignInput" value="<?= Helper::e($curAlign) ?>">
+</div>
 <div data-f="gridpick"<?= $showGrid ? '' : ' style="display:none"' ?>>
 <p class="text-xs font-bold uppercase text-slate-400">Gaya Grid <span class="font-normal normal-case text-slate-400">(Berita, Kategori Berita, Ekskul, Prestasi, Guru, Galeri)</span></p>
 <div class="grid grid-cols-2 gap-1.5" data-gridpick>
 <?php $gridPrev=['cards-2'=>'▦▦','cards-3'=>'▦▦▦','cards-4'=>'▦▦▦▦','featured'=>'▦▤','magazine'=>'▦▦','masonry'=>'▦','horizontal'=>'▤','timeline'=>'⋮','list'=>'☰','overlay'=>'▣','minimal'=>'―']; $gridOpts=$grids; foreach($gridOpts as $k=>$l): ?><button type="button" data-grid="<?= $k ?>" class="gridpick border rounded-lg p-1.5 text-center <?= ($edit['grid'] ?? 'cards-3') === $k ? 'ring-2 ring-emerald-500 border-emerald-500' : '' ?>"><span class="block text-xl leading-none"><?= $gridPrev[$k] ?? '▦' ?></span><span class="text-[10px] leading-tight block mt-1"><?= $l ?></span></button><?php endforeach; ?>
 </div><input type="hidden" name="grid" value="<?= Helper::e($edit['grid'] ?? 'cards-3') ?>">
 </div>
- <?php $showGal=in_array($curType,['galeri'],true); $galAnim=in_array($edit['img_fx']??'none',['marquee','marquee-alt'],true)?$edit['img_fx']:'none'; $galBubble=($edit['img_hover']??'none')==='bubble'; $galSpRaw=$edit['img_size']??'normal'; $galSpeed=strtok($galSpRaw,'|')?:'normal'; if(!in_array($galSpeed,['slow','normal','fast'],true))$galSpeed='normal'; $galPh=explode('|',$galSpRaw)[1]??'md'; if(!in_array($galPh,['sm','md','lg'],true))$galPh='md'; ?>
+<?php
+$bjP = json_decode((string)($edit['buttons_json'] ?? ''), true);
+$curPresColor = (is_array($bjP) && !empty($bjP['card_color'])) ? $bjP['card_color'] : 'amber';
+$curPresCustom = (is_array($bjP) && !empty($bjP['card_color_custom'])) ? $bjP['card_color_custom'] : '#059669';
+$presColorOpts = [
+  'theme' => ['Ikuti Tema', 'linear-gradient(135deg, var(--school-primary, #059669), var(--school-accent, #f59e0b))', 'Otomatis ikut tema'],
+  'amber' => ['Emas / Amber', 'linear-gradient(135deg, #fbbf24, #f97316)', 'Klasik juara'],
+  'emerald' => ['Emerald Hijau', 'linear-gradient(135deg, #10b981, #0d9488)', 'Segar & islami'],
+  'ocean' => ['Ocean Biru', 'linear-gradient(135deg, #0ea5e9, #2563eb)', 'Biru cerah'],
+  'royal' => ['Royal Indigo', 'linear-gradient(135deg, #6366f1, #7c3aed)', 'Berwibawa'],
+  'violet' => ['Violet Ungu', 'linear-gradient(135deg, #a855f7, #c026d3)', 'Kreatif elegan'],
+  'rose' => ['Rose Merah', 'linear-gradient(135deg, #f43f5e, #db2777)', 'Semangat'],
+  'cyan' => ['Cyan Tosca', 'linear-gradient(135deg, #06b6d4, #14b8a6)', 'Modern dinamis'],
+  'midnight' => ['Midnight Gelap', 'linear-gradient(135deg, #334155, #0f172a)', 'Premium gelap'],
+  'custom' => ['Warna Custom', $curPresCustom, 'Bebas tentukan']
+];
+?>
+<div data-f="prestasi_card_box"<?= ($curType === 'prestasi') ? '' : ' style="display:none"' ?> class="border-2 border-amber-300/80 rounded-2xl p-3 bg-gradient-to-br from-amber-50/70 to-orange-50/40 grid gap-2 shadow-sm">
+  <div class="flex items-center justify-between">
+    <p class="text-xs font-bold text-slate-800"><i class="fa fa-palette text-amber-500 mr-1.5"></i>Warna Header Kartu Prestasi</p>
+    <span class="text-[10px] text-amber-800 bg-amber-200/80 font-bold px-2 py-0.5 rounded-full uppercase tracking-wider">Pilihan Warna</span>
+  </div>
+  <p class="text-[11px] text-slate-600">Pilih warna header kartu prestasi agar serasi dengan background section:</p>
+  <div class="grid grid-cols-2 gap-1.5" id="presColorList">
+    <?php foreach($presColorOpts as $k => $c): ?>
+      <button type="button" data-prescolor="<?= $k ?>" class="pres-color-btn border rounded-xl p-2 text-left transition bg-white <?= $curPresColor === $k ? 'ring-2 ring-amber-500 border-amber-500 bg-amber-50/80 shadow-sm' : 'hover:border-amber-300' ?>">
+        <span class="block h-6 rounded-lg mb-1 border border-slate-200/60" style="background: <?= $c[1] ?>"></span>
+        <b class="block text-[11px] text-slate-800 leading-tight"><?= $c[0] ?></b>
+        <span class="block text-[9px] text-slate-500 leading-tight mt-0.5 truncate"><?= $c[2] ?></span>
+      </button>
+    <?php endforeach; ?>
+  </div>
+  <input type="hidden" name="card_color" id="presColorInput" value="<?= Helper::e($curPresColor) ?>">
+  <div id="presCustomColorBox" class="flex items-center gap-2 pt-1 border-t border-amber-200/60 <?= $curPresColor === 'custom' ? '' : 'hidden' ?>">
+    <label class="text-xs font-semibold text-slate-700 shrink-0">Pilih Warna Hex:</label>
+    <input type="color" name="card_color_custom" id="presCustomColorInp" value="<?= Helper::e($curPresCustom) ?>" class="h-8 w-12 rounded border p-0.5 cursor-pointer bg-white">
+    <span class="text-xs font-mono text-slate-600" id="presCustomColorVal"><?= Helper::e($curPresCustom) ?></span>
+  </div>
+</div>
+ <?php $showGal=in_array($curType,['galeri'],true); $galAnim=(!empty($edit)&&in_array($edit['img_fx']??'none',['marquee','marquee-alt'],true))?$edit['img_fx']:'none'; $galBubble=(!empty($edit['img_hover'])&&$edit['img_hover']==='bubble'); $galSpRaw=(!empty($edit['img_size']))?$edit['img_size']:'normal'; $galSpeed=strtok($galSpRaw,'|')?:'normal'; if(!in_array($galSpeed,['slow','normal','fast'],true))$galSpeed='normal'; $galPh=explode('|',$galSpRaw)[1]??'md'; if(!in_array($galPh,['sm','md','lg'],true))$galPh='md'; ?>
 <div data-f="galanim"<?= $showGal?'':' style="display:none"' ?>>
 <p class="text-xs font-bold uppercase text-slate-400">Animasi Galeri <span class="font-normal normal-case text-slate-400">(Berjalan & Gelembung)</span></p>
 <div class="grid grid-cols-3 gap-1.5">
@@ -495,7 +574,7 @@ $limitLabel = ['carousel' => 'Jumlah slide', 'berita' => 'Jumlah berita', 'carou
 <?php foreach(['sm'=>'Kecil (h-32)','md'=>'Sedang (h-40)','lg'=>'Besar (h-56)'] as $k=>$l): ?><button type="button" data-galphoto="<?= $k ?>" class="galphotopick border rounded-lg p-1.5 text-center <?= $galPh===$k?'ring-2 ring-emerald-500 border-emerald-500':'' ?>"><span class="text-[10px] leading-tight block"><?= $l ?></span></button><?php endforeach; ?>
 </div><input type="hidden" name="gal_photo" value="<?= Helper::e($galPh) ?>">
 </div>
-<?php $showWelcome=($curType==='sambutan'); $wPos=in_array($edit['grid']??'left',['left','right','top'],true)?$edit['grid']:'left'; $rawWPhoto=trim((string)($edit['img_size']??'rounded')); if($rawWPhoto===''||$rawWPhoto==='full')$rawWPhoto='rounded'; $wPhoto=in_array($rawWPhoto,['kotak','rounded','bulat','lingkaran','kartu','bingkai'],true)?$rawWPhoto:'rounded'; $wText='default'; try{ $bjW=json_decode((string)($edit['buttons_json']??''),true); if(is_array($bjW)&&!empty($bjW['wtext']))$wText=$bjW['wtext']; }catch(Throwable){} if(!in_array($wText,['default','card','quote','center'],true))$wText='default'; ?>
+<?php $showWelcome=($curType==='sambutan'); $wPos=(!empty($edit)&&in_array($edit['grid']??'',['left','right','top'],true))?$edit['grid']:'left'; $rawWPhoto=trim((string)(!empty($edit['img_size'])?$edit['img_size']:'rounded')); if($rawWPhoto===''||$rawWPhoto==='full')$rawWPhoto='rounded'; $wPhoto=in_array($rawWPhoto,['kotak','rounded','bulat','lingkaran','kartu','bingkai'],true)?$rawWPhoto:'rounded'; $wText='default'; try{ $bjW=json_decode((string)(!empty($edit['buttons_json'])?$edit['buttons_json']:''),true); if(is_array($bjW)&&!empty($bjW['wtext']))$wText=$bjW['wtext']; }catch(Throwable){} if(!in_array($wText,['default','card','quote','center'],true))$wText='default'; ?>
 <div data-f="welcome"<?= $showWelcome?'':' style="display:none"' ?> class="grid gap-2 border rounded-xl p-2.5 bg-emerald-50/60">
 <p class="text-xs font-bold"><i class="fa fa-user-tie mr-1 text-emerald-600"></i>Gaya Sambutan</p>
 <p class="text-[11px] font-bold uppercase text-slate-400">Posisi Gambar</p>
@@ -539,9 +618,9 @@ $limitLabel = ['carousel' => 'Jumlah slide', 'berita' => 'Jumlah berita', 'carou
 <div class="grid grid-cols-3 gap-1.5">
 <?php foreach($effects as $k=>$l): ?><button type="button" data-fx="<?= $k ?>" class="fxpick border rounded-lg p-1.5 text-center <?= ($edit['effect'] ?? 'fade-up') === $k ? 'ring-2 ring-emerald-500 border-emerald-500' : '' ?>"><span class="block text-lg leading-none"><?= $effectPrev[$k] ?></span><span class="text-[10px] leading-tight block mt-1"><?= $l ?></span></button><?php endforeach; ?>
 </div><input type="hidden" name="effect" value="<?= Helper::e($edit['effect'] ?? 'fade-up') ?>">
-<p class="text-xs font-bold uppercase text-slate-400">Style</p>
+<p class="text-xs font-bold uppercase text-slate-400">Style <span class="font-normal normal-case text-slate-400">(Bentuk container section)</span></p>
 <div class="grid grid-cols-3 gap-1.5" data-pick="style">
-<?php foreach($styles as $k=>$l): ?><button type="button" data-val="<?= $k ?>" class="pick border rounded-lg p-1.5 text-center <?= ($edit['style'] ?? 'default') === $k ? 'ring-2 ring-emerald-500 border-emerald-500' : '' ?>"><span class="block h-8 rounded-md mb-1 border" style="background:<?= $stylePrev[$k] ?>"></span><span class="text-[10px] leading-tight block"><?= $l ?></span></button><?php endforeach; ?>
+<?php foreach($styles as $k=>$l): ?><button type="button" data-val="<?= $k ?>" class="pick border rounded-xl p-1.5 text-center transition hover:border-emerald-400 bg-white <?= ($edit['style'] ?? 'default') === $k ? 'ring-2 ring-emerald-500 border-emerald-500 bg-emerald-50/20' : '' ?>"><div class="h-9 w-full rounded-lg bg-slate-100/90 p-1 mb-1.5 flex items-center justify-center overflow-hidden border border-slate-200/60"><?= $stylePreviewHtml[$k] ?? '' ?></div><span class="text-[10px] font-semibold leading-tight block text-slate-700 truncate" title="<?= Helper::e($l) ?>"><?= $l ?></span></button><?php endforeach; ?>
 </div><input type="hidden" name="style" value="<?= Helper::e($edit['style'] ?? 'default') ?>">
 <p class="text-xs font-bold uppercase text-slate-400">Background</p>
 <div class="grid grid-cols-3 gap-1.5" data-pick="bg">
@@ -619,10 +698,11 @@ function applyType(){
   const hide=n=>document.querySelectorAll('[data-f="'+n+'"]').forEach(e=>e.style.display='none');
   // Konten: field mengikuti fungsi tipe. Gaya/Lanjut SELALU tampil penuh.
   // Tipe terkunci via hidden input — tab Slide/Video sudah dirender server sesuai tipe.
-  ['subtitle','content','image','btns','limit','hero_align_box'].forEach(show);
+  ['subtitle','content','image','btns','limit','hero_align_box','prestasi_card_box'].forEach(show);
   if(t==='hero'){hide('content');hide('limit')}
   if(t==='carousel'){hide('content');hide('image');hide('btns')}
   if(t!=='hero'&&t!=='carousel'){hide('hero_align_box')}
+  if(t!=='prestasi'){hide('prestasi_card_box')}
   if(t==='countdown'){hide('image');hide('btns');hide('limit')}
   if(t==='image'){hide('content');hide('limit')}
   if(t==='video'){hide('image');hide('btns');hide('limit')}
@@ -661,6 +741,26 @@ document.querySelector('select[name="align"]')?.addEventListener('change',e=>{
     x.classList.toggle('bg-emerald-50/80',act);
     x.classList.toggle('shadow-sm',act);
   });
+});
+document.querySelectorAll('.pres-color-btn').forEach(b=>{
+  b.addEventListener('click',()=>{
+    const col=b.dataset.prescolor;
+    document.querySelectorAll('.pres-color-btn').forEach(x=>{
+      x.classList.remove('ring-2','ring-amber-500','border-amber-500','bg-amber-50/80','shadow-sm');
+      x.classList.add('hover:border-amber-300');
+    });
+    b.classList.add('ring-2','ring-amber-500','border-amber-500','bg-amber-50/80','shadow-sm');
+    b.classList.remove('hover:border-amber-300');
+    const inp=document.getElementById('presColorInput');if(inp)inp.value=col;
+    const cBox=document.getElementById('presCustomColorBox');
+    if(cBox){ if(col==='custom')cBox.classList.remove('hidden'); else cBox.classList.add('hidden'); }
+  });
+});
+document.getElementById('presCustomColorInp')?.addEventListener('input',e=>{
+  const v=e.target.value;
+  const l=document.getElementById('presCustomColorVal');if(l)l.textContent=v;
+  const customSpan=document.querySelector('.pres-color-btn[data-prescolor="custom"] span');
+  if(customSpan)customSpan.style.background=v;
 });
 // tambah tombol dinamis (maks 5)
 document.getElementById('btnAddMore')?.addEventListener('click',()=>{

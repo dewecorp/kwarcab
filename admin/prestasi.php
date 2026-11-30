@@ -1,7 +1,7 @@
 <?php declare(strict_types=1); $title='Prestasi';
 if($_SERVER['REQUEST_METHOD']==='POST'){ if(!Security::verifyCsrf($_POST['csrf']??null)){ Session::flash('err','CSRF tidak valid.'); header('Location: '.Helper::url('admin/prestasi')); exit; }
 $act=$_POST['act']??'';
-if($act==='meta'){ foreach(['prestasi_title','prestasi_desc','prestasi_show','prestasi_cols'] as $k){ if(!array_key_exists($k,$_POST['s']??[])) continue; $v=trim((string)$_POST['s'][$k]); if($k==='prestasi_show') $v=$v==='1'?'1':'0'; $db->prepare("INSERT INTO settings(`key`,`value`) VALUES(?,?) ON DUPLICATE KEY UPDATE `value`=VALUES(`value`)")->execute([$k,$v]); } Session::flash('ok','Pengaturan prestasi disimpan.'); header('Location: '.Helper::url('admin/prestasi')); exit; }
+if($act==='meta'){ foreach(['prestasi_title','prestasi_desc','prestasi_show','prestasi_cols','prestasi_card_color','prestasi_card_custom'] as $k){ if(!array_key_exists($k,$_POST['s']??[])) continue; $v=trim((string)$_POST['s'][$k]); if($k==='prestasi_show') $v=$v==='1'?'1':'0'; $db->prepare("INSERT INTO settings(`key`,`value`) VALUES(?,?) ON DUPLICATE KEY UPDATE `value`=VALUES(`value`)")->execute([$k,$v]); } Session::flash('ok','Pengaturan prestasi disimpan.'); header('Location: '.Helper::url('admin/prestasi')); exit; }
 if($act==='bulk_delete'){ $ids=array_filter(array_map('intval',(array)($_POST['ids']??[]))); if(!$ids){ Session::flash('err','Pilih minimal 1 data.'); } else { $ph=implode(',',array_fill(0,count($ids),'?')); $st=$db->prepare("SELECT title FROM achievements WHERE id IN ($ph)"); $st->execute(array_values($ids)); $names=$st->fetchAll(PDO::FETCH_COLUMN); $db->prepare("DELETE FROM achievements WHERE id IN ($ph)")->execute(array_values($ids)); Auth::log($db,'delete','prestasi','Hapus prestasi: '.implode(', ',array_slice($names,0,3)).(count($names)>3?' (+'.(count($names)-3).' lain)':'')); Session::flash('ok',count($ids).' data dihapus.'); } }
 elseif($act==='delete'){ $eid=(int)$_POST['id']; $en=$db->prepare("SELECT title FROM achievements WHERE id=?"); $en->execute([$eid]); $ename=$en->fetchColumn()?:'prestasi#'.$eid; $db->prepare("DELETE FROM achievements WHERE id=?")->execute([$eid]); Auth::log($db,'delete','prestasi',"Hapus prestasi $ename"); Session::flash('ok','Dihapus.'); }
 else{ $nm=trim($_POST['title']??''); if($nm===''){ Session::flash('err','Judul wajib.'); } else {
@@ -10,7 +10,7 @@ if(!empty($_POST['id'])){ $db->prepare("UPDATE achievements SET title=?,descript
 Session::flash('ok','Disimpan.'); } }
 header('Location: '.Helper::url('admin/prestasi')); exit; }
 $pres=$db->query("SELECT * FROM achievements ORDER BY id DESC")->fetchAll();
-$prSets=[]; foreach($db->query("SELECT `key`,`value` FROM settings WHERE `key` IN ('prestasi_title','prestasi_desc','prestasi_show','prestasi_cols')") as $r) $prSets[$r['key']]=$r['value'];
+$prSets=[]; foreach($db->query("SELECT `key`,`value` FROM settings WHERE `key` IN ('prestasi_title','prestasi_desc','prestasi_show','prestasi_cols','prestasi_card_color','prestasi_card_custom')") as $r) $prSets[$r['key']]=$r['value'];
 require ROOT.'/templates/admin/header.php'; ?>
 <div class="flex flex-wrap items-center gap-2 mb-4">
 <h1 class="text-xl font-extrabold"><i class="fa fa-trophy text-emerald-600 mr-1"></i>Prestasi</h1>
@@ -18,13 +18,18 @@ require ROOT.'/templates/admin/header.php'; ?>
 <a href="<?= Helper::url('prestasi') ?>" target="_blank" rel="noopener noreferrer" class="text-sm px-3 py-1.5 border rounded-lg bg-white"><i class="fa fa-eye mr-1"></i>Lihat Public</a>
 <button id="btnAddPres" class="ml-auto bg-slate-800 hover:bg-slate-700 text-white text-sm font-bold px-4 py-2 rounded-xl shadow"><i class="fa fa-trophy mr-1"></i>Tambah Prestasi</button>
 </div>
-<form method="post" data-loading class="bg-white rounded-2xl border p-4 grid md:grid-cols-4 gap-2 text-sm mb-3"><?= Security::csrfField() ?>
+<form method="post" data-loading class="bg-white rounded-2xl border p-4 grid md:grid-cols-5 gap-2 text-sm mb-3"><?= Security::csrfField() ?>
 <input type="hidden" name="act" value="meta">
 <label class="grid gap-1">Judul public<input name="s[prestasi_title]" value="<?= Helper::e($prSets['prestasi_title']??'Prestasi Sekolah') ?>" class="border rounded-lg p-2"></label>
 <label class="grid gap-1">Tampil di public<select name="s[prestasi_show]" class="border rounded-lg p-2"><option value="1" <?= ($prSets['prestasi_show']??'1')==='1'?'selected':'' ?>>Tampilkan</option><option value="0" <?= ($prSets['prestasi_show']??'1')==='0'?'selected':'' ?>>Sembunyikan (404)</option></select></label>
 <label class="grid gap-1">Deskripsi singkat<input name="s[prestasi_desc]" value="<?= Helper::e($prSets['prestasi_desc']??'') ?>" placeholder="Ringkasan singkat" class="border rounded-lg p-2"></label>
 <label class="grid gap-1">Kolom<select name="s[prestasi_cols]" class="border rounded-lg p-2"><option value="2" <?= ($prSets['prestasi_cols']??'3')==='2'?'selected':'' ?>>2 kolom</option><option value="3" <?= ($prSets['prestasi_cols']??'3')==='3'?'selected':'' ?>>3 kolom</option><option value="4" <?= ($prSets['prestasi_cols']??'3')==='4'?'selected':'' ?>>4 kolom</option></select></label>
-<button class="md:col-span-4 bg-slate-800 hover:bg-slate-700 text-white rounded-xl py-2 font-bold text-sm"><i class="fa fa-floppy-disk mr-1"></i>Simpan Pengaturan</button>
+<label class="grid gap-1">Warna kartu<select name="s[prestasi_card_color]" class="border rounded-lg p-2">
+<?php foreach(['theme'=>'Ikuti Tema','amber'=>'Emas / Amber','emerald'=>'Emerald Hijau','ocean'=>'Ocean Biru','royal'=>'Royal Indigo','violet'=>'Violet Ungu','rose'=>'Rose Merah','cyan'=>'Cyan Tosca','midnight'=>'Midnight Gelap'] as $ck=>$cv): ?>
+<option value="<?=$ck?>" <?=($prSets['prestasi_card_color']??'amber')===$ck?'selected':''?>><?=$cv?></option>
+<?php endforeach; ?>
+</select></label>
+<button class="md:col-span-5 bg-slate-800 hover:bg-slate-700 text-white rounded-xl py-2 font-bold text-sm"><i class="fa fa-floppy-disk mr-1"></i>Simpan Pengaturan</button>
 </form>
 <form method="post" id="bulkPres"><?= Security::csrfField() ?><input type="hidden" name="act" value="bulk_delete"></form>
 <div class="bg-white rounded-2xl border overflow-hidden">

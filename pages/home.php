@@ -131,18 +131,18 @@ $heroBtnsRenderer = function($s) {
   $getIcon = function(string $txt, int $idx): string {
     $lt = mb_strtolower($txt);
     if (str_contains($lt, 'tentang') || str_contains($lt, 'profil') || str_contains($lt, 'sekolah') || str_contains($lt, 'kami')) {
-      return '<i class="fa fa-school text-sky-300 mr-2 text-sm"></i>';
+      return $idx === 0 ? '<i class="fa fa-school text-white/90 mr-2 text-sm"></i>' : '<i class="fa fa-school mr-2 text-sm" style="color:var(--school-accent,#f59e0b)"></i>';
     }
     if (str_contains($lt, 'ppdb') || str_contains($lt, 'daftar') || str_contains($lt, 'registrasi') || str_contains($lt, 'syarat') || str_contains($lt, 'biaya') || str_contains($lt, 'masuk')) {
-      return '<i class="fa-regular fa-file-lines text-amber-500 mr-2 text-sm"></i>';
+      return $idx === 0 ? '<i class="fa-regular fa-file-lines text-white/90 mr-2 text-sm"></i>' : '<i class="fa-regular fa-file-lines mr-2 text-sm" style="color:var(--school-accent,#f59e0b)"></i>';
     }
     if (str_contains($lt, 'berita') || str_contains($lt, 'kegiatan') || str_contains($lt, 'artikel')) {
-      return '<i class="fa fa-newspaper text-emerald-400 mr-2 text-sm"></i>';
+      return $idx === 0 ? '<i class="fa fa-newspaper text-white/90 mr-2 text-sm"></i>' : '<i class="fa fa-newspaper mr-2 text-sm" style="color:var(--school-accent,#f59e0b)"></i>';
     }
     if (str_contains($lt, 'kontak') || str_contains($lt, 'hubungi') || str_contains($lt, 'wa')) {
-      return '<i class="fa fa-phone text-emerald-400 mr-2 text-sm"></i>';
+      return $idx === 0 ? '<i class="fa fa-phone text-white/90 mr-2 text-sm"></i>' : '<i class="fa fa-phone mr-2 text-sm" style="color:var(--school-accent,#f59e0b)"></i>';
     }
-    return $idx === 0 ? '<i class="fa fa-compass text-sky-300 mr-2 text-sm"></i>' : '<i class="fa-regular fa-star text-amber-500 mr-2 text-sm"></i>';
+    return $idx === 0 ? '<i class="fa fa-compass text-white/90 mr-2 text-sm"></i>' : '<i class="fa-regular fa-star mr-2 text-sm" style="color:var(--school-accent,#f59e0b)"></i>';
   };
 
   $h = '';
@@ -154,11 +154,13 @@ $heroBtnsRenderer = function($s) {
     $icon = $getIcon($txt, $i);
 
     if ($i === 0) {
-      $cls = 'inline-flex items-center px-6 py-3.5 rounded-2xl font-bold bg-[#0f2d59] hover:bg-[#0a1e3b] text-white shadow-lg shadow-blue-950/20 transition transform hover:-translate-y-0.5 text-sm md:text-base';
+      $cls = 'hero-btn-primary inline-flex items-center px-6 py-3.5 font-bold text-white shadow-lg transition transform hover:-translate-y-0.5 text-sm md:text-base';
+      $styleAttr = 'style="background-color:var(--school-primary,#059669);border-radius:var(--school-radius,1rem);box-shadow:0 10px 25px -5px color-mix(in srgb,var(--school-primary,#059669),transparent 60%);"';
     } else {
-      $cls = 'inline-flex items-center px-6 py-3.5 rounded-2xl font-bold bg-white/95 hover:bg-amber-50 text-slate-800 border-2 border-amber-400 dark:bg-slate-900/90 dark:text-white dark:border-amber-400 dark:hover:bg-slate-800 shadow-md transition transform hover:-translate-y-0.5 text-sm md:text-base';
+      $cls = 'hero-btn-secondary inline-flex items-center px-6 py-3.5 font-bold bg-white/95 text-slate-800 border-2 dark:bg-slate-900/90 dark:text-white dark:hover:bg-slate-800 shadow-md transition transform hover:-translate-y-0.5 text-sm md:text-base';
+      $styleAttr = 'style="border-color:var(--school-accent,#f59e0b);border-radius:var(--school-radius,1rem);"';
     }
-    $h .= '<a href="' . Helper::e($href) . '"' . $tgt . ' class="' . $cls . '">' . $icon . '<span>' . Helper::e($txt) . '</span></a>';
+    $h .= '<a href="' . Helper::e($href) . '"' . $tgt . ' class="' . $cls . '" ' . $styleAttr . '>' . $icon . '<span>' . Helper::e($txt) . '</span></a>';
   }
   return $h;
 };
@@ -382,17 +384,22 @@ $fx=$s['effect']??'fade-up'; $fxCls=$fx==='none'?'fx-none':'fx fx-'.$fx;
 <?php elseif(!$rows): ?><div class="grid <?= $galCols ?> gap-3"><?php for($gi=0;$gi<4;$gi++): ?><img src="<?= Helper::e(Helper::dummy('galeri-'.$gi.'-'.($s['section_key']??''),600,450)) ?>" alt="Galeri sekolah" loading="lazy" class="<?= $galH ?> w-full object-cover rounded-xl border card-hover <?= ($galBubble&&$gi===0)?'gal-bubble':'' ?>"><?php endfor; ?></div><?php else: ?><div class="grid <?= $galCols ?> gap-3"><?php foreach($rows as $gi=>$g): $isB=$galBubble&&$gi===0; ?><img src="<?= Helper::url($g['filepath']) ?>" alt="<?= Helper::e($g['caption']??$g['gtitle']) ?>" data-lightbox loading="lazy" class="<?= $galH ?> w-full object-cover rounded-xl border cursor-zoom-in card-hover <?= $isB?'gal-bubble':'' ?>"><?php endforeach; ?></div><?php endif; ?>
 <?php elseif($type==='guru'): $rows=array_slice($teachers,0,$lim); $guruGrid=$s['grid']??'cards-4'; $guruCols=$guruGrid==='cards-2'?'sm:grid-cols-2':($guruGrid==='cards-3'?'sm:grid-cols-2 md:grid-cols-3':'sm:grid-cols-2 md:grid-cols-4'); ?>
 <?php if(!$rows): ?><div class="grid <?= $guruCols ?> gap-4"><?php for($gi=0;$gi<4;$gi++): ?><div class="text-center border rounded-2xl p-4 bg-white dark:bg-slate-800"><img src="<?= Helper::e(Helper::dummy('guru-'.$gi,300,300)) ?>" alt="Guru" loading="lazy" class="w-20 h-20 mx-auto rounded-full object-cover"><p class="font-bold mt-2">Nama Guru</p><p class="text-xs text-emerald-700">Guru</p></div><?php endfor; ?></div><?php else: ?><div class="grid <?= $guruCols ?> gap-4"><?php $avCols=['from-emerald-500 to-teal-600','from-sky-500 to-indigo-600','from-violet-500 to-purple-600','from-amber-500 to-orange-600','from-rose-500 to-pink-600','from-cyan-500 to-sky-600']; foreach($rows as $gi=>$g): $initials=implode('',array_map(fn($w)=>mb_strtoupper(mb_substr($w,0,1)),array_slice(preg_split('/\s+/',trim($g['name']??'?')),0,2))); $avBg=$avCols[$gi%count($avCols)]; ?><div class="text-center border rounded-2xl p-4 bg-white dark:bg-slate-800"><div class="w-20 h-20 mx-auto rounded-full grid place-items-center overflow-hidden <?= !empty($g['photo'])?'bg-emerald-100':'bg-gradient-to-br '.$avBg.' text-white font-extrabold text-2xl shadow' ?>"><?php if($g['photo']): ?><img src="<?= Helper::upload($g['photo']) ?>" alt="<?= Helper::e($g['name']) ?>" class="w-full h-full object-cover" loading="lazy"><?php else: ?><?= Helper::e($initials) ?><?php endif; ?></div><p class="font-bold mt-2"><?= Helper::e($g['name']) ?></p><p class="text-xs text-emerald-700"><?= Helper::e($g['position']) ?></p></div><?php endforeach; ?></div><?php endif; ?>
-<?php elseif($type==='prestasi'): $rows=array_slice($prestasi,0,$lim); $presGrid=$s['grid']??'cards-3'; $presCols=$presGrid==='cards-2'?'md:grid-cols-2':($presGrid==='cards-4'?'sm:grid-cols-2 lg:grid-cols-4':'md:grid-cols-3'); ?>
-<div class="flex flex-wrap items-center gap-2 mb-3"><h3 class="font-extrabold text-lg"><i class="fa fa-trophy text-amber-500 mr-1.5"></i><?= Helper::e($s['title']??'Prestasi') ?></h3><span class="text-[11px] bg-amber-100 dark:bg-amber-900 text-amber-700 dark:text-amber-200 px-2 py-0.5 rounded-full font-bold"><?= count($rows) ?> prestasi</span><a href="<?= Helper::url('prestasi') ?>" class="ml-auto text-xs text-emerald-600 font-bold">Semua →</a></div>
+<?php elseif($type==='prestasi'): $rows=array_slice($prestasi,0,$lim); $presGrid=$s['grid']??'cards-3'; $presCols=$presGrid==='cards-2'?'md:grid-cols-2':($presGrid==='cards-4'?'sm:grid-cols-2 lg:grid-cols-4':'md:grid-cols-3');
+$bjP = json_decode((string)($s['buttons_json'] ?? ''), true);
+$pColor = (is_array($bjP) && !empty($bjP['card_color'])) ? $bjP['card_color'] : Database::setting('prestasi_card_color', 'amber');
+$pCustom = (is_array($bjP) && !empty($bjP['card_color_custom'])) ? $bjP['card_color_custom'] : Database::setting('prestasi_card_custom', '');
+$pSt = Helper::prestasiCardStyle($pColor, $pCustom);
+?>
+<div class="flex flex-wrap items-center gap-2 mb-3"><h3 class="font-extrabold text-lg"><i class="fa fa-trophy mr-1.5" style="<?= $pSt['title_icon_style'] ?>"></i><?= Helper::e($s['title']??'Prestasi') ?></h3><span class="text-[11px] px-2 py-0.5 rounded-full font-bold <?= $pSt['count_pill_cls'] ?>" style="<?= $pSt['count_pill_style'] ?>"><?= count($rows) ?> prestasi</span><a href="<?= Helper::url('prestasi') ?>" class="ml-auto text-xs text-emerald-600 font-bold">Semua →</a></div>
 <?php if(!$rows): ?><div class="text-center border border-dashed rounded-2xl p-8"><span class="w-12 h-12 rounded-2xl bg-amber-100 dark:bg-amber-900 grid place-items-center mx-auto text-xl">🏆</span><p class="font-bold mt-2 text-sm">Belum ada prestasi</p><p class="text-xs opacity-60">Prestasi siswa tampil di sini setelah ditambah admin.</p></div><?php else: ?><div class="grid <?= $presCols ?> gap-4"><?php foreach($rows as $r): ?>
 <article class="rounded-2xl overflow-hidden border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 card-hover flex flex-col">
-<div class="bg-gradient-to-r from-amber-400 to-orange-500 p-4 flex items-center gap-3">
+<div class="<?= $pSt['header_cls'] ?> p-4 flex items-center gap-3" style="<?= $pSt['header_style'] ?>">
 <span class="w-11 h-11 rounded-xl bg-white/25 grid place-items-center text-white text-xl shrink-0"><i class="fa fa-trophy"></i></span>
-<span class="flex gap-1.5 flex-wrap"><span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-white/25 text-white"><?= Helper::e($r['level']??'Sekolah') ?></span><span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-slate-900/30 text-white"><?= Helper::e($r['year']??date('Y')) ?></span></span>
+<span class="flex gap-1.5 flex-wrap"><span class="text-[10px] font-bold px-2 py-0.5 rounded-full <?= $pSt['badge_cls'] ?>"><?= Helper::e($r['level']??'Sekolah') ?></span><span class="text-[10px] font-bold px-2 py-0.5 rounded-full <?= $pSt['year_cls'] ?>"><?= Helper::e($r['year']??date('Y')) ?></span></span>
 </div>
 <div class="p-4 flex-1 flex flex-col"><h3 class="font-bold leading-snug"><?= Helper::e($r['title']) ?></h3>
 <?php if(!empty($r['description'])): ?><p class="text-xs text-slate-500 mt-1.5 line-clamp-3"><?= Helper::e(Helper::excerpt($r['description'],120)) ?></p><?php endif; ?>
-<p class="text-[11px] text-slate-400 mt-auto pt-2"><i class="fa fa-medal mr-1 text-amber-500"></i>Prestasi <?= Helper::e($r['level']??'') ?></p></div></article>
+<p class="text-[11px] text-slate-400 mt-auto pt-2"><i class="fa fa-medal mr-1 <?= $pSt['medal_icon_cls'] ?>" style="<?= $pSt['medal_icon_style'] ?>"></i>Prestasi <?= Helper::e($r['level']??'') ?></p></div></article>
 <?php endforeach; ?></div><?php endif; ?>
 <?php elseif($type==='ekskul'): $rows=array_slice($ekskul,0,$lim); $ekIcon=['fa-futbol','fa-campground','fa-palette','fa-music','fa-robot','fa-book-quran']; $ekGrid=$s['grid']??'cards-3'; $ekCols=$ekGrid==='cards-2'?'md:grid-cols-2':($ekGrid==='cards-4'?'sm:grid-cols-2 lg:grid-cols-4':'md:grid-cols-3'); ?>
 <div class="flex flex-wrap items-center gap-2 mb-3"><h3 class="font-extrabold text-lg"><i class="fa fa-futbol text-emerald-500 mr-1.5"></i><?= Helper::e($s['title']??'Ekstrakurikuler') ?></h3><span class="text-[11px] bg-emerald-100 dark:bg-emerald-900 text-emerald-700 dark:text-emerald-200 px-2 py-0.5 rounded-full font-bold"><?= count($rows) ?> kegiatan</span><a href="<?= Helper::url('ekstrakurikuler') ?>" class="ml-auto text-xs text-emerald-600 font-bold">Semua →</a></div>

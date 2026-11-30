@@ -17,10 +17,25 @@ h1,h2,h3,h4{font-family:var(--font-body)!important;letter-spacing:-.02em;font-we
 @keyframes heroCinema{from{transform:scale(1.08)}to{transform:scale(1)}}
 .hero-title, .fx-hero h1, [data-carousel] h2 { color: #0f172a !important; }
 .hero-subtitle, .fx-hero p, [data-carousel] p { color: #334155 !important; }
-.hero-highlight { color: #d97706 !important; font-weight: 900; }
+.hero-highlight { color: var(--school-accent, #d97706) !important; font-weight: 900; }
 .dark .hero-title, .dark .fx-hero h1, .dark [data-carousel] h2 { color: #ffffff !important; }
 .dark .hero-subtitle, .dark .fx-hero p, .dark [data-carousel] p { color: #cbd5e1 !important; }
-.dark .hero-highlight { color: #fbbf24 !important; }
+.dark .hero-highlight { color: var(--school-accent, #fbbf24) !important; }
+.hero-btn-primary {
+  background-color: var(--school-primary, #059669) !important;
+  color: #ffffff !important;
+  box-shadow: 0 10px 25px -5px color-mix(in srgb, var(--school-primary, #059669), transparent 60%) !important;
+}
+.hero-btn-primary:hover {
+  background-color: color-mix(in srgb, var(--school-primary, #059669), #000 15%) !important;
+  color: #ffffff !important;
+}
+.hero-btn-secondary {
+  border-color: var(--school-accent, #f59e0b) !important;
+}
+.hero-btn-secondary:hover {
+  background-color: color-mix(in srgb, var(--school-accent, #f59e0b), transparent 90%) !important;
+}
 img.imgfx,.imgfx{will-change:transform,opacity;display:block}
 img.imgfx-kenburns,.imgfx-kenburns{animation:imgKenburns 18s ease-in-out infinite alternate!important}
 @keyframes imgKenburns{from{transform:scale(1) translate(0,0)}to{transform:scale(1.15) translate(-1.5%,-1.5%)}}

@@ -135,4 +135,131 @@ final class Helper {
         }
         return $h . '</nav>';
     }
+    public static function prestasiCardStyle(string $color = 'amber', string $custom = ''): array {
+        switch ($color) {
+            case 'theme':
+                return [
+                    'header_cls' => 'text-white shadow-sm',
+                    'header_style' => 'background: linear-gradient(135deg, var(--school-primary, #059669), var(--school-accent, #f59e0b));',
+                    'badge_cls' => 'bg-white/20 text-white',
+                    'year_cls' => 'bg-black/25 text-white',
+                    'medal_icon_cls' => '',
+                    'medal_icon_style' => 'color: var(--school-accent, #f59e0b);',
+                    'count_pill_cls' => 'border',
+                    'count_pill_style' => 'background: color-mix(in srgb, var(--school-primary, #059669) 15%, transparent); color: var(--school-primary, #059669); border-color: color-mix(in srgb, var(--school-primary, #059669) 30%, transparent);',
+                    'title_icon_style' => 'color: var(--school-accent, #f59e0b);'
+                ];
+            case 'emerald':
+                return [
+                    'header_cls' => 'bg-gradient-to-r from-emerald-500 to-teal-600 text-white shadow-sm',
+                    'header_style' => '',
+                    'badge_cls' => 'bg-white/25 text-white',
+                    'year_cls' => 'bg-slate-900/30 text-white',
+                    'medal_icon_cls' => 'text-emerald-500',
+                    'medal_icon_style' => '',
+                    'count_pill_cls' => 'bg-emerald-100 dark:bg-emerald-900 text-emerald-700 dark:text-emerald-200',
+                    'count_pill_style' => '',
+                    'title_icon_style' => 'color: #10b981;'
+                ];
+            case 'ocean':
+                return [
+                    'header_cls' => 'bg-gradient-to-r from-sky-500 to-blue-600 text-white shadow-sm',
+                    'header_style' => '',
+                    'badge_cls' => 'bg-white/25 text-white',
+                    'year_cls' => 'bg-slate-900/30 text-white',
+                    'medal_icon_cls' => 'text-sky-500',
+                    'medal_icon_style' => '',
+                    'count_pill_cls' => 'bg-sky-100 dark:bg-sky-900 text-sky-700 dark:text-sky-200',
+                    'count_pill_style' => '',
+                    'title_icon_style' => 'color: #0284c7;'
+                ];
+            case 'royal':
+                return [
+                    'header_cls' => 'bg-gradient-to-r from-indigo-500 to-violet-600 text-white shadow-sm',
+                    'header_style' => '',
+                    'badge_cls' => 'bg-white/25 text-white',
+                    'year_cls' => 'bg-slate-900/30 text-white',
+                    'medal_icon_cls' => 'text-indigo-500',
+                    'medal_icon_style' => '',
+                    'count_pill_cls' => 'bg-indigo-100 dark:bg-indigo-900 text-indigo-700 dark:text-indigo-200',
+                    'count_pill_style' => '',
+                    'title_icon_style' => 'color: #6366f1;'
+                ];
+            case 'violet':
+                return [
+                    'header_cls' => 'bg-gradient-to-r from-purple-500 to-fuchsia-600 text-white shadow-sm',
+                    'header_style' => '',
+                    'badge_cls' => 'bg-white/25 text-white',
+                    'year_cls' => 'bg-slate-900/30 text-white',
+                    'medal_icon_cls' => 'text-purple-500',
+                    'medal_icon_style' => '',
+                    'count_pill_cls' => 'bg-purple-100 dark:bg-purple-900 text-purple-700 dark:text-purple-200',
+                    'count_pill_style' => '',
+                    'title_icon_style' => 'color: #a855f7;'
+                ];
+            case 'rose':
+                return [
+                    'header_cls' => 'bg-gradient-to-r from-rose-500 to-pink-600 text-white shadow-sm',
+                    'header_style' => '',
+                    'badge_cls' => 'bg-white/25 text-white',
+                    'year_cls' => 'bg-slate-900/30 text-white',
+                    'medal_icon_cls' => 'text-rose-500',
+                    'medal_icon_style' => '',
+                    'count_pill_cls' => 'bg-rose-100 dark:bg-rose-900 text-rose-700 dark:text-rose-200',
+                    'count_pill_style' => '',
+                    'title_icon_style' => 'color: #f43f5e;'
+                ];
+            case 'cyan':
+                return [
+                    'header_cls' => 'bg-gradient-to-r from-cyan-500 to-teal-500 text-white shadow-sm',
+                    'header_style' => '',
+                    'badge_cls' => 'bg-white/25 text-white',
+                    'year_cls' => 'bg-slate-900/30 text-white',
+                    'medal_icon_cls' => 'text-cyan-600',
+                    'medal_icon_style' => '',
+                    'count_pill_cls' => 'bg-cyan-100 dark:bg-cyan-900 text-cyan-700 dark:text-cyan-200',
+                    'count_pill_style' => '',
+                    'title_icon_style' => 'color: #06b6d4;'
+                ];
+            case 'midnight':
+                return [
+                    'header_cls' => 'bg-gradient-to-r from-slate-800 to-slate-950 text-white shadow-sm',
+                    'header_style' => '',
+                    'badge_cls' => 'bg-white/20 text-white',
+                    'year_cls' => 'bg-white/10 text-slate-300',
+                    'medal_icon_cls' => 'text-amber-400',
+                    'medal_icon_style' => '',
+                    'count_pill_cls' => 'bg-slate-200 dark:bg-slate-800 text-slate-700 dark:text-slate-300',
+                    'count_pill_style' => '',
+                    'title_icon_style' => 'color: #e2e8f0;'
+                ];
+            case 'custom':
+                if (preg_match('/^#[0-9a-fA-F]{3,6}$/', $custom)) {
+                    return [
+                        'header_cls' => 'text-white shadow-sm',
+                        'header_style' => "background: linear-gradient(135deg, {$custom}, color-mix(in srgb, {$custom} 70%, #000));",
+                        'badge_cls' => 'bg-white/25 text-white',
+                        'year_cls' => 'bg-black/30 text-white',
+                        'medal_icon_cls' => '',
+                        'medal_icon_style' => "color: {$custom};",
+                        'count_pill_cls' => 'border',
+                        'count_pill_style' => "background: color-mix(in srgb, {$custom} 15%, transparent); color: {$custom}; border-color: color-mix(in srgb, {$custom} 30%, transparent);",
+                        'title_icon_style' => "color: {$custom};"
+                    ];
+                }
+            case 'amber':
+            default:
+                return [
+                    'header_cls' => 'bg-gradient-to-r from-amber-400 to-orange-500 text-white shadow-sm',
+                    'header_style' => '',
+                    'badge_cls' => 'bg-white/25 text-white',
+                    'year_cls' => 'bg-slate-900/30 text-white',
+                    'medal_icon_cls' => 'text-amber-500',
+                    'medal_icon_style' => '',
+                    'count_pill_cls' => 'bg-amber-100 dark:bg-amber-900 text-amber-700 dark:text-amber-200',
+                    'count_pill_style' => '',
+                    'title_icon_style' => 'color: #f59e0b;'
+                ];
+        }
+    }
 }
