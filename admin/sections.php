@@ -212,7 +212,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
       $bjW=['wtext'=>$wtext]; if(!empty($buttonsJson)){ $jb2=json_decode($buttonsJson,true); if(is_array($jb2))$bjW=array_merge($jb2,$bjW); } $buttonsJson=json_encode($bjW);
     }
     $secPage=in_array($_POST['sec_page']??'home',['home','berita'],true)?$_POST['sec_page']:'home';
-    $d = [$_POST['type'] ?? 'custom', $_POST['title'] ?? '', $_POST['subtitle'] ?? '', $_POST['content'] ?? '', $img, $b1['text'], $b1['url'], $b1['target'], $b2['text'], $b2['url'], $b2['target'], $buttonsJson, $_POST['style'] ?? 'default', $_POST['bg'] ?? 'white', $_POST['padding'] ?? 'lg', $_POST['align'] ?? 'left', (int)($_POST['items_limit'] ?? 3), (int)($_POST['sort_order'] ?? 0), !empty($_POST['is_active']) ? 1 : 0, $_POST['effect'] ?? 'fade-up', $_POST['grid'] ?? 'cards-3', $imgFx, $imgSize, $imgCw?:null, $imgCh?:null, $imgHover, $secPage];
+    $secAlign = in_array($_POST['hero_align'] ?? '', ['left', 'right', 'center'], true) ? $_POST['hero_align'] : (in_array($_POST['align'] ?? 'left', ['left', 'right', 'center'], true) ? $_POST['align'] : 'left');
+    $d = [$_POST['type'] ?? 'custom', $_POST['title'] ?? '', $_POST['subtitle'] ?? '', $_POST['content'] ?? '', $img, $b1['text'], $b1['url'], $b1['target'], $b2['text'], $b2['url'], $b2['target'], $buttonsJson, $_POST['style'] ?? 'default', $_POST['bg'] ?? 'white', $_POST['padding'] ?? 'lg', $secAlign, (int)($_POST['items_limit'] ?? 3), (int)($_POST['sort_order'] ?? 0), !empty($_POST['is_active']) ? 1 : 0, $_POST['effect'] ?? 'fade-up', $_POST['grid'] ?? 'cards-3', $imgFx, $imgSize, $imgCw?:null, $imgCh?:null, $imgHover, $secPage];
     try {
       if (!empty($_POST['id'])) { $db->prepare("UPDATE homepage_sections SET type=?,title=?,subtitle=?,content=?,image=?,btn_text=?,btn_url=?,btn_target=?,btn2_text=?,btn2_url=?,btn2_target=?,buttons_json=?,style=?,bg=?,padding=?,align=?,items_limit=?,sort_order=?,is_active=?,effect=?,grid=?,img_fx=?,img_size=?,img_cw=?,img_ch=?,img_hover=?,page=? WHERE id=?")->execute([...$d, (int)$_POST['id']]); Auth::log($db,'update','sections',"Ubah $key"); $secId=(int)$_POST['id']; }
       else { $db->prepare("INSERT INTO homepage_sections(section_key,page,type,title,subtitle,content,image,btn_text,btn_url,btn_target,btn2_text,btn2_url,btn2_target,buttons_json,style,bg,padding,align,items_limit,sort_order,is_active,effect,grid,img_fx,img_size,img_cw,img_ch,img_hover) VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)")->execute([$key, ...$d]); $secId=(int)$db->lastInsertId(); Auth::log($db,'create','sections',"Tambah $key"); }
@@ -366,9 +367,32 @@ $showSlide = ($curType === 'carousel');
 $limitLabel = ['carousel' => 'Jumlah slide', 'berita' => 'Jumlah berita', 'carousel-berita' => 'Jumlah berita (default)', 'kategori-berita' => 'Berita per kategori', 'galeri' => 'Jumlah foto', 'guru' => 'Jumlah guru', 'prestasi' => 'Jumlah prestasi', 'ekskul' => 'Jumlah ekskul', 'agenda' => 'Jumlah agenda', 'pengumuman' => 'Jumlah pengumuman'];
 ?>
 <div data-pane="konten" class="grid gap-2">
-<input type="hidden" name="type" value="<?= Helper::e($edit['type'] ?? ($_GET['new_type'] ?? 'custom')) ?>">
+<input type="hidden" name="type" id="f_type" value="<?= Helper::e($edit['type'] ?? ($_GET['new_type'] ?? 'custom')) ?>">
+<?php $curAlign = (!empty($edit) && in_array($edit['align'] ?? '', ['left', 'right', 'center'], true)) ? $edit['align'] : 'left'; ?>
+<div class="border-2 border-emerald-300/80 rounded-2xl p-3 bg-gradient-to-br from-emerald-50/70 to-teal-50/40 grid gap-2 shadow-sm" data-f="hero_align_box"<?= in_array($curType, ['hero', 'carousel'], true) ? '' : ' style="display:none"' ?>>
+  <div class="flex items-center justify-between">
+    <p class="text-xs font-bold text-slate-800"><i class="fa fa-arrows-left-right text-emerald-600 mr-1.5"></i>Letak Narasi Singkat Hero</p>
+    <span class="text-[10px] text-emerald-800 bg-emerald-200/80 font-bold px-2 py-0.5 rounded-full uppercase tracking-wider">Atur Posisi</span>
+  </div>
+  <p class="text-[11px] text-slate-600">Pilih tata letak narasi (judul, deskripsi narasi singkat & tombol) di samping kanan atau kiri:</p>
+  <div class="grid grid-cols-2 gap-2" id="heroAlignPick">
+    <button type="button" data-hpos="left" class="hero-pos-btn border rounded-xl p-2.5 text-left transition bg-white <?= $curAlign === 'left' ? 'ring-2 ring-emerald-500 border-emerald-500 bg-emerald-50/80 shadow-sm' : 'hover:border-emerald-300' ?>">
+      <div class="flex items-center gap-1.5 font-bold text-xs text-slate-800">
+        <i class="fa fa-arrow-left text-emerald-600"></i> Di Samping Kiri
+      </div>
+      <p class="text-[10px] text-slate-500 mt-1 leading-tight">Narasi di samping kiri, foto di samping kanan</p>
+    </button>
+    <button type="button" data-hpos="right" class="hero-pos-btn border rounded-xl p-2.5 text-left transition bg-white <?= $curAlign === 'right' ? 'ring-2 ring-emerald-500 border-emerald-500 bg-emerald-50/80 shadow-sm' : 'hover:border-emerald-300' ?>">
+      <div class="flex items-center gap-1.5 font-bold text-xs text-slate-800">
+        <i class="fa fa-arrow-right text-emerald-600"></i> Di Samping Kanan
+      </div>
+      <p class="text-[10px] text-slate-500 mt-1 leading-tight">Narasi di samping kanan, foto di samping kiri</p>
+    </button>
+  </div>
+  <input type="hidden" name="hero_align" id="heroAlignInput" value="<?= Helper::e($curAlign) ?>">
+</div>
 <label class="grid gap-1" data-f="title">Judul<input name="title" value="<?= Helper::e($edit['title'] ?? '') ?>" class="border rounded-lg p-2"></label>
-<label class="grid gap-1" data-f="subtitle"<?= $showSubtitle ? '' : ' style="display:none"' ?>>Subjudul<input name="subtitle" value="<?= Helper::e($edit['subtitle'] ?? '') ?>" class="border rounded-lg p-2"></label>
+<label class="grid gap-1" data-f="subtitle"<?= $showSubtitle ? '' : ' style="display:none"' ?>><span id="subLabel">Subjudul / Narasi Singkat</span><textarea name="subtitle" rows="2" class="border rounded-lg p-2"><?= Helper::e($edit['subtitle'] ?? '') ?></textarea></label>
 <label class="grid gap-1" data-f="content"<?= $showContent ? '' : ' style="display:none"' ?>>Konten / HTML<textarea name="content" rows="3" class="border rounded-lg p-2 font-mono text-xs"><?= Helper::e($edit['content'] ?? '') ?></textarea></label>
 <div class="border rounded-xl p-2.5 bg-slate-50" data-f="image"<?= $showImage ? '' : ' style="display:none"' ?>><p class="text-xs font-bold mb-1.5"><i class="fa fa-image mr-1 text-emerald-600"></i>Gambar <span class="font-normal text-slate-400">(1 gambar)</span></p>
 <?php $secPrev=Helper::cover($edit['image'] ?? '', ($edit['type'] ?? 'section').'-'.($edit['section_key'] ?? ($edit['id'] ?? '')), 1200, 630); $secHas=!empty($edit['image']); ?><img id="secImgPrev" src="<?= Helper::e($secPrev) ?>" alt="" class="h-36 w-full object-cover rounded-lg border mb-1.5"><?php if($secHas): ?><label class="text-xs flex gap-1.5 items-center"><input type="checkbox" name="clear_image" value="1"> Hapus gambar (kembali ke bawaan)</label><?php else: ?><p class="text-[11px] text-slate-400 mb-1.5"><i class="fa fa-circle-info mr-1"></i>Gambar bawaan otomatis — upload untuk ganti.</p><?php endif; ?>
@@ -595,9 +619,10 @@ function applyType(){
   const hide=n=>document.querySelectorAll('[data-f="'+n+'"]').forEach(e=>e.style.display='none');
   // Konten: field mengikuti fungsi tipe. Gaya/Lanjut SELALU tampil penuh.
   // Tipe terkunci via hidden input — tab Slide/Video sudah dirender server sesuai tipe.
-  ['subtitle','content','image','btns','limit'].forEach(show);
+  ['subtitle','content','image','btns','limit','hero_align_box'].forEach(show);
   if(t==='hero'){hide('content');hide('limit')}
   if(t==='carousel'){hide('content');hide('image');hide('btns')}
+  if(t!=='hero'&&t!=='carousel'){hide('hero_align_box')}
   if(t==='countdown'){hide('image');hide('btns');hide('limit')}
   if(t==='image'){hide('content');hide('limit')}
   if(t==='video'){hide('image');hide('btns');hide('limit')}
@@ -612,6 +637,31 @@ function applyType(){
 }
 document.getElementById('f_type')?.addEventListener('change',applyType);
 applyType();
+document.querySelectorAll('.hero-pos-btn').forEach(b=>{
+  b.addEventListener('click',()=>{
+    const pos=b.dataset.hpos;
+    document.querySelectorAll('.hero-pos-btn').forEach(x=>{
+      x.classList.remove('ring-2','ring-emerald-500','border-emerald-500','bg-emerald-50/80','shadow-sm');
+      x.classList.add('hover:border-emerald-300');
+    });
+    b.classList.add('ring-2','ring-emerald-500','border-emerald-500','bg-emerald-50/80','shadow-sm');
+    b.classList.remove('hover:border-emerald-300');
+    const inp=document.getElementById('heroAlignInput');if(inp)inp.value=pos;
+    const sel=document.querySelector('select[name="align"]');if(sel)sel.value=pos;
+  });
+});
+document.querySelector('select[name="align"]')?.addEventListener('change',e=>{
+  const val=e.target.value;
+  const inp=document.getElementById('heroAlignInput');if(inp)inp.value=val;
+  document.querySelectorAll('.hero-pos-btn').forEach(x=>{
+    const act=(x.dataset.hpos===val);
+    x.classList.toggle('ring-2',act);
+    x.classList.toggle('ring-emerald-500',act);
+    x.classList.toggle('border-emerald-500',act);
+    x.classList.toggle('bg-emerald-50/80',act);
+    x.classList.toggle('shadow-sm',act);
+  });
+});
 // tambah tombol dinamis (maks 5)
 document.getElementById('btnAddMore')?.addEventListener('click',()=>{
   const list=document.getElementById('btnList');

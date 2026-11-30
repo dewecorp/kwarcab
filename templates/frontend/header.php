@@ -84,7 +84,6 @@ if (!in_array($themeRadius,['soft','square','round'],true)) $themeRadius='soft';
 .theme-minimal{background:#fff}.theme-minimal #mainNav{box-shadow:none;background:#fff!important}.theme-minimal main [class*="shadow"]{box-shadow:none!important}.theme-minimal article,.theme-minimal main [class*="rounded-2xl"]{border-color:#e2e8f0}
 .theme-violet{background-image:radial-gradient(circle at 10% 5%,color-mix(in srgb,#8b5cf6,transparent 88%),transparent 30%),radial-gradient(circle at 90% 20%,color-mix(in srgb,#d946ef,transparent 90%),transparent 28%),linear-gradient(180deg,#faf5ff,#fff 40%,#faf5ff)}
 .theme-violet #mainNav{box-shadow:0 10px 35px rgba(124,58,237,.14);border-bottom:3px solid color-mix(in srgb,#7c3aed,white 30%)}
-.theme-violet .fx-hero h1,.theme-violet .fx-hero p,.theme-violet [class*="rounded-[2rem]"] h1,.theme-violet [class*="rounded-[2rem]"] p,.theme-violet [data-carousel] h2,.theme-violet [data-carousel] p{color:#fff!important}
 .theme-violet main [class*="rounded-2xl"]{box-shadow:0 14px 38px rgba(124,58,237,.10)}
 .theme-violet ::selection{background:#7c3aed;color:#fff}
 </style>

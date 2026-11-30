@@ -80,46 +80,184 @@ $secBtns = function($s) use ($btn) {
   return $h;
 };
 
+// Formatter judul modern dengan aksen warna (seperti contoh banner sekolah)
+$heroTitleStyler = function(string $rawTitle): string {
+  $rawTitle = trim($rawTitle);
+  if ($rawTitle === '') $rawTitle = 'Membentuk Generasi Cerdas, Berkarakter, dan Berprestasi';
+  if (str_contains($rawTitle, '<')) {
+    return strip_tags($rawTitle, '<span><b><strong><em><i><mark><br><small>');
+  }
+  $words = preg_split('/(\s+)/u', $rawTitle, -1, PREG_SPLIT_DELIM_CAPTURE);
+  $highlighted = false;
+  $out = '';
+  foreach ($words as $w) {
+    $clean = trim($w, " ,.\t\n\r\0\x0B");
+    if (!$highlighted && $clean !== '' && (preg_match('/^(cerdas|unggul|berkarakter|prestasi|berprestasi|kreatif|inovatif|mandiri|terdepan)$/i', $clean) || (count($words) >= 5 && str_contains($w, ',')))) {
+      $out .= '<span class="hero-highlight text-amber-500 dark:text-amber-400 font-black">' . Helper::e($w) . '</span>';
+      $highlighted = true;
+    } else {
+      $out .= Helper::e($w);
+    }
+  }
+  return $out;
+};
+
+// Renderer tombol hero berikon modern (tombol 1: solid navy, tombol 2: putih border kuning)
+$heroBtnsRenderer = function($s) {
+  $list = [];
+  if (is_array($s) && isset($s['buttons_json'])) {
+    if (!empty($s['buttons_json'])) {
+      $jb = json_decode((string)$s['buttons_json'], true);
+      if (is_array($jb)) {
+        foreach ($jb as $b) {
+          if (!empty($b['text']) || !empty($b['url'])) $list[] = $b;
+        }
+      }
+    }
+    if (!$list) {
+      if (!empty($s['btn_text']) || !empty($s['btn_url'])) $list[] = ['text' => $s['btn_text'], 'url' => $s['btn_url'], 'target' => $s['btn_target'] ?? '_self'];
+      if (!empty($s['btn2_text']) || !empty($s['btn2_url'])) $list[] = ['text' => $s['btn2_text'], 'url' => $s['btn2_url'], 'target' => $s['btn2_target'] ?? '_self'];
+    }
+  } elseif (is_array($s)) {
+    $list = $s;
+  }
+  if (!$list) {
+    $list = [
+      ['text' => 'Tentang Kami', 'url' => Helper::url('profil'), 'target' => '_self'],
+      ['text' => 'PPDB ' . date('Y') . '/' . (date('Y')+1), 'url' => Helper::url('ppdb'), 'target' => '_self']
+    ];
+  }
+  
+  $getIcon = function(string $txt, int $idx): string {
+    $lt = mb_strtolower($txt);
+    if (str_contains($lt, 'tentang') || str_contains($lt, 'profil') || str_contains($lt, 'sekolah') || str_contains($lt, 'kami')) {
+      return '<i class="fa fa-school text-sky-300 mr-2 text-sm"></i>';
+    }
+    if (str_contains($lt, 'ppdb') || str_contains($lt, 'daftar') || str_contains($lt, 'registrasi') || str_contains($lt, 'syarat') || str_contains($lt, 'biaya') || str_contains($lt, 'masuk')) {
+      return '<i class="fa-regular fa-file-lines text-amber-500 mr-2 text-sm"></i>';
+    }
+    if (str_contains($lt, 'berita') || str_contains($lt, 'kegiatan') || str_contains($lt, 'artikel')) {
+      return '<i class="fa fa-newspaper text-emerald-400 mr-2 text-sm"></i>';
+    }
+    if (str_contains($lt, 'kontak') || str_contains($lt, 'hubungi') || str_contains($lt, 'wa')) {
+      return '<i class="fa fa-phone text-emerald-400 mr-2 text-sm"></i>';
+    }
+    return $idx === 0 ? '<i class="fa fa-compass text-sky-300 mr-2 text-sm"></i>' : '<i class="fa-regular fa-star text-amber-500 mr-2 text-sm"></i>';
+  };
+
+  $h = '';
+  foreach ($list as $i => $b) {
+    $txt = trim((string)($b['text'] ?? ''));
+    if ($txt === '') continue;
+    [$href, $auto] = Helper::menuUrl($b['url'] ?? '#');
+    $tgt = (($b['target'] ?? '_self') === '_blank' || $auto === '_blank') ? ' target="_blank" rel="noopener noreferrer"' : '';
+    $icon = $getIcon($txt, $i);
+
+    if ($i === 0) {
+      $cls = 'inline-flex items-center px-6 py-3.5 rounded-2xl font-bold bg-[#0f2d59] hover:bg-[#0a1e3b] text-white shadow-lg shadow-blue-950/20 transition transform hover:-translate-y-0.5 text-sm md:text-base';
+    } else {
+      $cls = 'inline-flex items-center px-6 py-3.5 rounded-2xl font-bold bg-white/95 hover:bg-amber-50 text-slate-800 border-2 border-amber-400 dark:bg-slate-900/90 dark:text-white dark:border-amber-400 dark:hover:bg-slate-800 shadow-md transition transform hover:-translate-y-0.5 text-sm md:text-base';
+    }
+    $h .= '<a href="' . Helper::e($href) . '"' . $tgt . ' class="' . $cls . '">' . $icon . '<span>' . Helper::e($txt) . '</span></a>';
+  }
+  return $h;
+};
+
 foreach ($secs as $s):
 $type=$s['type']??'custom'; $lim=max(1,min(12,(int)($s['items_limit']??3))); $pad=$padMap[$s['padding']??'lg']??'py-14';
 $fx=$s['effect']??'fade-up'; $fxCls=$fx==='none'?'fx-none':'fx fx-'.$fx;
 
 if ($type==='hero'):
-  // Hero = 1 gambar statis dari field image section. Slide/carousel tidak berlaku di sini.
-  $t = $s['title'] ?: 'Selamat Datang'; $st = $s['subtitle'] ?? '';
+  $t = $s['title'] ?: 'Membentuk Generasi Cerdas, Berkarakter, dan Berprestasi';
+  $st = $s['subtitle'] ?? 'Kami berkomitmen memberikan pendidikan berkualitas yang memadukan ilmu pengetahuan, nilai-nilai karakter, dan teknologi untuk masa depan yang lebih baik.';
   $heroImg = Helper::cover($s['image'] ?? '', 'hero-' . ($s['section_key'] ?? $t), 1600, 900);
+  $hPos = in_array($s['align'] ?? 'left', ['left', 'right', 'center'], true) ? $s['align'] : 'left';
+  $imgFx = $s['img_fx'] ?? 'none';
+  $imgFxCls = in_array($imgFx, ['kenburns','kenburns-rev','zoom-slow','pan-left','pan-right','fade-zoom','float'], true) ? 'imgfx imgfx-'.$imgFx : 'fx-zoomimg';
 ?>
-<?php $imgFx=$s['img_fx']??'none'; $imgFxCls=in_array($imgFx,['kenburns','kenburns-rev','zoom-slow','pan-left','pan-right','fade-zoom','float'],true)?'imgfx imgfx-'.$imgFx:'fx-zoomimg'; ?>
-<section class="mobile-center-section relative overflow-hidden bg-slate-900 text-white <?= $fxCls ?> fx-hero min-h-[78vh] md:min-h-[92vh] flex items-center">
-<img src="<?= Helper::e($heroImg) ?>" alt="<?= Helper::e($t) ?>" fetchpriority="high" class="<?= $imgFxCls ?> absolute inset-0 w-full h-full object-cover" loading="eager">
-<div class="absolute inset-0 bg-slate-900/55"></div>
-<div class="absolute inset-0 bg-gradient-to-r from-emerald-950/90 via-emerald-900/50 to-slate-900/40"></div>
-<div class="relative max-w-7xl mx-auto px-4 py-24 md:py-32 w-full <?= $al($s['align']??'left') ?>">
-<h1 data-fx-item style="--fx-d:.05s" class="text-4xl md:text-6xl font-extrabold max-w-3xl leading-tight <?= ($s['align']??'')==='center'?'mx-auto':'' ?>"><?= Helper::e($t) ?></h1>
-<p data-fx-item style="--fx-d:.2s" class="mt-4 text-lg text-slate-200 max-w-2xl <?= ($s['align']??'')==='center'?'mx-auto':'' ?>"><?= Helper::e($st) ?></p>
-<div data-fx-item style="--fx-d:.35s" class="mt-8"><?= $secBtns($s) ?></div>
-</div></section>
+<section class="mobile-center-section relative overflow-hidden bg-slate-100 dark:bg-slate-950 text-slate-800 dark:text-white <?= $fxCls ?> fx-hero min-h-[78vh] md:min-h-[90vh] flex items-center">
+  <img src="<?= Helper::e($heroImg) ?>" alt="<?= Helper::e(strip_tags($t)) ?>" fetchpriority="high" class="<?= $imgFxCls ?> absolute inset-0 w-full h-full object-cover <?= $hPos==='right'?'object-left':'object-right' ?>" loading="eager">
+  
+  <?php if ($hPos === 'right'): ?>
+    <div class="absolute inset-0 bg-gradient-to-t md:bg-gradient-to-l from-white via-white/95 md:via-white/90 to-white/60 md:to-transparent dark:from-slate-950 dark:via-slate-950/95 md:dark:via-slate-950/90 dark:to-slate-950/60 md:dark:to-transparent"></div>
+    <div class="absolute inset-0 bg-white/20 dark:bg-slate-950/30 backdrop-blur-[1px]"></div>
+  <?php elseif ($hPos === 'center'): ?>
+    <div class="absolute inset-0 bg-white/85 dark:bg-slate-950/85 backdrop-blur-[2px]"></div>
+  <?php else: ?>
+    <div class="absolute inset-0 bg-gradient-to-t md:bg-gradient-to-r from-white via-white/95 md:via-white/90 to-white/60 md:to-transparent dark:from-slate-950 dark:via-slate-950/95 md:dark:via-slate-950/90 dark:to-slate-950/60 md:dark:to-transparent"></div>
+    <div class="absolute inset-0 bg-white/20 dark:bg-slate-950/30 backdrop-blur-[1px]"></div>
+  <?php endif; ?>
+
+  <div class="relative max-w-7xl mx-auto px-4 py-20 md:py-28 w-full">
+    <div class="<?= $hPos === 'right' ? 'ml-auto mr-0 md:max-w-2xl lg:max-w-3xl text-left' : ($hPos === 'center' ? 'mx-auto max-w-3xl text-center' : 'mr-auto ml-0 md:max-w-2xl lg:max-w-3xl text-left') ?>">
+      <h1 data-fx-item style="--fx-d:.05s" class="hero-title text-3xl sm:text-4xl md:text-5xl lg:text-[3.25rem] font-black text-slate-900 dark:text-white leading-[1.15] tracking-tight">
+        <?= $heroTitleStyler($t) ?>
+      </h1>
+      <?php if (!empty($st)): ?>
+        <p data-fx-item style="--fx-d:.2s" class="hero-subtitle mt-5 text-base sm:text-lg md:text-xl text-slate-700 dark:text-slate-300 leading-relaxed font-medium">
+          <?= Helper::e($st) ?>
+        </p>
+      <?php endif; ?>
+      <div data-fx-item style="--fx-d:.35s" class="mt-8 flex flex-wrap items-center gap-3 <?= $hPos === 'center' ? 'justify-center' : 'justify-start' ?>">
+        <?= $heroBtnsRenderer($s) ?>
+      </div>
+    </div>
+  </div>
+</section>
 <?php continue; endif;
 
 if ($type==='carousel'):
   $myItems = $secSlides[$s['id'] ?? 0] ?? [];
   if (!$myItems && !empty($legacy)) { $myItems = array_map(fn($l) => ['heading' => $l['heading'] ?? '', 'subheading' => $l['subheading'] ?? '', 'image' => $l['image'] ?? '', 'cta_text' => $l['cta_text'] ?? '', 'cta_url' => $l['cta_url'] ?? '', 'cta2_text' => $l['cta2_text'] ?? '', 'cta2_url' => $l['cta2_url'] ?? ''], $legacy); }
-  if (!$myItems) $myItems = [['heading' => $s['title'] ?: 'Selamat Datang', 'subheading' => $s['subtitle'] ?? '', 'image' => $s['image'] ?? '', 'cta_text' => $s['btn_text'] ?? '', 'cta_url' => $s['btn_url'] ?? '']];
+  if (!$myItems) $myItems = [['heading' => $s['title'] ?: 'Membentuk Generasi Cerdas, Berkarakter, dan Berprestasi', 'subheading' => $s['subtitle'] ?? 'Kami berkomitmen memberikan pendidikan berkualitas yang memadukan ilmu pengetahuan, nilai-nilai karakter, dan teknologi untuk masa depan yang lebih baik.', 'image' => $s['image'] ?? '', 'cta_text' => $s['btn_text'] ?? 'Tentang Kami', 'cta_url' => $s['btn_url'] ?? Helper::url('profil'), 'cta2_text' => $s['btn2_text'] ?? 'PPDB 2026/2027', 'cta2_url' => $s['btn2_url'] ?? Helper::url('ppdb')]];
   $items = array_slice($myItems, 0, $lim);
+  $hPos = in_array($s['align'] ?? 'left', ['left', 'right', 'center'], true) ? $s['align'] : 'left';
 ?>
-<section class="relative overflow-hidden bg-slate-900 text-white <?= $fxCls ?> min-h-[78vh] md:min-h-[92vh] grid -mt-px" data-carousel>
-<?php foreach($items as $i=>$sl): $slImg=Helper::cover($sl['image']??'', 'slide-'.($sl['heading']??$i), 1600, 900); ?>
-<div data-slide class="col-start-1 row-start-1 flex items-center transition-opacity duration-700 ease-out <?= $i?'opacity-0 pointer-events-none':'opacity-100' ?>">
-<img src="<?= Helper::e($slImg) ?>" alt="<?= Helper::e($sl['heading']) ?>" class="absolute inset-0 w-full h-full object-cover" loading="lazy">
-<div class="absolute inset-0 bg-slate-900/55"></div>
-<div class="absolute inset-0 bg-gradient-to-r from-emerald-900/90 via-emerald-900/40 to-slate-900/30"></div>
-<div class="relative max-w-7xl mx-auto px-4 py-24 md:py-32 w-full text-left flex flex-col justify-center items-start"><h2 class="text-4xl md:text-6xl font-extrabold max-w-3xl leading-tight text-left ml-0 mr-auto"><?= Helper::e($sl['heading']) ?></h2><p class="mt-4 text-lg text-slate-200 max-w-2xl text-left ml-0 mr-auto"><?= Helper::e($sl['subheading']??'') ?></p>
-<div class="mt-6"><?php if(!empty($sl['cta_text'])): ?><a href="<?= Helper::e($sl['cta_url']??'#') ?>" class="bg-emerald-600 px-5 py-2.5 rounded-xl font-semibold"><?= Helper::e($sl['cta_text']) ?></a><?php endif; ?></div></div>
+<section class="mobile-center-section relative overflow-hidden bg-slate-100 dark:bg-slate-950 text-slate-800 dark:text-white <?= $fxCls ?> min-h-[78vh] md:min-h-[90vh] grid -mt-px" data-carousel>
+<?php foreach($items as $i=>$sl): 
+  $slImg = Helper::cover($sl['image'] ?? '', 'slide-' . ($sl['heading'] ?? $i), 1600, 900);
+  $slBtns = [];
+  if (!empty($sl['cta_text']) || !empty($sl['cta_url'])) $slBtns[] = ['text' => $sl['cta_text'] ?? 'Tentang Kami', 'url' => $sl['cta_url'] ?? '#', 'target' => '_self'];
+  if (!empty($sl['cta2_text']) || !empty($sl['cta2_url'])) $slBtns[] = ['text' => $sl['cta2_text'] ?? '', 'url' => $sl['cta2_url'] ?? '#', 'target' => '_self'];
+  if (!$slBtns && ($i === 0)) {
+    $slBtns = [['text' => 'Tentang Kami', 'url' => Helper::url('profil'), 'target' => '_self'], ['text' => 'PPDB ' . date('Y') . '/' . (date('Y')+1), 'url' => Helper::url('ppdb'), 'target' => '_self']];
+  }
+?>
+<div data-slide class="col-start-1 row-start-1 flex items-center transition-opacity duration-700 ease-out <?= $i ? 'opacity-0 pointer-events-none' : 'opacity-100' ?>">
+  <img src="<?= Helper::e($slImg) ?>" alt="<?= Helper::e(strip_tags($sl['heading'] ?? '')) ?>" class="absolute inset-0 w-full h-full object-cover <?= $hPos==='right'?'object-left':'object-right' ?>" loading="<?= $i===0?'eager':'lazy' ?>">
+  
+  <?php if ($hPos === 'right'): ?>
+    <div class="absolute inset-0 bg-gradient-to-t md:bg-gradient-to-l from-white via-white/95 md:via-white/90 to-white/60 md:to-transparent dark:from-slate-950 dark:via-slate-950/95 md:dark:via-slate-950/90 dark:to-slate-950/60 md:dark:to-transparent"></div>
+    <div class="absolute inset-0 bg-white/20 dark:bg-slate-950/30 backdrop-blur-[1px]"></div>
+  <?php elseif ($hPos === 'center'): ?>
+    <div class="absolute inset-0 bg-white/85 dark:bg-slate-950/85 backdrop-blur-[2px]"></div>
+  <?php else: ?>
+    <div class="absolute inset-0 bg-gradient-to-t md:bg-gradient-to-r from-white via-white/95 md:via-white/90 to-white/60 md:to-transparent dark:from-slate-950 dark:via-slate-950/95 md:dark:via-slate-950/90 dark:to-slate-950/60 md:dark:to-transparent"></div>
+    <div class="absolute inset-0 bg-white/20 dark:bg-slate-950/30 backdrop-blur-[1px]"></div>
+  <?php endif; ?>
+
+  <div class="relative max-w-7xl mx-auto px-4 py-20 md:py-28 w-full">
+    <div class="<?= $hPos === 'right' ? 'ml-auto mr-0 md:max-w-2xl lg:max-w-3xl text-left' : ($hPos === 'center' ? 'mx-auto max-w-3xl text-center' : 'mr-auto ml-0 md:max-w-2xl lg:max-w-3xl text-left') ?>">
+      <h2 class="hero-title text-3xl sm:text-4xl md:text-5xl lg:text-[3.25rem] font-black text-slate-900 dark:text-white leading-[1.15] tracking-tight">
+        <?= $heroTitleStyler($sl['heading'] ?? '') ?>
+      </h2>
+      <?php if (!empty($sl['subheading'])): ?>
+        <p class="hero-subtitle mt-5 text-base sm:text-lg md:text-xl text-slate-700 dark:text-slate-300 leading-relaxed font-medium">
+          <?= Helper::e($sl['subheading']) ?>
+        </p>
+      <?php endif; ?>
+      <?php if ($slBtns): ?>
+        <div class="mt-8 flex flex-wrap items-center gap-3 <?= $hPos === 'center' ? 'justify-center' : 'justify-start' ?>">
+          <?= $heroBtnsRenderer(['buttons_json' => json_encode($slBtns)]) ?>
+        </div>
+      <?php endif; ?>
+    </div>
+  </div>
 </div>
 <?php endforeach; ?>
-<button data-prev aria-label="Sebelumnya" class="absolute left-3 top-1/2 -translate-y-1/2 w-10 h-10 rounded-full bg-white/20 hover:bg-white/40 grid place-items-center"><i class="fa fa-chevron-left"></i></button>
-<button data-next aria-label="Berikutnya" class="absolute right-3 top-1/2 -translate-y-1/2 w-10 h-10 rounded-full bg-white/20 hover:bg-white/40 grid place-items-center"><i class="fa fa-chevron-right"></i></button>
-<div class="absolute bottom-4 left-1/2 -translate-x-1/2 flex gap-2"><?php foreach($items as $i=>$x): ?><button data-dot aria-label="Slide <?= $i+1 ?>" class="w-2.5 h-2.5 rounded-full bg-white/40 <?= $i?'':'bg-white' ?>"></button><?php endforeach; ?></div>
+<button data-prev aria-label="Sebelumnya" class="absolute left-4 top-1/2 -translate-y-1/2 w-11 h-11 rounded-full bg-white/80 hover:bg-white text-slate-800 shadow-md grid place-items-center transition z-10"><i class="fa fa-chevron-left"></i></button>
+<button data-next aria-label="Berikutnya" class="absolute right-4 top-1/2 -translate-y-1/2 w-11 h-11 rounded-full bg-white/80 hover:bg-white text-slate-800 shadow-md grid place-items-center transition z-10"><i class="fa fa-chevron-right"></i></button>
+<div class="absolute bottom-5 left-1/2 -translate-x-1/2 flex gap-2 z-10"><?php foreach($items as $i=>$x): ?><button data-dot aria-label="Slide <?= $i+1 ?>" class="w-3 h-3 rounded-full transition-all <?= $i?'bg-slate-400/50':'bg-emerald-600 w-8' ?>"></button><?php endforeach; ?></div>
 </section>
 <?php continue; endif;
 
