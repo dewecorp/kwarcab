@@ -19,6 +19,8 @@ $themes = [
 $g = $themes[$heroTheme] ?? $themes['theme'];
 $useTheme = ($heroTheme === 'theme' || !isset($themes[$heroTheme]));
 $heroStyle = $useTheme ? ' style="background:linear-gradient(135deg,var(--school-primary),color-mix(in srgb,var(--school-primary),#0f172a 18%),color-mix(in srgb,var(--school-primary),var(--school-accent) 35%))"' : '';
+$heroLogoPramuka = Database::setting('logo_pramuka','');
+$heroLogoPramukaUrl = $heroLogoPramuka ? (str_starts_with($heroLogoPramuka,'http') ? $heroLogoPramuka : Helper::upload($heroLogoPramuka)) : '';
 $alignClass = match($heroAlign) {
   'left' => 'text-left',
   'right' => 'text-right',
@@ -31,6 +33,7 @@ $justifyClass = match($heroAlign) {
 };
 ?>
 <div class="w-full max-w-7xl mx-auto px-4"><div class="relative overflow-hidden rounded-[2rem] bg-gradient-to-br <?= $g ?> text-white p-7 md:p-12 shadow-xl reveal"<?= $heroStyle ?>>
+<?php if($heroLogoPramukaUrl): ?><span class="absolute inset-[-60%] pointer-events-none opacity-[0.07]" style="background-image:url('<?= Helper::e($heroLogoPramukaUrl) ?>');background-repeat:repeat;background-size:72px 72px;transform:rotate(-18deg);"></span><?php endif; ?>
 <span class="absolute -right-16 -top-20 w-64 h-64 rounded-full border-[28px] border-white/10"></span>
 <span class="absolute -left-20 -bottom-24 w-72 h-72 rounded-full border-[36px] border-white/10"></span>
 <div class="relative max-w-3xl mx-auto <?= $alignClass ?>">

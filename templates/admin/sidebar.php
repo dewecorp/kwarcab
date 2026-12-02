@@ -20,8 +20,10 @@
 <?php endif; ?>
 <?php if($role!=='author'): ?>
 <?= $link('admin/announcements', 'fa-bullhorn', 'Pengumuman') ?>
-<?= $link('admin/agenda', 'fa-calendar-days', 'Agenda') ?>
 <p class="px-3 mt-3 text-[11px] font-bold uppercase tracking-wide text-emerald-200/70">Kwarcab</p>
+<?= $link('admin/agenda', 'fa-calendar-days', 'Agenda') ?>
+<?= $link('admin/bidang', 'fa-layer-group', 'Data Bidang') ?>
+<?= $link('admin/proker', 'fa-clipboard-list', 'Program Kerja') ?>
 <?= $link('admin/prestasi', 'fa-trophy', 'Prestasi') ?>
 <?= $link('admin/structure', 'fa-sitemap', 'Pengurus Kwarcab') ?>
 <?= $link('admin/pusdiklat', 'fa-users-gear', 'Pengurus Pusdiklat') ?>

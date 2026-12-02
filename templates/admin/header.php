@@ -1,4 +1,4 @@
-<?php $u = Auth::user(); $brandName = Database::setting('school_name','SchoolCMS'); $adminFav = Database::setting('favicon','') ?: Database::setting('logo',''); ?>
+<?php $u = Auth::user(); $brandName = Database::setting('school_name','SchoolCMS'); $adminFav = Database::setting('favicon','') ?: Database::setting('logo',''); $themePrimary = Database::setting('theme_primary','#059669'); $themeAccent = Database::setting('theme_accent','#f59e0b'); ?>
 <!DOCTYPE html><html lang="id"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <?php if($adminFav!==''): ?><link rel="icon" href="<?= Helper::e(Helper::upload($adminFav)) ?>"><?php endif; ?>
 <title><?= Helper::e($title ?? 'Admin') ?> - <?= Helper::e($brandName) ?></title>
@@ -8,16 +8,33 @@
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <style>
-:root{--font-body:"Plus Jakarta Sans",system-ui,-apple-system,"Segoe UI",sans-serif}
+:root{--font-body:"Plus Jakarta Sans",system-ui,-apple-system,"Segoe UI",sans-serif;--school-primary:<?= $themePrimary ?>;--school-accent:<?= $themeAccent ?>}
+[class~="bg-emerald-500"],[class~="bg-emerald-600"]{background-color:var(--school-primary)!important}
+[class~="bg-emerald-700"],[class~="bg-emerald-800"]{background-color:color-mix(in srgb,var(--school-primary),#071b18 24%)!important}
+[class~="text-emerald-500"],[class~="text-emerald-600"],[class~="text-emerald-700"]{color:var(--school-primary)!important}
+[class~="border-emerald-200"],[class~="border-emerald-300"],[class~="border-emerald-400"],[class~="border-emerald-500"],[class~="border-emerald-600"]{border-color:color-mix(in srgb,var(--school-primary),white 45%)!important}
+[class~="bg-emerald-50"],[class~="bg-emerald-100"]{background-color:color-mix(in srgb,var(--school-primary),white 88%)!important}
+[class~="hover\:bg-emerald-500"]:hover,[class~="hover\:bg-emerald-600"]:hover{background-color:color-mix(in srgb,var(--school-primary),#000 10%)!important}
+[class~="hover\:text-emerald-600"]:hover{color:var(--school-primary)!important}
+[class*="from-emerald-"]{--tw-gradient-from:var(--school-primary) var(--tw-gradient-from-position)!important;--tw-gradient-to:color-mix(in srgb,var(--school-primary),transparent 100%) var(--tw-gradient-to-position)!important}
+[class*="via-emerald-"]{--tw-gradient-stops:var(--tw-gradient-from),var(--school-primary) var(--tw-gradient-via-position),var(--tw-gradient-to)!important}
+[class*="to-teal-"],[class*="to-emerald-"]{--tw-gradient-to:color-mix(in srgb,var(--school-primary),var(--school-accent) 30%) var(--tw-gradient-to-position)!important}
+#sideNav{scrollbar-color:var(--school-primary) #f1f5f9}
+#sideNav::-webkit-scrollbar-thumb{background:var(--school-primary)!important}
+.cselect.open .cselect-btn,.cselect-btn:focus{border-color:var(--school-primary)!important;box-shadow:0 0 0 3px color-mix(in srgb,var(--school-primary),transparent 82%),0 4px 14px color-mix(in srgb,var(--school-primary),transparent 88%)!important}
+.cselect-opt:hover{background:color-mix(in srgb,var(--school-primary),white 90%)!important}
+input:not([type="checkbox"]):not([type="radio"]):not([type="file"]):focus,select:focus,textarea:focus,input:focus-visible,select:focus-visible,textarea:focus-visible{border-color:var(--school-primary)!important;box-shadow:0 0 0 3px color-mix(in srgb,var(--school-primary),transparent 82%),0 4px 14px color-mix(in srgb,var(--school-primary),transparent 88%)!important}
+.tox .tox-tbtn:hover,.tox .tox-tbtn:focus,.tox .tox-tbtn--enabled,.tox .tox-tbtn--enabled svg{color:var(--school-primary)!important}
+.tox .tox-tbtn--enabled,.tox .tox-tbtn--enabled:hover{background:color-mix(in srgb,var(--school-primary),white 85%)!important}
 html,body,input,select,textarea,button{font-family:var(--font-body)!important}
 h1,h2,h3{font-family:var(--font-body)!important;letter-spacing:-.02em}
 .font-mono,code,kbd,pre{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace!important}
 .swal2-popup{font-family:var(--font-body)!important}
 .tox-tinymce,.tox .tox-edit-area__iframe{font-family:var(--font-body)!important}
-#sideNav{scrollbar-width:thin;scrollbar-color:#10b981 #f1f5f9;overscroll-behavior:contain}
+#sideNav{scrollbar-width:thin;scrollbar-color:var(--school-primary) #f1f5f9;overscroll-behavior:contain}
 #sideNav::-webkit-scrollbar{width:6px}
 #sideNav::-webkit-scrollbar-track{background:#f1f5f9}
-#sideNav::-webkit-scrollbar-thumb{background:#10b981;border-radius:99px}
+#sideNav::-webkit-scrollbar-thumb{background:var(--school-primary);border-radius:99px}
 input:not([type="checkbox"]):not([type="radio"]):not([type="file"]),select,textarea{border:1px solid #e2e8f0!important;border-color:#e2e8f0!important;background:#fff!important;box-shadow:0 1px 2px rgba(15,23,42,.06),0 4px 12px rgba(15,23,42,.04)!important;border-radius:.65rem!important;outline:none!important}
 input:not([type="checkbox"]):not([type="radio"]):not([type="file"]):focus,select:focus,textarea:focus,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:none!important;border:1px solid #10b981!important;border-color:#10b981!important;box-shadow:0 0 0 3px rgba(16,185,129,.18),0 4px 14px rgba(16,185,129,.12)!important}
 input[type="file"]{border:1px dashed #cbd5e1!important;background:#f8fafc!important;box-shadow:inset 0 1px 2px rgba(15,23,42,.04)!important;border-radius:.65rem!important}
@@ -68,7 +85,7 @@ main .grid>*,main .flex>*{min-width:0}
 [id="pageModal"] .relative.w-full,[id="postModal"] .relative.w-full{max-width:min(720px,calc(100vw - 2rem))!important}
 main>footer{margin-top:auto;flex-shrink:0}
 :root{--adminbar:57px}
-#adminTopbar{position:fixed!important;top:0!important;left:0!important;right:0!important;z-index:50!important;background-color:#047857!important;color:#fff!important}
+#adminTopbar{position:fixed!important;top:0!important;left:0!important;right:0!important;z-index:50!important;background-color:color-mix(in srgb,var(--school-primary),#0f172a 20%)!important;color:#fff!important}
 body{padding-top:var(--adminbar)!important}
 #sidebar{position:fixed!important;top:var(--adminbar)!important;bottom:0!important;left:0!important;z-index:40!important;height:calc(100vh - var(--adminbar))!important;margin-top:0!important}
 @media(max-width:767px){#sidebar:not(.open){display:none!important}}

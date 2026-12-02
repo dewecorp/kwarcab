@@ -29,14 +29,16 @@ require ROOT.'/templates/admin/header.php'; ?>
 <div class="bg-white rounded-2xl border overflow-hidden">
 <div class="flex items-center gap-2 px-3 py-2 bg-slate-50 border-b text-sm"><span id="selCount" class="text-slate-500">0 dipilih</span><button type="button" id="btnBulkAgenda" class="ml-auto bg-red-600 hover:bg-red-500 text-white text-xs font-bold px-3 py-1.5 rounded-lg"><i class="fa fa-trash mr-1"></i>Hapus Terpilih</button></div>
 <div class="overflow-x-auto"><table class="w-full text-sm min-w-[640px]">
-<tr class="text-left text-slate-500 text-xs uppercase bg-slate-50"><th class="p-3 w-8"><input type="checkbox" id="checkAllAgenda"></th><th class="p-3 w-10">No</th><th class="p-3">Judul</th><th class="p-3">Tanggal</th><th class="p-3">Lokasi</th><th class="p-3 text-right">Aksi</th></tr>
-<?php if(!$rows): ?><tr><td colspan="6" class="p-10 text-center text-slate-500"><i class="fa fa-calendar-xmark text-3xl block mb-2"></i>Belum ada agenda. Klik Tambah Agenda.</td></tr><?php endif; ?>
+<tr class="text-left text-slate-500 text-xs uppercase bg-slate-50"><th class="p-3 w-8"><input type="checkbox" id="checkAllAgenda"></th><th class="p-3 w-10">No</th><th class="p-3">Judul</th><th class="p-3">Tanggal</th><th class="p-3">Lokasi</th><th class="p-3">Status</th><th class="p-3 text-right">Aksi</th></tr>
+<?php if(!$rows): ?><tr><td colspan="7" class="p-10 text-center text-slate-500"><i class="fa fa-calendar-xmark text-3xl block mb-2"></i>Belum ada agenda. Klik Tambah Agenda.</td></tr><?php endif; ?>
 <?php $no=1; foreach($rows as $r): ?>
 <tr class="border-t hover:bg-slate-50">
 <td class="p-3"><input type="checkbox" form="bulkForm" name="ids[]" value="<?= $r['id'] ?>" class="rowcheck"></td><td class="p-3 text-slate-500"><?= $no++ ?></td><td class="p-3 font-semibold"><?= Helper::e($r['title']) ?><span class="block text-[11px] font-normal text-slate-400"><?= Helper::e(Helper::excerpt($r['description']??'',80)) ?></span></td>
 <?php $fmtD=fn($d)=>$d?date('d-m-Y',strtotime($d)):''; ?>
 <td class="p-3 text-xs whitespace-nowrap"><?= Helper::e($fmtD($r['event_date'])) ?><?= ($r['end_date']&&$r['end_date']!==$r['event_date'])?' – '.Helper::e($fmtD($r['end_date'])):'' ?><?= $r['start_time']?' <span class="text-slate-400">'.Helper::e(substr((string)$r['start_time'],0,5)).($r['end_time']?'-'.Helper::e(substr((string)$r['end_time'],0,5)):'').'</span>':'' ?></td>
 <td class="p-3 text-xs text-slate-500"><?= Helper::e($r['location']??'') ?></td>
+<?php $_edAg=(($r['end_date']??'')!==''?$r['end_date']:$r['event_date']); $_doneAg=$_edAg < date('Y-m-d'); ?>
+<td class="p-3"><span class="text-[11px] font-bold px-2.5 py-1 rounded-full <?= $_doneAg?'bg-slate-200 text-slate-600':'bg-emerald-100 text-emerald-700' ?>"><?= $_doneAg?'Dilaksanakan':'Mendatang' ?></span></td>
 <td class="p-3"><span class="flex gap-1 justify-end">
 <button class="btn-edit w-8 h-8 border rounded-lg grid place-items-center bg-white hover:text-emerald-600" title="Edit" data-row='<?= htmlspecialchars(json_encode(['id'=>$r['id'],'title'=>$r['title'],'event_date'=>$r['event_date'],'end_date'=>$r['end_date']??$r['event_date'],'start_time'=>substr((string)($r['start_time']??''),0,5),'end_time'=>substr((string)($r['end_time']??''),0,5),'location'=>$r['location']??'','description'=>$r['description']??'','status'=>$r['status']]),ENT_QUOTES) ?>'><i class="fa fa-pen text-xs"></i></button>
 <form method="post" data-confirm><?= Security::csrfField() ?><input type="hidden" name="act" value="delete"><input type="hidden" name="id" value="<?= $r['id'] ?>"><button class="w-8 h-8 border rounded-lg grid place-items-center bg-white text-red-600" title="Hapus"><i class="fa fa-trash text-xs"></i></button></form>

@@ -11,9 +11,11 @@ $saveUpload = function(string $field) use ($APP, &$upErr) {
   move_uploaded_file($_FILES[$field]['tmp_name'], ROOT.'/assets/uploads/'.$n);
   return $n;
 };
-$logo = $saveUpload('logo'); $pp = $saveUpload('principal_photo');
+$logo = $saveUpload('logo'); $pp = $saveUpload('principal_photo'); $logoPramuka = $saveUpload('logo_pramuka'); $logoWosm = $saveUpload('logo_wosm');
 if ($upErr !== '') { Session::flash('err', $upErr); header('Location: '.Helper::url('admin/settings')); exit; }
 if (is_string($logo)) { $db->prepare("INSERT INTO settings(`key`,`value`) VALUES('logo',?) ON DUPLICATE KEY UPDATE `value`=VALUES(`value`)")->execute([$logo]); }
+if (is_string($logoPramuka)) { $db->prepare("INSERT INTO settings(`key`,`value`) VALUES('logo_pramuka',?) ON DUPLICATE KEY UPDATE `value`=VALUES(`value`)")->execute([$logoPramuka]); }
+if (is_string($logoWosm)) { $db->prepare("INSERT INTO settings(`key`,`value`) VALUES('logo_wosm',?) ON DUPLICATE KEY UPDATE `value`=VALUES(`value`)")->execute([$logoWosm]); }
 if($p){ $db->prepare("UPDATE school_profile SET principal_name=?,principal_title=?,principal_greeting=?,principal_photo=COALESCE(?,principal_photo) WHERE id=?")->execute([$_POST['principal_name']??'',$_POST['principal_title']??'',$_POST['principal_greeting']??'',$pp,$p['id']]); }
 Auth::log($db,'update','settings','Ubah identitas'); Session::flash('ok','Identitas disimpan.');
 header('Location: '.Helper::url('admin/settings')); exit; }
@@ -27,7 +29,9 @@ require ROOT.'/templates/admin/header.php'; ?>
 <?php foreach(['school_name'=>'Nama','tagline'=>'Tagline','address'=>'Alamat','phone'=>'Telepon','email'=>'Email','footer_text'=>'Footer Text','homepage_title'=>'Homepage Title'] as $k=>$l): ?>
 <label class="grid gap-1"><?= $l ?><input name="s[<?= $k ?>]" value="<?= Helper::e($sets[$k]??'') ?>" class="border rounded-lg p-2"></label><?php endforeach; ?>
 <label class="grid gap-1">Hero Alignment<select name="s[hero_align]" class="border rounded-lg p-2"><option value="left" <?= ($sets['hero_align']??'center')==='left'?'selected':'' ?>>Kiri</option><option value="center" <?= ($sets['hero_align']??'center')==='center'?'selected':'' ?>>Tengah</option><option value="right" <?= ($sets['hero_align']??'center')==='right'?'selected':'' ?>>Kanan</option></select><span class="text-xs font-normal text-slate-400">Rata kiri/tengah/kanan hero & semua elemen</span></label>
-<label class="grid gap-1">Logo<?php if(!empty($sets['logo'])): ?><img id="logoPreview" src="<?= Helper::upload($sets['logo']) ?>" alt="Logo" class="h-20 w-20 object-contain rounded-xl border bg-slate-50 p-1.5 shadow-sm"><?php else: ?><img id="logoPreview" class="hidden h-20 w-20 object-contain rounded-xl border bg-slate-50 p-1.5 shadow-sm" alt="Preview"><?php endif; ?><input type="file" name="logo" id="logoInput" accept="image/*" class="border rounded-lg p-2"></label></div>
+<label class="grid gap-1">Logo<?php if(!empty($sets['logo'])): ?><img id="logoPreview" src="<?= Helper::upload($sets['logo']) ?>" alt="Logo" class="h-20 w-20 object-contain rounded-xl border bg-slate-50 p-1.5 shadow-sm"><?php else: ?><img id="logoPreview" class="hidden h-20 w-20 object-contain rounded-xl border bg-slate-50 p-1.5 shadow-sm" alt="Preview"><?php endif; ?><input type="file" name="logo" id="logoInput" accept="image/*" class="border rounded-lg p-2"></label>
+<label class="grid gap-1">Logo Pramuka<?php if(!empty($sets['logo_pramuka'])): ?><img id="logoPramukaPreview" src="<?= Helper::upload($sets['logo_pramuka']) ?>" alt="Logo Pramuka" class="h-20 w-20 object-contain rounded-xl border bg-slate-50 p-1.5 shadow-sm"><?php else: ?><img id="logoPramukaPreview" class="hidden h-20 w-20 object-contain rounded-xl border bg-slate-50 p-1.5 shadow-sm" alt="Preview"><?php endif; ?><input type="file" name="logo_pramuka" id="logoPramukaInput" accept="image/*" class="border rounded-lg p-2"></label>
+<label class="grid gap-1">Logo WOSM<?php if(!empty($sets['logo_wosm'])): ?><img id="logoWosmPreview" src="<?= Helper::upload($sets['logo_wosm']) ?>" alt="Logo WOSM" class="h-20 w-20 object-contain rounded-xl border bg-slate-50 p-1.5 shadow-sm"><?php else: ?><img id="logoWosmPreview" class="hidden h-20 w-20 object-contain rounded-xl border bg-slate-50 p-1.5 shadow-sm" alt="Preview"><?php endif; ?><input type="file" name="logo_wosm" id="logoWosmInput" accept="image/*" class="border rounded-lg p-2"></label></div>
 </div>
 <div class="grid gap-3">
 <div class="bg-white rounded-2xl border p-4 grid gap-2"><h2 class="font-bold">Profil</h2>
@@ -54,6 +58,16 @@ document.getElementById('ppInput')?.addEventListener('change',e=>{
 });
 document.getElementById('logoInput')?.addEventListener('change',e=>{
   const f=e.target.files?.[0],img=document.getElementById('logoPreview');
+  if(!f||!img)return;
+  img.src=URL.createObjectURL(f);img.classList.remove('hidden');
+});
+document.getElementById('logoPramukaInput')?.addEventListener('change',e=>{
+  const f=e.target.files?.[0],img=document.getElementById('logoPramukaPreview');
+  if(!f||!img)return;
+  img.src=URL.createObjectURL(f);img.classList.remove('hidden');
+});
+document.getElementById('logoWosmInput')?.addEventListener('change',e=>{
+  const f=e.target.files?.[0],img=document.getElementById('logoWosmPreview');
   if(!f||!img)return;
   img.src=URL.createObjectURL(f);img.classList.remove('hidden');
 });
