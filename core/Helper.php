@@ -35,7 +35,7 @@ final class Helper {
         $pool = [
             'photo-1523050854058-8df90110c9f1', // kampus wisuda
             'photo-1509062522246-3755977927d7', // kelas belajar
-            'photo-1427504494785-3a9ca7044f45', // sekolah anak
+            'photo-1427504494785-3a9ca7044f45', // anak
             'photo-1577896851231-70ef18881754', // pramuka
             'photo-1580582932707-520aed937b7b', // ruang kelas kosong
             'photo-1524178232363-1fb2b075b655', // kuliah
@@ -53,7 +53,7 @@ final class Helper {
         if ($file !== '' && !str_starts_with($file, 'http')) {
             if (is_file(ROOT . '/assets/uploads/' . ltrim($file, '/'))) return self::upload($file);
         } elseif ($file !== '') return $file;
-        return self::dummy($seed ?: 'sekolah', $w, $h);
+        return self::dummy($seed ?: 'kwarcab', $w, $h);
     }
     public static function excerpt(string $html, int $len = 140): string {
         $t = trim(preg_replace('/\s+/', ' ', strip_tags($html)));

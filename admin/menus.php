@@ -148,7 +148,7 @@ require ROOT.'/templates/admin/header.php'; ?>
 <form method="post" data-loading class="grid gap-1.5"><?= Security::csrfField() ?><input type="hidden" name="act" value="item"><input type="hidden" name="menu_id" value="<?= $mid ?>">
 <input name="label" required placeholder="Label (mis. PPDB / Akademik)" class="border rounded-lg p-2">
 <label class="grid gap-0.5 text-xs font-bold">Jenis Menu<select name="kind" id="addKind" class="border rounded-lg p-2 font-normal"><option value="link">Tautan (link biasa)</option><option value="mega">Mega Menu</option></select></label>
-<span id="addUrlWrap" class="grid gap-1.5"><input name="url" placeholder="/pendaftaran atau https://sekolah-lain.sch.id" class="border rounded-lg p-2 font-mono text-xs">
+<span id="addUrlWrap" class="grid gap-1.5"><input name="url" placeholder="/pendaftaran atau https://contoh.or.id" class="border rounded-lg p-2 font-mono text-xs">
 <label class="flex gap-1.5 items-center text-xs"><input type="checkbox" name="new_tab" value="1"> Buka tab baru (web luar)</label></span>
 <span id="addMegaWrap" class="grid gap-1.5" style="display:none"><select name="mega_id" class="border rounded-lg p-2 text-xs"><?php foreach($megas as $g): ?><option value="<?= $g['id'] ?>"><?= Helper::e($g['title']) ?></option><?php endforeach; ?></select><a href="<?= Helper::url('admin/megamenu') ?>" target="_blank" rel="noopener noreferrer" class="text-xs text-emerald-600">Kelola konten mega →</a><?php if(!$megas): ?><span class="text-xs text-amber-600">Belum ada mega. Buat dulu di Mega Menu.</span><?php endif; ?></span>
 <button class="bg-emerald-600 text-white rounded-lg py-1.5 font-bold">+ Tambah ke Menu</button></form>

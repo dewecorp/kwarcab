@@ -1,8 +1,8 @@
 <?php $uri = Router::uri(); $seoMeta = [];
 try { $seoMeta = Database::conn()->query("SELECT * FROM seo_settings LIMIT 1")->fetch() ?: []; } catch (Throwable) {}
-$schoolName = Database::setting('school_name','Sekolah');
-$metaTitle = $metaTitle ?? Database::setting('meta_title', Database::setting('homepage_title',$schoolName.' - Website Resmi Sekolah'));
-$metaDesc = $metaDesc ?? Database::setting('meta_description','Website resmi '.$schoolName.'. Informasi profil, warta, agenda, galeri, prestasi, dan kontak sekolah.');
+$schoolName = Database::setting('school_name','Kwarcab Jepara');
+$metaTitle = $metaTitle ?? Database::setting('meta_title', Database::setting('homepage_title',$schoolName.' - Website Resmi'));
+$metaDesc = $metaDesc ?? Database::setting('meta_description','Website resmi '.$schoolName.'. Informasi profil, warta, agenda, galeri, prestasi, dan kontak.');
 $metaKeys = Database::setting('meta_keywords', mb_strtolower($schoolName).', pramuka, kwarcab, profil, warta, agenda, galeri, prestasi, struktur, kontak');
 $ogImg = Database::setting('og_image', $seoMeta['og_image'] ?? '');
 if($ogImg===''||$ogImg===null){ $ogImg = Database::setting('logo',''); }

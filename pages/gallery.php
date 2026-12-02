@@ -2,12 +2,12 @@
 $gals=$db->query("SELECT * FROM galleries WHERE status='published' ORDER BY created_at DESC")->fetchAll();
 $imgsByGal=[];
 try { foreach($db->query("SELECT * FROM gallery_images ORDER BY id DESC") as $im){ $imgsByGal[$im['gallery_id']][]=$im; } } catch (Throwable) {}
-$metaTitle='Galeri - '.Database::setting('school_name','Sekolah');
+$metaTitle='Galeri - '.Database::setting('school_name','Kwarcab Jepara');
 require ROOT.'/templates/frontend/header.php';
 $totalGal=count($gals); $totalImg=0; foreach($imgsByGal as $v) $totalImg+=count($v); ?>
 <div class="w-full px-4 md:px-8 py-10">
 <?php
-$heroBadge='<i class="fa fa-images text-white"></i>Galeri Sekolah';
+$heroBadge='<i class="fa fa-images text-white"></i>Galeri';
 $heroTitle='Galeri';
 $heroDesc='';
 $heroCrumb='<a href="'.Helper::url().'" class="hover:text-white">Beranda</a> / Galeri';

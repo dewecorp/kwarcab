@@ -1,5 +1,5 @@
 <?php
-$metaTitle='Indeks Warta - '.Database::setting('school_name','Sekolah');
+$metaTitle='Indeks Warta - '.Database::setting('school_name','Kwarcab Jepara');
 require ROOT.'/templates/frontend/header.php';
 try{
   $years=$db->query("SELECT YEAR(COALESCE(p.published_at,p.created_at)) yr, COUNT(*) total, COALESCE(SUM(p.views),0) views FROM posts p WHERE p.status='published' AND p.deleted_at IS NULL GROUP BY yr ORDER BY yr DESC")->fetchAll();

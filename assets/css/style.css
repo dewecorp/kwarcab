@@ -17,10 +17,10 @@ h1,h2,h3,h4{font-family:var(--font-body)!important;letter-spacing:-.02em;font-we
 @keyframes heroCinema{from{transform:scale(1.08)}to{transform:scale(1)}}
 .hero-title, .fx-hero h1, [data-carousel] h2 { color: #0f172a !important; }
 .hero-subtitle, .fx-hero p, [data-carousel] p { color: #334155 !important; }
-.hero-highlight { color: var(--school-accent, #d97706) !important; font-weight: 900; }
+.hero-highlight { color: var(--school-primary, #7c3aed) !important; font-weight: 900; text-shadow: 0 1px 0 rgba(0,0,0,.04); }
 .dark .hero-title, .dark .fx-hero h1, .dark [data-carousel] h2 { color: #ffffff !important; }
 .dark .hero-subtitle, .dark .fx-hero p, .dark [data-carousel] p { color: #cbd5e1 !important; }
-.dark .hero-highlight { color: var(--school-accent, #fbbf24) !important; }
+.dark .hero-highlight { color: color-mix(in srgb, var(--school-primary, #a78bfa), #fff 28%) !important; font-weight: 900; }
 .hero-btn-primary {
   background-color: var(--school-primary, #059669) !important;
   color: #ffffff !important;

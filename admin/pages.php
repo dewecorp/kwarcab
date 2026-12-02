@@ -64,7 +64,7 @@ require ROOT.'/templates/admin/header.php'; ?>
 <label class="text-xs flex gap-1.5 items-center mt-1.5" id="wrapClear" style="display:none"><input type="checkbox" name="clear_img" value="1"> Hapus gambar</label></div>
 <label class="grid gap-1 font-semibold">Status<select name="status" id="f_status" class="border rounded-lg p-2 font-normal"><option value="draft">Draft</option><option value="published">Published</option></select>
 <span class="text-xs font-normal text-slate-400">Published langsung tampil di URL /slug</span></label>
-<label class="grid gap-1 font-semibold">SEO Title<input name="seo_title" id="f_seot" placeholder="Tentang Kami - Sekolah" class="border rounded-lg p-2 font-normal"></label>
+<label class="grid gap-1 font-semibold">SEO Title<input name="seo_title" id="f_seot" placeholder="Tentang Kami - Kwarcab Jepara" class="border rounded-lg p-2 font-normal"></label>
 <label class="grid gap-1 font-semibold">SEO Description<textarea name="seo_description" id="f_seod" rows="2" placeholder="Ringkasan untuk Google..." class="border rounded-lg p-2 font-normal"></textarea></label>
 <div class="flex justify-center"><button class="bg-emerald-600 hover:bg-emerald-500 text-white rounded-xl px-8 py-2 font-bold w-full sm:w-auto sm:min-w-[200px]"><i class="fa fa-floppy-disk mr-1"></i>Simpan</button><button type="button" data-close class="ml-2 border rounded-xl px-5">Batal</button></div>
 </form></div></div></div>

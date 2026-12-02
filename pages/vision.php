@@ -2,7 +2,7 @@
 if((Database::setting('vm_show','1')==='0')){ http_response_code(404); require ROOT.'/templates/error/404.php'; exit; }
 $title=Database::setting('vm_title','Visi, Misi & Tujuan');
 $vision=Database::setting('vision_content',''); $mission=Database::setting('mission_content',''); $goals=Database::setting('goals_content','');
-$metaTitle=$title.' - '.Database::setting('school_name','Sekolah'); require ROOT.'/templates/frontend/header.php';
+$metaTitle=$title.' - '.Database::setting('school_name','Kwarcab Jepara'); require ROOT.'/templates/frontend/header.php';
 $mCount=max(substr_count(strtolower($mission),'<li'),count(array_filter(array_map('trim',explode("\n",strip_tags($mission))))));
 $gCount=max(substr_count(strtolower($goals),'<li'),count(array_filter(array_map('trim',explode("\n",strip_tags($goals))))));
 ?>
@@ -19,8 +19,8 @@ require ROOT.'/templates/frontend/page-hero.php'; ?>
 <span class="absolute -right-12 -top-14 w-64 h-64 rounded-full border-[28px] border-white/10"></span><span class="absolute -left-16 -bottom-16 w-56 h-56 rounded-full border-[28px] border-white/10"></span>
 <span class="absolute inset-0 pointer-events-none opacity-15" style="background-image:linear-gradient(rgba(255,255,255,.14) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.14) 1px,transparent 1px);background-size:36px 36px;mask-image:radial-gradient(ellipse at center,black 40%,transparent 75%)"></span>
 <div class="relative max-w-3xl">
-<span class="inline-flex items-center gap-2 rounded-full bg-white/15 border border-white/20 px-3 py-1 text-[11px] font-bold uppercase tracking-[.16em]"><i class="fa fa-quote-left text-white"></i>Visi Sekolah</span>
-<blockquote class="text-2xl md:text-3xl font-extrabold leading-tight mt-4 text-white"><?= $vision!==''?strip_tags($vision,'<br><strong><em>'):'Visi belum diisi — kelola via Sekolah > Visi, Misi & Tujuan.' ?></blockquote>
+<span class="inline-flex items-center gap-2 rounded-full bg-white/15 border border-white/20 px-3 py-1 text-[11px] font-bold uppercase tracking-[.16em]"><i class="fa fa-quote-left text-white"></i>Visi</span>
+<blockquote class="text-2xl md:text-3xl font-extrabold leading-tight mt-4 text-white"><?= $vision!==''?strip_tags($vision,'<br><strong><em>'):'Visi belum diisi - kelola via admin > Visi, Misi & Tujuan.</blockquote>
 </div>
 </div>
 <div class="grid md:grid-cols-2 gap-4 mt-4 items-start">

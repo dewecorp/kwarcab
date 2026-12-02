@@ -1,5 +1,5 @@
 <?php
-$metaTitle = 'Kontak - ' . Database::setting('school_name','Sekolah');
+$metaTitle = 'Kontak - ' . Database::setting('school_name','Kwarcab Jepara');
 try{$DB->exec("CREATE TABLE IF NOT EXISTS contact_messages(id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,name VARCHAR(150) NOT NULL,email VARCHAR(190) NOT NULL,subject VARCHAR(190) NOT NULL DEFAULT '',message MEDIUMTEXT NOT NULL,is_read TINYINT(1) NOT NULL DEFAULT 0,created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,KEY idx_read_created (is_read,created_at)) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4");}catch(Throwable $e){ error_log('inbox-migrate: '.$e->getMessage()); }
 $contactOk=''; $contactErr='';
 if($_SERVER['REQUEST_METHOD']==='POST' && ($_POST['contact_send']??'')==='1'){
@@ -34,7 +34,7 @@ $wa = preg_replace('/\D+/', '', $phone);
 <?php $hal=Database::setting('hero_align','center'); $haC=$hal==='left'?'text-left':($hal==='right'?'text-right':'text-center'); $hjC=$hal==='left'?'justify-start':($hal==='right'?'justify-end':'justify-center'); $hmC=$hal==='left'?'mr-auto':($hal==='right'?'ml-auto':'mx-auto'); ?>
 <div class="relative max-w-3xl <?= $hmC ?> <?= $haC ?>">
 
-<h1 class="text-3xl md:text-5xl font-extrabold leading-tight mt-4 <?= $haC ?>">Kontak <?= Helper::e(Database::setting('school_name','Sekolah')) ?></h1>
+<h1 class="text-3xl md:text-5xl font-extrabold leading-tight mt-4 <?= $haC ?>">Kontak <?= Helper::e(Database::setting('school_name','Kwarcab Jepara')) ?></h1>
 <div class="mt-5 flex flex-wrap gap-2 <?= $hjC ?> <?= $haC ?>">
 <?php if($phone): ?><a href="tel:<?= Helper::e($phone) ?>" class="inline-flex items-center gap-2 bg-white text-emerald-700 px-4 py-2.5 rounded-xl font-bold text-sm"><i class="fa fa-phone"></i><?= Helper::e($phone) ?></a><?php endif; ?>
 <?php if($wa): ?><a href="https://wa.me/<?= Helper::e($wa) ?>" target="_blank" rel="noopener" class="inline-flex items-center gap-2 border border-white/40 px-4 py-2.5 rounded-xl font-bold text-sm hover:bg-white/10"><i class="fab fa-whatsapp"></i>WhatsApp</a><?php endif; ?>
@@ -53,7 +53,7 @@ $wa = preg_replace('/\D+/', '', $phone);
 <?php if($maps): ?><div class="rounded-2xl overflow-hidden border bg-white dark:bg-slate-800 min-h-[240px]"><?= $maps ?></div><?php endif; ?>
 </div>
 <form method="post" class="lg:col-span-3 rounded-2xl border bg-white dark:bg-slate-800 p-5 md:p-7 grid gap-3 content-start"><?= Security::csrfField() ?><input type="hidden" name="contact_send" value="1">
-<div><h2 class="font-extrabold text-lg">Kirim Pesan</h2><p class="text-sm text-slate-500">Isi formulir, pesan diteruskan ke email sekolah.</p></div>
+<div><h2 class="font-extrabold text-lg">Kirim Pesan</h2><p class="text-sm text-slate-500">Isi formulir, pesan diteruskan ke email kami.</p></div>
 <?php if($contactOk!==''): ?><script>document.addEventListener('DOMContentLoaded',()=>{ if(window.Swal)Swal.fire({title:'Berhasil!',text:<?= json_encode($contactOk,JSON_UNESCAPED_UNICODE) ?>,icon:'success',confirmButtonColor:'#059669',timer:2600,timerProgressBar:true,showConfirmButton:false}); });</script><?php endif; ?>
 <?php if($contactErr!==''): ?><script>document.addEventListener('DOMContentLoaded',()=>{ if(window.Swal)Swal.fire({title:'Gagal',text:<?= json_encode($contactErr,JSON_UNESCAPED_UNICODE) ?>,icon:'error',confirmButtonColor:'#dc2626',timer:3500,timerProgressBar:true,showConfirmButton:false}); });</script><?php endif; ?>
 <div class="grid sm:grid-cols-2 gap-3"><label class="grid gap-1 text-sm font-semibold">Nama<input name="name" required maxlength="150" value="<?= Helper::e($_POST['name']??'') ?>" placeholder="Nama lengkap" class="border border-slate-200 dark:border-slate-700 rounded-xl p-2.5 font-normal bg-white dark:bg-slate-900 outline-none focus:border-emerald-500 focus:ring-2 focus:ring-emerald-200 transition placeholder:text-slate-400"></label><label class="grid gap-1 text-sm font-semibold">Email<input name="email" required type="email" maxlength="190" value="<?= Helper::e($_POST['email']??'') ?>" placeholder="nama@email.com" class="border border-slate-200 dark:border-slate-700 rounded-xl p-2.5 font-normal bg-white dark:bg-slate-900 outline-none focus:border-emerald-500 focus:ring-2 focus:ring-emerald-200 transition placeholder:text-slate-400"></label></div>

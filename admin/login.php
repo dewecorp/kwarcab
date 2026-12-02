@@ -20,7 +20,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     }
 }
 ?>
-<?php $school=Database::setting('school_name','Sekolah'); $logo=Database::setting('logo',''); $loginFav=Database::setting('favicon','')?:$logo; ?>
+<?php $school=Database::setting('school_name','Kwarcab Jepara'); $logo=Database::setting('logo',''); $loginFav=Database::setting('favicon','')?:$logo; ?>
 <!DOCTYPE html><html lang="id"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Login Admin - <?= Helper::e($school) ?></title>
 <?php if($loginFav!==''): ?><link rel="icon" href="<?= Helper::e(Helper::upload($loginFav)) ?>"><?php endif; ?>

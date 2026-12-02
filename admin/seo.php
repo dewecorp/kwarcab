@@ -12,7 +12,7 @@ require ROOT.'/templates/admin/header.php'; ?>
 <h2 class="font-bold"><i class="fa fa-tags text-emerald-600 mr-1"></i>Meta Dasar</h2>
 <?php foreach(['meta_title'=>'Meta Title','meta_description'=>'Meta Description','meta_keywords'=>'Keywords (pisah koma)','og_image'=>'OG Image (URL / path upload)','canonical_url'=>'Canonical URL (kosong = otomatis)'] as $k=>$l): ?>
 <label class="grid gap-1"><?= $l ?><input name="s[<?= $k ?>]" value="<?= Helper::e($sets[$k]??$seo[$k]??'') ?>" class="border rounded-lg p-2"></label><?php endforeach; ?>
-<p class="text-xs text-slate-400">Dipakai di &lt;title&gt;, meta description/keywords, dan Open Graph semua halaman public. Kosong = pakai default (nama sekolah & deskripsi umum).</p>
+<p class="text-xs text-slate-400">Dipakai di &lt;title&gt;, meta description/keywords, dan Open Graph semua halaman public. Kosong = pakai default (nama lembaga & deskripsi umum).</p>
 </div>
 <div class="grid gap-3">
 <div class="bg-white rounded-2xl border p-4 grid gap-2">

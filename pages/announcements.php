@@ -2,7 +2,7 @@
 $all = $db->query("SELECT * FROM announcements WHERE status='published' ORDER BY published_at DESC LIMIT 100")->fetchAll();
 $latest = $all[0] ?? null;
 $withFile = count(array_filter($all, fn($x) => !empty($x['attachment'])));
-$metaTitle = 'Pengumuman - ' . Database::setting('school_name', 'Sekolah');
+$metaTitle = 'Pengumuman - ' . Database::setting('school_name', 'Kwarcab Jepara');
 require ROOT . '/templates/frontend/header.php'; ?>
 <div class="relative overflow-hidden bg-slate-950 text-white">
 <div class="absolute -top-24 right-0 w-96 h-96 bg-sky-500/25 rounded-full blur-3xl"></div>
@@ -11,7 +11,7 @@ require ROOT . '/templates/frontend/header.php'; ?>
 <div class="relative max-w-7xl mx-auto px-4 pt-12 pb-10">
 <span class="inline-flex items-center gap-1.5 text-[11px] font-bold bg-white/10 border border-white/15 rounded-full px-3 py-1"><a href="<?= Helper::url() ?>" class="hover:text-white text-white/80">Beranda</a><span class="opacity-50">/</span>Pengumuman</span>
 <h1 class="text-4xl md:text-6xl font-extrabold tracking-tight mt-3">Pengu<span class="text-transparent bg-clip-text bg-gradient-to-r from-sky-300 to-indigo-200">muman</span></h1>
-<p class="text-slate-300 mt-2 max-w-2xl">Informasi resmi sekolah. Terbaru di atas, lengkap dengan tanggal dan lampiran.</p>
+<p class="text-slate-300 mt-2 max-w-2xl">Informasi resmi terbaru, lengkap dengan tanggal dan lampiran.</p>
 <div class="grid grid-cols-3 max-w-lg gap-2.5 mt-6">
 <div class="rounded-2xl bg-white text-slate-900 border border-white/15 backdrop-blur p-3 text-center"><p class="text-sm font-extrabold"><i class="fa fa-calendar-day mr-1"></i><?= Helper::pageDate('announcements','published_at') ?></p><p class="text-[11px] opacity-70">Diperbarui</p></div>
 <div class="rounded-2xl bg-white/10 border border-white/15 backdrop-blur p-3 text-center"><p class="text-2xl font-extrabold"><?= count($all) ?></p><p class="text-[11px] text-white/80">Total</p></div>

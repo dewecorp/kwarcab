@@ -20,7 +20,7 @@ require ROOT.'/templates/admin/header.php'; ?>
 </div>
 <form method="post" data-loading class="bg-white rounded-2xl border p-4 grid md:grid-cols-5 gap-2 text-sm mb-3"><?= Security::csrfField() ?>
 <input type="hidden" name="act" value="meta">
-<label class="grid gap-1">Judul public<input name="s[prestasi_title]" value="<?= Helper::e($prSets['prestasi_title']??'Prestasi Sekolah') ?>" class="border rounded-lg p-2"></label>
+<label class="grid gap-1">Judul public<input name="s[prestasi_title]" value="<?= Helper::e($prSets['prestasi_title']??'Prestasi') ?>" class="border rounded-lg p-2"></label>
 <label class="grid gap-1">Tampil di public<select name="s[prestasi_show]" class="border rounded-lg p-2"><option value="1" <?= ($prSets['prestasi_show']??'1')==='1'?'selected':'' ?>>Tampilkan</option><option value="0" <?= ($prSets['prestasi_show']??'1')==='0'?'selected':'' ?>>Sembunyikan (404)</option></select></label>
 <label class="grid gap-1">Deskripsi singkat<input name="s[prestasi_desc]" value="<?= Helper::e($prSets['prestasi_desc']??'') ?>" placeholder="Ringkasan singkat" class="border rounded-lg p-2"></label>
 <label class="grid gap-1">Kolom<select name="s[prestasi_cols]" class="border rounded-lg p-2"><option value="2" <?= ($prSets['prestasi_cols']??'3')==='2'?'selected':'' ?>>2 kolom</option><option value="3" <?= ($prSets['prestasi_cols']??'3')==='3'?'selected':'' ?>>3 kolom</option><option value="4" <?= ($prSets['prestasi_cols']??'3')==='4'?'selected':'' ?>>4 kolom</option></select></label>

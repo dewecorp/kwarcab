@@ -3,7 +3,7 @@ if((Database::setting('struktur_show','1')==='0')){ http_response_code(404); req
 try{ $srows=$db->query("SELECT * FROM structures ORDER BY sort_order,id")->fetchAll(); }catch(Throwable){ $srows=[]; }
 $prof=$db->query("SELECT org_chart FROM school_profile LIMIT 1")->fetch();
 $title=Database::setting('struktur_title','Pengurus Kwarcab'); $desc=Database::setting('struktur_desc','');
-$metaTitle=$title.' - '.Database::setting('school_name','Sekolah'); require ROOT.'/templates/frontend/header.php';
+$metaTitle=$title.' - '.Database::setting('school_name','Kwarcab Jepara'); require ROOT.'/templates/frontend/header.php';
 $total=count($srows);
 ?>
 <div class="w-full px-4 md:px-8 py-10">

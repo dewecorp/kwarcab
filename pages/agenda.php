@@ -11,7 +11,7 @@ ksort($byMonth);
 $next = $up[0] ?? null;
 $monthCount = 0; foreach ($up as $x) if (substr($x['event_date'], 0, 7) === date('Y-m')) $monthCount++;
 $agTitle=Database::setting('agenda_title','Agenda Kegiatan'); $agDesc=Database::setting('agenda_desc','Semua kegiatan terkurasi rapi. Jangan lewatkan momen penting.');
-$metaTitle = $agTitle.' - '.Database::setting('school_name', 'Sekolah');
+$metaTitle = $agTitle.' - '.Database::setting('school_name', 'Kwarcab Jepara');
 require ROOT . '/templates/frontend/header.php'; ?>
 <div class="w-full px-4 md:px-8 py-10">
 <?php

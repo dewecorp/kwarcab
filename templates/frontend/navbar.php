@@ -1,7 +1,7 @@
 <?php
 $top_addr = Database::setting('address','Jl. Pendidikan No.123');
 $top_phone = Database::setting('phone','(021) 1234567');
-$top_email = Database::setting('email','info@sekolah.sch.id');
+$top_email = Database::setting('email','info@kwarcabjepara.or.id');
 $school = Database::setting('school_name','SMK Nusantara');
 $tagline = Database::setting('tagline','Unggul, Berkarakter');
 $logo = Database::setting('logo','');
