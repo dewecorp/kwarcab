@@ -77,7 +77,26 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $i = 1; foreach ($ids as $id) { if (!ctype_digit((string)$id)) continue; $db->prepare("UPDATE homepage_sections SET sort_order=? WHERE id=?")->execute([$i++, (int)$id]); }
     Auth::log($db,'update','sections','Reorder via drag-drop');
     if (($_POST['ajax'] ?? '') === '1') { header('Content-Type: application/json'); echo json_encode(['ok'=>true]); exit; }
-    Session::flash('ok','Urutan disimpan.'); header('Location: '.Helper::url('admin/sections')); exit;
+    Session::flash('ok','Urutan disimpan.'); header('Location: '.Helper::url('admin/sections?tab='.$secTab)); exit;
+  }
+  if ($act === 'move') {
+    $id = (int)($_POST['id'] ?? 0); $dir = $_POST['dir'] === 'up' ? 'up' : 'down';
+    $cur = $db->prepare("SELECT id,sort_order,page FROM homepage_sections WHERE id=?"); $cur->execute([$id]); $row = $cur->fetch();
+    if ($row) {
+      $page = $row['page'] ?? 'home';
+      if ($dir === 'up') $q = $db->prepare("SELECT id,sort_order FROM homepage_sections WHERE page=? AND (sort_order < ? OR (sort_order=? AND id < ?)) ORDER BY sort_order DESC, id DESC LIMIT 1");
+      else $q = $db->prepare("SELECT id,sort_order FROM homepage_sections WHERE page=? AND (sort_order > ? OR (sort_order=? AND id > ?)) ORDER BY sort_order ASC, id ASC LIMIT 1");
+      $q->execute([$page, (int)$row['sort_order'], (int)$row['sort_order'], $id]); $swap = $q->fetch();
+      if ($swap) {
+        $a = (int)$row['sort_order']; $b = (int)$swap['sort_order'];
+        if ($a === $b) { $a = $dir === 'up' ? $b + 1 : $b - 1; }
+        $db->prepare("UPDATE homepage_sections SET sort_order=? WHERE id=?")->execute([$b, $id]);
+        $db->prepare("UPDATE homepage_sections SET sort_order=? WHERE id=?")->execute([$a, (int)$swap['id']]);
+        Auth::log($db,'update','sections','Pindah section '.$dir);
+      }
+    }
+    if (($_POST['ajax'] ?? '') === '1') { header('Content-Type: application/json'); echo json_encode(['ok'=>true]); exit; }
+    header('Location: '.Helper::url('admin/sections?tab='.$secTab)); exit;
   }
   if ($act === 'quick_add') {
     $t = $_POST['type'] ?? 'custom'; if (!isset($types[$t])) $t = 'custom';
@@ -328,6 +347,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
   }
   $backTab=in_array($_POST['sec_page']??'home',['home','warta'],true)?$_POST['sec_page']:'home'; header('Location: '.Helper::url('admin/sections?tab='.$backTab)); exit;
 }
+$secTab=in_array($_GET['tab']??($_POST['sec_page']??'home'),['home','warta'],true)?($_GET['tab']??($_POST['sec_page']??'home')):'home';
 if(!isset($secTab))$secTab='home'; $secTab=in_array($_GET['tab']??$secTab,['home','warta'],true)?$_GET['tab']??$secTab:'home';
 if(!empty($edit['page']))$secTab=$edit['page'];
 $st=$db->prepare("SELECT s.*,(SELECT COUNT(*) FROM section_slides WHERE section_id=s.id) slide_cnt FROM homepage_sections s WHERE s.page=? ORDER BY s.sort_order,s.id"); $st->execute([$secTab]); $rows=$st->fetchAll();
@@ -368,6 +388,8 @@ require ROOT.'/templates/admin/header.php'; ?>
 <span class="text-[11px] text-slate-500 font-mono"><?= Helper::e($r['section_key']) ?> • <?= Helper::e($r['style']) ?>/<?= Helper::e($r['bg']) ?> • #<?= (int)$r['sort_order'] ?></span>
 <span class="block h-1.5 rounded-full mt-1" style="background:<?= Helper::e($stylePrev[$r['style']] ?? '#e2e8f0') ?>"></span></span>
 <span class="flex gap-1 shrink-0">
+<form method="post" class="move-form"><input type="hidden" name="csrf" value="<?= Security::csrfToken() ?>"><input type="hidden" name="act" value="move"><input type="hidden" name="dir" value="up"><input type="hidden" name="id" value="<?= $r['id'] ?>"><button type="button" data-dir="up" class="move-btn w-8 h-8 border rounded-lg grid place-items-center bg-white hover:text-emerald-600" title="Naik"><i class="fa fa-arrow-up text-xs pointer-events-none"></i></button></form>
+<form method="post" class="move-form"><input type="hidden" name="csrf" value="<?= Security::csrfToken() ?>"><input type="hidden" name="act" value="move"><input type="hidden" name="dir" value="down"><input type="hidden" name="id" value="<?= $r['id'] ?>"><button type="button" data-dir="down" class="move-btn w-8 h-8 border rounded-lg grid place-items-center bg-white hover:text-emerald-600" title="Turun"><i class="fa fa-arrow-down text-xs pointer-events-none"></i></button></form>
 <form method="post"><input type="hidden" name="csrf" value="<?= Security::csrfToken() ?>"><input type="hidden" name="act" value="duplicate"><input type="hidden" name="id" value="<?= $r['id'] ?>"><button class="w-8 h-8 border rounded-lg grid place-items-center bg-white hover:text-sky-600" title="Duplikat"><i class="fa fa-copy text-xs"></i></button></form>
 <form method="post"><input type="hidden" name="csrf" value="<?= Security::csrfToken() ?>"><input type="hidden" name="act" value="toggle"><input type="hidden" name="id" value="<?= $r['id'] ?>"><button class="w-8 h-8 border rounded-lg grid place-items-center bg-white <?= $r['is_active']?'text-emerald-600':'text-slate-400' ?>" title="On/Off"><i class="fa <?= $r['is_active']?'fa-eye':'fa-eye-slash' ?> text-xs"></i></button></form>
 <form method="post" data-confirm><?= Security::csrfField() ?><input type="hidden" name="act" value="delete"><input type="hidden" name="id" value="<?= $r['id'] ?>"><button class="w-8 h-8 border rounded-lg grid place-items-center bg-white text-red-600" title="Hapus"><i class="fa fa-trash text-xs"></i></button></form>
@@ -945,10 +967,26 @@ document.querySelectorAll('.pal-btn').forEach(b=>{
   b.addEventListener('click',()=>{/* biarkan submit form: tambah di akhir lalu buka inspector */});
 });
 cv?.querySelectorAll('.sec-card').forEach(c=>{
-  c.addEventListener('dragstart',e=>{dragCard=c;dragType=null;e.dataTransfer.setData('text/sec-id',c.dataset.id);e.dataTransfer.effectAllowed='move';setTimeout(()=>c.classList.add('opacity-40'),0)});
+  c.addEventListener('dragstart',e=>{if(e.target.closest('button,a,form')){e.preventDefault();return;}dragCard=c;dragType=null;e.dataTransfer.setData('text/sec-id',c.dataset.id);e.dataTransfer.effectAllowed='move';setTimeout(()=>c.classList.add('opacity-40'),0)});
   c.addEventListener('dragend',()=>{c.classList.remove('opacity-40');dragCard=null;cv.classList.remove('border-emerald-400','bg-emerald-50/50');if(!dragType)saveOrder()});
   c.addEventListener('dragover',e=>{e.preventDefault();if((dragCard&&dragCard!==c)||dragType){const r=c.getBoundingClientRect();(e.clientY<r.top+r.height/2?c.before(dragCard||dropHint()):c.after(dragCard||dropHint()))}});
-  c.addEventListener('click',e=>{if(e.target.closest('a,button,form'))return;location.href=c.dataset.edit});
+});
+cv?.addEventListener('click',e=>{
+  const moveBtn=e.target.closest('button.move-btn');
+  if(moveBtn){
+    e.preventDefault(); e.stopPropagation();
+    const card=moveBtn.closest('.sec-card'); if(!card) return;
+    const dir=moveBtn.dataset.dir;
+    const sibling=dir==='up'?card.previousElementSibling:card.nextElementSibling;
+    if(!sibling||!sibling.classList.contains('sec-card')) return;
+    if(dir==='up') cv.insertBefore(card,sibling); else cv.insertBefore(sibling,card);
+    moveBtn.disabled=true;
+    fetch('',{method:'POST',headers:{'Content-Type':'application/x-www-form-urlencoded'},body:'csrf=<?= Security::csrfToken() ?>&ajax=1&act=move&id='+encodeURIComponent(card.dataset.id)+'&dir='+dir})
+      .then(r=>r.json()).then(j=>{if(!j.ok) location.reload();}).catch(()=>location.reload()).finally(()=>{moveBtn.disabled=false});
+    return;
+  }
+  const card=e.target.closest('.sec-card');
+  if(card && !e.target.closest('a,button,form')) location.href=card.dataset.edit;
 });
 cv?.addEventListener('dragover',e=>{e.preventDefault();cv.classList.add('border-emerald-400','bg-emerald-50/50')});
 cv?.addEventListener('dragleave',e=>{if(e.target===cv)cv.classList.remove('border-emerald-400','bg-emerald-50/50')});
