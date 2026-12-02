@@ -7,7 +7,7 @@ $thumb=in_array($_GET['thumb']??($_COOKIE['media_thumb']??'md'),['sm','md','lg']
 if(isset($_GET['thumb'])) setcookie('media_thumb',$thumb,time()+30*86400,'/');
 $thumbGrid=['sm'=>'grid-cols-3 md:grid-cols-6 lg:grid-cols-8','md'=>'grid-cols-2 md:grid-cols-5','lg'=>'grid-cols-1 sm:grid-cols-2 md:grid-cols-3'][$thumb];
 $thumbH=['sm'=>'h-16','md'=>'h-28','lg'=>'h-44'][$thumb];
-// AJAX untuk pemilih gambar (dipakai modal berita/laman): list + upload JSON
+// AJAX untuk pemilih gambar (dipakai modal warta/laman): list + upload JSON
 if(($_GET['ajax']??'')==='1'&&($_GET['act']??'')==='list'){
   header('Content-Type: application/json');
   $qq=trim($_GET['qq']??''); $w=[]; $pr=[];

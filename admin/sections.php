@@ -1,5 +1,5 @@
 <?php declare(strict_types=1); Auth::requireRole(['administrator','editor']); $title='Section Builder';
-$types = ['hero'=>['Hero','fa-panorama'],'carousel'=>['Carousel','fa-clone'],'carousel-berita'=>['Carousel Berita','fa-clone'],'kategori-berita'=>['Kategori Berita','fa-tags'],'countdown'=>['Countdown Timer','fa-clock'],'image'=>['Image','fa-image'],'video'=>['Video','fa-video'],'audio'=>['Audio','fa-music'],'html'=>['Custom HTML','fa-code'],'sambutan'=>['Sambutan','fa-user-tie'],'statistik'=>['Statistik','fa-chart-simple'],'berita'=>['Berita','fa-newspaper'],'agenda'=>['Agenda','fa-calendar-days'],'pengumuman'=>['Pengumuman','fa-bullhorn'],'galeri'=>['Galeri','fa-images'],'guru'=>['Guru','fa-chalkboard-user'],'prestasi'=>['Prestasi','fa-trophy'],'ekskul'=>['Ekskul','fa-futbol'],'cta'=>['CTA','fa-bullhorn']];
+$types = ['hero'=>['Hero','fa-panorama'],'carousel'=>['Carousel','fa-clone'],'carousel-warta'=>['Carousel Warta','fa-clone'],'kategori-warta'=>['Kategori Warta','fa-tags'],'countdown'=>['Countdown Timer','fa-clock'],'image'=>['Image','fa-image'],'video'=>['Video','fa-video'],'audio'=>['Audio','fa-music'],'html'=>['Custom HTML','fa-code'],'sambutan'=>['Sambutan','fa-user-tie'],'statistik'=>['Statistik','fa-chart-simple'],'warta'=>['Warta','fa-newspaper'],'agenda'=>['Agenda','fa-calendar-days'],'pengumuman'=>['Pengumuman','fa-bullhorn'],'galeri'=>['Galeri','fa-images'],'struktur'=>['Struktur','fa-sitemap'],'prestasi'=>['Prestasi','fa-trophy'],'cta'=>['CTA','fa-bullhorn']];
 $styles = [
   'default' => 'Default (Polos)',
   'card' => 'Card (Kartu)',
@@ -40,7 +40,7 @@ $bgPrev = ['white'=>'#ffffff','slate'=>'#f1f5f9','emerald-soft'=>'#d1fae5','emer
 $effects = ['none'=>'Tanpa efek','fade-up'=>'Fade Up','fade-down'=>'Fade Down','fade-left'=>'Fade Kiri','fade-right'=>'Fade Kanan','zoom-in'=>'Zoom In','zoom-out'=>'Zoom Out','slide-left'=>'Slide Kiri','slide-right'=>'Slide Kanan','flip'=>'Flip','bounce-in'=>'Bounce In','rotate-in'=>'Rotate In','light-left'=>'Light Speed Kiri','light-right'=>'Light Speed Kanan','back-in'=>'Back In','roll-in'=>'Roll In','elastic-in'=>'Elastic In','swing-in'=>'Swing In','blur-in'=>'Blur Reveal','pop-in'=>'Pop In','skew-in'=>'Skew In'];
 $effectPrev = ['none'=>'—','fade-up'=>'↑','fade-down'=>'↓','fade-left'=>'←','fade-right'=>'→','zoom-in'=>'⊕','zoom-out'=>'⊖','slide-left'=>'⇤','slide-right'=>'⇥','flip'=>'⇄','bounce-in'=>'⤴','rotate-in'=>'⟳'];
 $effectPrev += ['light-left'=>'<<','light-right'=>'>>','back-in'=>'<)','roll-in'=>'@','elastic-in'=>'()','swing-in'=>'~','blur-in'=>'O','pop-in'=>'+','skew-in'=>'/'];
-$grids = ['cards-2'=>'Kartu 2 Kolom','cards-3'=>'Kartu 3 Kolom','cards-4'=>'Kartu 4 Kolom','featured'=>'Sorotan + List','magazine'=>'Magazine Grid','masonry'=>'Masonry Cards','horizontal'=>'Kartu Horizontal','timeline'=>'Timeline Berita','list'=>'List Horizontal','overlay'=>'Overlay Gambar','minimal'=>'Minimal Teks'];
+$grids = ['cards-2'=>'Kartu 2 Kolom','cards-3'=>'Kartu 3 Kolom','cards-4'=>'Kartu 4 Kolom','featured'=>'Sorotan + List','magazine'=>'Magazine Grid','masonry'=>'Masonry Cards','horizontal'=>'Kartu Horizontal','timeline'=>'Timeline Warta','list'=>'List Horizontal','overlay'=>'Overlay Gambar','minimal'=>'Minimal Teks'];
 $edit = null;
 if (isset($_GET['edit'])) { $s = $db->prepare("SELECT * FROM homepage_sections WHERE id=?"); $s->execute([(int)$_GET['edit']]); $edit = $s->fetch(); }
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
@@ -81,7 +81,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
   }
   if ($act === 'quick_add') {
     $t = $_POST['type'] ?? 'custom'; if (!isset($types[$t])) $t = 'custom';
-    $qp=in_array($_POST['sec_page']??'home',['home','berita'],true)?$_POST['sec_page']:'home';
+    $qp=in_array($_POST['sec_page']??'home',['home','warta'],true)?$_POST['sec_page']:'home';
     $key = $qp.'-'.$t.'-'.time();
     $pos = (int)($_POST['position'] ?? 0);
     if ($pos > 0) { $db->prepare("UPDATE homepage_sections SET sort_order=sort_order+1 WHERE page=? AND sort_order>=?")->execute([$qp,$pos]); $mx = $pos; }
@@ -197,7 +197,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
       if (count($buttons) >= 5) break;
     }
     $buttonsJson = $buttons ? json_encode($buttons) : null;
-    if(in_array($stype,['berita','kategori-berita','carousel-berita'],true)){
+    if(in_array($stype,['warta','kategori-warta','carousel-warta'],true)){
       $nc=(string)($_POST['news_cat']??'');
       $car=['limit'=>max(1,min(10,(int)($_POST['car_limit']??5))),'delay'=>max(1000,min(20000,(int)($_POST['car_delay']??5000))),'mh'=>max(150,min(420,(int)($_POST['car_mh']??200))),'dh'=>max(180,min(520,(int)($_POST['car_dh']??270))),'auto'=>!empty($_POST['car_auto'])?1:0,'dots'=>!empty($_POST['car_dots'])?1:0];
       $bjM=['news_cat'=>$nc,'car'=>$car]; if(!empty($buttonsJson)){ $jb2=json_decode($buttonsJson,true); if(is_array($jb2))$bjM=array_merge($jb2,$bjM); } $buttonsJson=json_encode($bjM);
@@ -251,7 +251,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
       $_POST['grid']=$wpos; $imgSize=$wphoto;
       $bjW=['wtext'=>$wtext]; if(!empty($buttonsJson)){ $jb2=json_decode($buttonsJson,true); if(is_array($jb2))$bjW=array_merge($jb2,$bjW); } $buttonsJson=json_encode($bjW);
     }
-    $secPage=in_array($_POST['sec_page']??'home',['home','berita'],true)?$_POST['sec_page']:'home';
+    $secPage=in_array($_POST['sec_page']??'home',['home','warta'],true)?$_POST['sec_page']:'home';
     $secAlign = in_array($_POST['hero_align'] ?? '', ['left', 'right', 'center'], true) ? $_POST['hero_align'] : (in_array($_POST['align'] ?? 'left', ['left', 'right', 'center'], true) ? $_POST['align'] : 'left');
     $d = [$_POST['type'] ?? 'custom', $_POST['title'] ?? '', $_POST['subtitle'] ?? '', $_POST['content'] ?? '', $img, $b1['text'], $b1['url'], $b1['target'], $b2['text'], $b2['url'], $b2['target'], $buttonsJson, $_POST['style'] ?? 'default', $_POST['bg'] ?? 'white', $_POST['padding'] ?? 'lg', $secAlign, (int)($_POST['items_limit'] ?? 3), (int)($_POST['sort_order'] ?? 0), !empty($_POST['is_active']) ? 1 : 0, $_POST['effect'] ?? 'fade-up', $_POST['grid'] ?? 'cards-3', $imgFx, $imgSize, $imgCw?:null, $imgCh?:null, $imgHover, $secPage];
     try {
@@ -326,9 +326,9 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
       Session::flash('ok','Section disimpan.');
     } catch (Throwable $e) { Session::flash('err','Gagal: key sudah dipakai.'); }
   }
-  $backTab=in_array($_POST['sec_page']??'home',['home','berita'],true)?$_POST['sec_page']:'home'; header('Location: '.Helper::url('admin/sections?tab='.$backTab)); exit;
+  $backTab=in_array($_POST['sec_page']??'home',['home','warta'],true)?$_POST['sec_page']:'home'; header('Location: '.Helper::url('admin/sections?tab='.$backTab)); exit;
 }
-if(!isset($secTab))$secTab='home'; $secTab=in_array($_GET['tab']??$secTab,['home','berita'],true)?$_GET['tab']??$secTab:'home';
+if(!isset($secTab))$secTab='home'; $secTab=in_array($_GET['tab']??$secTab,['home','warta'],true)?$_GET['tab']??$secTab:'home';
 if(!empty($edit['page']))$secTab=$edit['page'];
 $st=$db->prepare("SELECT s.*,(SELECT COUNT(*) FROM section_slides WHERE section_id=s.id) slide_cnt FROM homepage_sections s WHERE s.page=? ORDER BY s.sort_order,s.id"); $st->execute([$secTab]); $rows=$st->fetchAll();
 $pageLinks = $db->query("SELECT title,slug FROM pages WHERE status='published' AND deleted_at IS NULL ORDER BY title LIMIT 100")->fetchAll();
@@ -343,8 +343,8 @@ if (!$editButtons) $editButtons[] = ['text' => '', 'url' => '', 'target' => '_se
 require ROOT.'/templates/admin/header.php'; ?>
 <div class="flex flex-wrap items-center gap-2 mb-1">
 <h1 class="text-xl font-extrabold"><i class="fa fa-pen-ruler text-emerald-600 mr-1"></i>Section Builder</h1>
-<div class="flex gap-1 bg-slate-100 rounded-lg p-1 text-xs font-bold"><a href="?tab=home" class="px-3 py-1.5 rounded-md <?= $secTab==='home'?'bg-white shadow':'text-slate-500' ?>"><i class="fa fa-home mr-1"></i>Landing</a><a href="?tab=berita" class="px-3 py-1.5 rounded-md <?= $secTab==='berita'?'bg-white shadow':'text-slate-500' ?>"><i class="fa fa-newspaper mr-1"></i>Berita</a></div>
-<a href="<?= Helper::url($secTab==='berita'?'berita':'') ?>" target="_blank" rel="noopener noreferrer" class="ml-auto text-sm px-3 py-1.5 border rounded-lg bg-white"><i class="fa fa-eye mr-1"></i>Live Preview</a>
+<div class="flex gap-1 bg-slate-100 rounded-lg p-1 text-xs font-bold"><a href="?tab=home" class="px-3 py-1.5 rounded-md <?= $secTab==='home'?'bg-white shadow':'text-slate-500' ?>"><i class="fa fa-home mr-1"></i>Landing</a><a href="?tab=warta" class="px-3 py-1.5 rounded-md <?= $secTab==='warta'?'bg-white shadow':'text-slate-500' ?>"><i class="fa fa-newspaper mr-1"></i>Warta</a></div>
+<a href="<?= Helper::url($secTab==='warta'?'warta':'') ?>" target="_blank" rel="noopener noreferrer" class="ml-auto text-sm px-3 py-1.5 border rounded-lg bg-white"><i class="fa fa-eye mr-1"></i>Live Preview</a>
 </div>
 <p class="text-xs text-slate-500 mb-3">Drag widget ke kanvas (atau klik) • drag kartu untuk urutkan • klik kartu untuk edit • hero upload gambar • carousel auto-slide.</p>
 <div class="bg-white rounded-2xl border p-3 mb-3">
@@ -396,15 +396,15 @@ $useSlides = $isCarousel;
 $curType = $edit['type'] ?? '';
 // Field per fungsi section (tak semua section butuh semua field)
 $showTitle = !in_array($curType, [], true);
-$showSubtitle = in_array($curType, ['hero', 'carousel', 'carousel-berita', 'kategori-berita', 'countdown', 'image', 'video', 'audio', 'berita', 'galeri', 'guru', 'prestasi', 'ekskul', 'cta', 'custom', 'html', 'agenda', 'pengumuman', 'sambutan', 'statistik', ''], true);
+$showSubtitle = in_array($curType, ['hero', 'carousel', 'carousel-warta', 'kategori-warta', 'countdown', 'image', 'video', 'audio', 'warta', 'galeri', 'struktur', 'prestasi', 'cta', 'custom', 'html', 'agenda', 'pengumuman', 'sambutan', 'statistik', ''], true);
 $showContent = in_array($curType, ['custom', 'countdown', 'audio', 'html', 'cta', ''], true);
 $showImage = in_array($curType, ['hero', 'image', 'custom', 'html', ''], true); // hero/image 1 gambar; carousel via tab Slide; video via field khusus
 $showBtns = in_array($curType, ['hero', 'image', 'cta', 'custom', 'html', ''], true); // default 1 tombol + tambah
 $showVideo = ($curType === 'video');
-$showLimit = in_array($curType, ['carousel', 'berita', 'carousel-berita', 'kategori-berita', 'galeri', 'guru', 'prestasi', 'ekskul', 'agenda', 'pengumuman', ''], true);
-$showGrid = in_array($curType, ['berita','kategori-berita','ekskul','prestasi','guru','galeri'], true) || $curType === '';
+$showLimit = in_array($curType, ['carousel', 'warta', 'carousel-warta', 'kategori-warta', 'galeri', 'struktur', 'prestasi', 'agenda', 'pengumuman', ''], true);
+$showGrid = in_array($curType, ['warta','kategori-warta','struktur','prestasi','galeri'], true) || $curType === '';
 $showSlide = ($curType === 'carousel');
-$limitLabel = ['carousel' => 'Jumlah slide', 'berita' => 'Jumlah berita', 'carousel-berita' => 'Jumlah berita (default)', 'kategori-berita' => 'Berita per kategori', 'galeri' => 'Jumlah foto', 'guru' => 'Jumlah guru', 'prestasi' => 'Jumlah prestasi', 'ekskul' => 'Jumlah ekskul', 'agenda' => 'Jumlah agenda', 'pengumuman' => 'Jumlah pengumuman'];
+$limitLabel = ['carousel' => 'Jumlah slide', 'warta' => 'Jumlah warta', 'carousel-warta' => 'Jumlah warta (default)', 'kategori-warta' => 'Warta per kategori', 'galeri' => 'Jumlah foto', 'struktur' => 'Jumlah pengurus', 'prestasi' => 'Jumlah prestasi', 'agenda' => 'Jumlah agenda', 'pengumuman' => 'Jumlah pengumuman'];
 ?>
 <div data-pane="konten" class="grid gap-2">
 <input type="hidden" name="type" id="f_type" value="<?= Helper::e($edit['type'] ?? ($_GET['new_type'] ?? 'custom')) ?>">
@@ -470,15 +470,15 @@ $limitLabel = ['carousel' => 'Jumlah slide', 'berita' => 'Jumlah berita', 'carou
 <?php endforeach; ?>
 </div></div>
 <label class="grid gap-1" data-f="limit"<?= $showLimit ? '' : ' style="display:none"' ?>><span id="limitLabel"><?= Helper::e($limitLabel[$curType] ?? 'Limit item') ?></span><input type="number" name="items_limit" min="1" max="12" value="<?= (int)($edit['items_limit'] ?? 3) ?>" class="border rounded-lg p-2"></label>
-<?php $showNewsSrc=in_array($curType,['berita','kategori-berita','carousel-berita'],true); $newsCatSel=''; try{ $bjN=json_decode((string)($edit['buttons_json']??''),true); if(is_array($bjN)&&!empty($bjN['news_cat']))$newsCatSel=(string)$bjN['news_cat']; }catch(Throwable){} $newsCats=[]; try{ $newsCats=$db->query("SELECT id,name FROM categories ORDER BY name")->fetchAll(); }catch(Throwable){} $newsPageSets=[]; try{ foreach($db->query("SELECT `key`,`value` FROM settings WHERE `key` IN ('news_empty_text','share_heading','share_description')") as $nr)$newsPageSets[$nr['key']]=$nr['value']; }catch(Throwable){} ?>
+<?php $showNewsSrc=in_array($curType,['warta','kategori-warta','carousel-warta'],true); $newsCatSel=''; try{ $bjN=json_decode((string)($edit['buttons_json']??''),true); if(is_array($bjN)&&!empty($bjN['news_cat']))$newsCatSel=(string)$bjN['news_cat']; }catch(Throwable){} $newsCats=[]; try{ $newsCats=$db->query("SELECT id,name FROM categories ORDER BY name")->fetchAll(); }catch(Throwable){} $newsPageSets=[]; try{ foreach($db->query("SELECT `key`,`value` FROM settings WHERE `key` IN ('news_empty_text','share_heading','share_description')") as $nr)$newsPageSets[$nr['key']]=$nr['value']; }catch(Throwable){} ?>
 <div class="border rounded-xl p-2.5 bg-sky-50 grid gap-1.5" data-f="news_src"<?= $showNewsSrc?'':' style="display:none"' ?>>
-<p class="text-xs font-bold"><i class="fa fa-newspaper mr-1 text-sky-600"></i>Sumber Berita</p>
+<p class="text-xs font-bold"><i class="fa fa-newspaper mr-1 text-sky-600"></i>Sumber Warta</p>
 <label class="grid gap-0.5 text-xs">Ambil dari kategori<select name="news_cat" class="border rounded-lg p-1.5 bg-white"><option value="">Semua kategori</option><?php foreach($newsCats as $nc): ?><option value="<?= (int)$nc['id'] ?>" <?= $newsCatSel===(string)$nc['id']?'selected':'' ?>><?= Helper::e($nc['name']) ?></option><?php endforeach; ?></select></label>
-<p class="text-xs font-bold mt-1"><i class="fa fa-file-lines mr-1 text-sky-600"></i>Pengaturan Laman Berita</p>
-<label class="grid gap-0.5 text-xs">Pesan saat berita kosong<input name="news_empty_text" value="<?= Helper::e($newsPageSets['news_empty_text']??'Belum ada berita pada kategori ini.') ?>" class="border rounded-lg p-1.5 bg-white"></label>
-<label class="grid gap-0.5 text-xs">Judul panel berbagi<input name="share_heading" value="<?= Helper::e($newsPageSets['share_heading']??'Bagikan berita ini') ?>" class="border rounded-lg p-1.5 bg-white"></label>
+<p class="text-xs font-bold mt-1"><i class="fa fa-file-lines mr-1 text-sky-600"></i>Pengaturan Laman Warta</p>
+<label class="grid gap-0.5 text-xs">Pesan saat warta kosong<input name="news_empty_text" value="<?= Helper::e($newsPageSets['news_empty_text']??'Belum ada warta pada kategori ini.') ?>" class="border rounded-lg p-1.5 bg-white"></label>
+<label class="grid gap-0.5 text-xs">Judul panel berbagi<input name="share_heading" value="<?= Helper::e($newsPageSets['share_heading']??'Bagikan warta ini') ?>" class="border rounded-lg p-1.5 bg-white"></label>
 <label class="grid gap-0.5 text-xs">Deskripsi panel berbagi<textarea name="share_description" rows="2" class="border rounded-lg p-1.5 bg-white"><?= Helper::e($newsPageSets['share_description']??'Sebarkan informasi kepada keluarga dan teman.') ?></textarea></label>
-<?php if($curType==='carousel-berita'): $carSet=[]; try{ $bjC=json_decode((string)($edit['buttons_json']??''),true); if(is_array($bjC)&&!empty($bjC['car']))$carSet=$bjC['car']; }catch(Throwable){} ?>
+<?php if($curType==='carousel-warta'): $carSet=[]; try{ $bjC=json_decode((string)($edit['buttons_json']??''),true); if(is_array($bjC)&&!empty($bjC['car']))$carSet=$bjC['car']; }catch(Throwable){} ?>
 <p class="text-xs font-bold mt-1"><i class="fa fa-sliders mr-1 text-sky-600"></i>Kontrol Carousel</p>
 <div class="grid grid-cols-2 gap-1.5">
 <label class="grid gap-0.5 text-xs">Jumlah tampil<input type="number" name="car_limit" min="1" max="10" value="<?= (int)($carSet['limit']??5) ?>" class="border rounded-lg p-1.5 bg-white"></label>
@@ -516,7 +516,7 @@ $limitLabel = ['carousel' => 'Jumlah slide', 'berita' => 'Jumlah berita', 'carou
   <input type="hidden" name="hero_align" id="heroAlignInput" value="<?= Helper::e($curAlign) ?>">
 </div>
 <div data-f="gridpick"<?= $showGrid ? '' : ' style="display:none"' ?>>
-<p class="text-xs font-bold uppercase text-slate-400">Gaya Grid <span class="font-normal normal-case text-slate-400">(Berita, Kategori Berita, Ekskul, Prestasi, Guru, Galeri)</span></p>
+<p class="text-xs font-bold uppercase text-slate-400">Gaya Grid <span class="font-normal normal-case text-slate-400">(Warta, Kategori Warta, Ekskul, Prestasi, Guru, Galeri)</span></p>
 <div class="grid grid-cols-2 gap-1.5" data-gridpick>
 <?php $gridPrev=['cards-2'=>'▦▦','cards-3'=>'▦▦▦','cards-4'=>'▦▦▦▦','featured'=>'▦▤','magazine'=>'▦▦','masonry'=>'▦','horizontal'=>'▤','timeline'=>'⋮','list'=>'☰','overlay'=>'▣','minimal'=>'―']; $gridOpts=$grids; foreach($gridOpts as $k=>$l): ?><button type="button" data-grid="<?= $k ?>" class="gridpick border rounded-lg p-1.5 text-center <?= ($edit['grid'] ?? 'cards-3') === $k ? 'ring-2 ring-emerald-500 border-emerald-500' : '' ?>"><span class="block text-xl leading-none"><?= $gridPrev[$k] ?? '▦' ?></span><span class="text-[10px] leading-tight block mt-1"><?= $l ?></span></button><?php endforeach; ?>
 </div><input type="hidden" name="grid" value="<?= Helper::e($edit['grid'] ?? 'cards-3') ?>">
@@ -678,7 +678,7 @@ $presColorOpts = [
 <img id="sl_prev" class="hidden h-20 w-full object-cover rounded-lg border">
 <div id="sl_prev_multi" class="hidden grid-cols-4 gap-1.5"></div>
 <div class="grid grid-cols-2 gap-1.5"><input name="slide_cta" id="sl_c1" placeholder="Tombol 1" class="border rounded-lg p-1.5 bg-white text-xs"><input name="slide_cta_url" id="sl_u1" placeholder="/profil" class="border rounded-lg p-1.5 bg-white text-xs"></div>
-<div class="grid grid-cols-2 gap-1.5"><input name="slide_cta2" id="sl_c2" placeholder="Tombol 2" class="border rounded-lg p-1.5 bg-white text-xs"><input name="slide_cta2_url" id="sl_u2" placeholder="/berita" class="border rounded-lg p-1.5 bg-white text-xs"></div>
+<div class="grid grid-cols-2 gap-1.5"><input name="slide_cta2" id="sl_c2" placeholder="Tombol 2" class="border rounded-lg p-1.5 bg-white text-xs"><input name="slide_cta2_url" id="sl_u2" placeholder="/warta" class="border rounded-lg p-1.5 bg-white text-xs"></div>
 <div class="grid grid-cols-2 gap-1.5">
 <label class="grid gap-0.5 text-xs">Urutan<input type="number" name="slide_order" id="sl_o" value="0" class="border rounded-lg p-1.5 bg-white"></label>
 <label class="flex gap-1.5 items-center text-xs mt-5"><input type="checkbox" name="slide_active" id="sl_a" value="1" checked> Aktif</label>
@@ -688,8 +688,8 @@ $presColorOpts = [
 <?php endif; ?>
 </div></div></div>
 <script>
-const TYPEHINT={hero:'Hero: 1 gambar + judul + subjudul + tombol. Tanpa slide, tanpa limit item.',carousel:'Carousel: multi-gambar lewat tab Slide. Tanpa tombol section, input tombol disembunyikan.',countdown:'Countdown: judul + subjudul + target waktu di Konten (cth: 2026-12-31 23:59).',image:'Image: 1 gambar + judul + subjudul overlay + tombol.',video:'Video: tempel link YouTube biasa (watch?v= / youtu.be / shorts) ATAU embed. Auto jadi embed. Tinggi proporsional max 420px.',audio:'Audio: URL file MP3 di Konten + judul. Auto render audio player.',html:'Custom HTML: tulis HTML bebas di Konten + tombol (tambah bila perlu).',sambutan:'Sambutan: otomatis dari Profil. Atur posisi gambar + style foto + style teks di tab Gaya.',statistik:'Statistik: otomatis dari Sekolah > Statistik. Cukup judul section.',berita:'Berita: judul + limit + gaya grid. Tanpa tombol section.',agenda:'Agenda: judul + limit agenda mendatang.',pengumuman:'Pengumuman: judul + limit info terbaru.',galeri:'Galeri: judul + limit foto.',guru:'Guru: judul + limit guru aktif.',prestasi:'Prestasi: judul + limit.',ekskul:'Ekskul: judul + limit.',cta:'CTA: judul + subjudul + tombol (tambah bila perlu). Tanpa limit item.',custom:'Custom: konten HTML + gambar + tombol.'};
-const TYPELIMIT={carousel:'Jumlah slide',berita:'Jumlah berita','carousel-berita':'Jumlah berita (default)','kategori-berita':'Berita per kategori',galeri:'Jumlah foto',guru:'Jumlah guru',prestasi:'Jumlah prestasi',ekskul:'Jumlah ekskul',agenda:'Jumlah agenda',pengumuman:'Jumlah pengumuman'};
+const TYPEHINT={hero:'Hero: 1 gambar + judul + subjudul + tombol. Tanpa slide, tanpa limit item.',carousel:'Carousel: multi-gambar lewat tab Slide. Tanpa tombol section, input tombol disembunyikan.',countdown:'Countdown: judul + subjudul + target waktu di Konten (cth: 2026-12-31 23:59).',image:'Image: 1 gambar + judul + subjudul overlay + tombol.',video:'Video: tempel link YouTube biasa (watch?v= / youtu.be / shorts) ATAU embed. Auto jadi embed. Tinggi proporsional max 420px.',audio:'Audio: URL file MP3 di Konten + judul. Auto render audio player.',html:'Custom HTML: tulis HTML bebas di Konten + tombol (tambah bila perlu).',sambutan:'Sambutan: otomatis dari Profil. Atur posisi gambar + style foto + style teks di tab Gaya.',statistik:'Statistik: otomatis dari Sekolah > Statistik. Cukup judul section.',warta:'Warta: judul + limit + gaya grid. Tanpa tombol section.',agenda:'Agenda: judul + limit agenda mendatang.',pengumuman:'Pengumuman: judul + limit info terbaru.',galeri:'Galeri: judul + limit foto.',struktur:'Struktur: judul + limit pengurus dari Struktur.',prestasi:'Prestasi: judul + limit.',cta:'CTA: judul + subjudul + tombol (tambah bila perlu). Tanpa limit item.',custom:'Custom: konten HTML + gambar + tombol.'};
+const TYPELIMIT={carousel:'Jumlah slide',warta:'Jumlah warta','carousel-warta':'Jumlah warta (default)','kategori-warta':'Warta per kategori',galeri:'Jumlah foto',struktur:'Jumlah pengurus',prestasi:'Jumlah prestasi',agenda:'Jumlah agenda',pengumuman:'Jumlah pengumuman'};
 function applyType(){
   // Tipe terkunci (hidden input) — field sudah dirender server per fungsi. Jangan paksa tampil.
   if(!document.getElementById('f_type'))return;
@@ -709,7 +709,7 @@ function applyType(){
   if(t==='audio'){hide('image');hide('btns');hide('limit')}
   if(t==='html'){hide('image');hide('limit')}
   if(['sambutan','statistik'].includes(t)){hide('subtitle');hide('content');hide('image');hide('btns');hide('limit')}
-  if(['berita','carousel-berita','kategori-berita','galeri','guru','prestasi','ekskul','agenda','pengumuman'].includes(t)){hide('content');hide('image');hide('btns')}
+  if(['warta','carousel-warta','kategori-warta','galeri','struktur','prestasi','struktur','agenda','pengumuman'].includes(t)){hide('content');hide('image');hide('btns')}
   if(t==='cta'){hide('content');hide('image');hide('limit')}
   if(t==='custom'){hide('limit')}
   const ll=document.getElementById('limitLabel');if(ll)ll.textContent=TYPELIMIT[t]||'Limit item';

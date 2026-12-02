@@ -3,15 +3,11 @@ declare(strict_types=1);
 final class Helper {
     public static function e(?string $v): string { return htmlspecialchars((string)$v, ENT_QUOTES, 'UTF-8'); }
     public static function setting(string $k, string $d = ''): string { return Database::setting($k, $d); }
-    // Hitung statistik live dari data real (bukan nilai simpan). Nama item fleksibel.
     public static function liveStat(string $name): ?int {
         try {
             $db = Database::conn();
             $n = mb_strtolower(trim($name));
-            if (str_contains($n,'siswa')||str_contains($n,'peserta didik')||str_contains($n,'murid')||str_contains($n,'santri')||str_contains($n,'pelajar')) return (int)$db->query("SELECT COUNT(*) FROM students")->fetchColumn();
-            if (str_contains($n,'guru')||str_contains($n,'tendik')||str_contains($n,'pendidik')||str_contains($n,'pengajar')) return (int)$db->query("SELECT COUNT(*) FROM teachers WHERE is_active=1")->fetchColumn();
-            if (str_contains($n,'ekstra')||str_contains($n,'ekskul')) return (int)$db->query("SELECT COUNT(*) FROM extracurriculars WHERE is_active=1")->fetchColumn();
-            if (str_contains($n,'rombel')||str_contains($n,'rombongan')||$n==='kelas') return (int)$db->query("SELECT COUNT(*) FROM student_classes")->fetchColumn();
+            if (str_contains($n,'prestasi')) return (int)$db->query("SELECT COUNT(*) FROM achievements")->fetchColumn();
         } catch (Throwable) {}
         return null;
     }
@@ -40,7 +36,7 @@ final class Helper {
             'photo-1523050854058-8df90110c9f1', // kampus wisuda
             'photo-1509062522246-3755977927d7', // kelas belajar
             'photo-1427504494785-3a9ca7044f45', // sekolah anak
-            'photo-1577896851231-70ef18881754', // siswa kelas
+            'photo-1577896851231-70ef18881754', // pramuka
             'photo-1580582932707-520aed937b7b', // ruang kelas kosong
             'photo-1524178232363-1fb2b075b655', // kuliah
             'photo-1503676260728-1c00da094a0b', // edukasi buku

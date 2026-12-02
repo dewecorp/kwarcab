@@ -2,7 +2,7 @@
 declare(strict_types=1);
 $title = 'Dashboard';
 $c = [];
-foreach (['posts'=>"SELECT COUNT(*) FROM posts WHERE deleted_at IS NULL",'pages'=>"SELECT COUNT(*) FROM pages WHERE deleted_at IS NULL",'teachers'=>"SELECT COUNT(*) FROM teachers",'galleries'=>"SELECT COUNT(*) FROM galleries",'announcements'=>"SELECT COUNT(*) FROM announcements"] as $k=>$q) {
+foreach (['warta'=>"SELECT COUNT(*) FROM posts WHERE deleted_at IS NULL",'pages'=>"SELECT COUNT(*) FROM pages WHERE deleted_at IS NULL",'structure'=>"SELECT COUNT(*) FROM structures",'galleries'=>"SELECT COUNT(*) FROM galleries",'announcements'=>"SELECT COUNT(*) FROM announcements"] as $k=>$q) {
   try { $c[$k] = (int)$db->query($q)->fetchColumn(); } catch (Throwable) { $c[$k] = 0; }
 }
 // Retensi: aktivitas >24 jam hapus otomatis
@@ -16,7 +16,7 @@ try { $nAnn = (int)$db->query("SELECT COUNT(*) FROM announcements WHERE status='
 try { $nAnnFile = (int)$db->query("SELECT COUNT(*) FROM announcements WHERE status='published' AND attachment IS NOT NULL AND attachment<>''")->fetchColumn(); } catch (Throwable) { $nAnnFile = 0; }
 try { $upcoming = $db->query("SELECT id,title,event_date,end_date,start_time,end_time,location,description FROM agenda WHERE COALESCE(end_date,event_date)>=CURDATE() ORDER BY event_date LIMIT 5")->fetchAll(); } catch (Throwable) { $upcoming = []; }
 try { $nAgenda = (int)$db->query("SELECT COUNT(*) FROM agenda WHERE event_date>=CURDATE()")->fetchColumn(); } catch (Throwable) { $nAgenda = count($upcoming); }
-// Grafik berita 6 bulan terakhir
+// Grafik warta 6 bulan terakhir
 $labels = []; $dataPub = []; $dataDraft = [];
 $blnId = [1=>'Jan',2=>'Feb',3=>'Mar',4=>'Apr',5=>'Mei',6=>'Jun',7=>'Jul',8=>'Agu',9=>'Sep',10=>'Okt',11=>'Nov',12=>'Des'];
 for ($i = 5; $i >= 0; $i--) { $ts = strtotime("-$i month"); $m = date('Y-m', $ts); $labels[] = $blnId[(int)date('n', $ts)] . date(' y', $ts); }
@@ -26,8 +26,8 @@ try {
   foreach ($rows as $r) $map[$r['ym']][$r['status']] = (int)$r['n'];
   for ($i = 5; $i >= 0; $i--) { $m = date('Y-m', strtotime("-$i month")); $dataPub[] = $map[$m]['published'] ?? 0; $dataDraft[] = $map[$m]['draft'] ?? 0; }
 } catch (Throwable) { $dataPub = array_fill(0,6,0); $dataDraft = array_fill(0,6,0); }
-$modIcon = ['posts'=>'fa-newspaper','pages'=>'fa-file-lines','categories'=>'fa-tags','media'=>'fa-photo-film','gallery'=>'fa-images','announcements'=>'fa-bullhorn','agenda'=>'fa-calendar-days','teachers'=>'fa-chalkboard-user','menus'=>'fa-list-ul','megamenu'=>'fa-layer-group','sliders'=>'fa-clone','widgets'=>'fa-puzzle-piece','footer'=>'fa-shoe-prints','sections'=>'fa-table-columns','settings'=>'fa-gear','users'=>'fa-users','logs'=>'fa-database','db'=>'fa-database','auth'=>'fa-key','extras'=>'fa-trophy'];
-$modLabel = ['posts'=>'Berita','pages'=>'Halaman','categories'=>'Kategori','media'=>'Media','gallery'=>'Galeri','announcements'=>'Pengumuman','agenda'=>'Agenda','teachers'=>'Guru & Staff','menus'=>'Menu','megamenu'=>'Mega Menu','sliders'=>'Slider','widgets'=>'Widget Sidebar','footer'=>'Footer','sections'=>'Section','settings'=>'Pengaturan','users'=>'User','logs'=>'Log','db'=>'Database','auth'=>'Autentikasi','extras'=>'Ekskul & Prestasi'];
+$modIcon = ['warta'=>'fa-newspaper','pages'=>'fa-file-lines','categories'=>'fa-tags','media'=>'fa-photo-film','gallery'=>'fa-images','announcements'=>'fa-bullhorn','agenda'=>'fa-calendar-days','structure'=>'fa-sitemap','menus'=>'fa-list-ul','megamenu'=>'fa-layer-group','sliders'=>'fa-clone','widgets'=>'fa-puzzle-piece','footer'=>'fa-shoe-prints','sections'=>'fa-table-columns','settings'=>'fa-gear','users'=>'fa-users','logs'=>'fa-database','db'=>'fa-database','auth'=>'fa-key','extras'=>'fa-trophy'];
+$modLabel = ['warta'=>'Warta','pages'=>'Halaman','categories'=>'Kategori','media'=>'Media','gallery'=>'Galeri','announcements'=>'Pengumuman','agenda'=>'Agenda','structure'=>'Struktur','menus'=>'Menu','megamenu'=>'Mega Menu','sliders'=>'Slider','widgets'=>'Widget Sidebar','footer'=>'Footer','sections'=>'Section','settings'=>'Pengaturan','users'=>'User','logs'=>'Log','db'=>'Database','auth'=>'Autentikasi','extras'=>'Ekskul & Prestasi'];
 $actLabel = ['create'=>'Menambah','update'=>'Mengubah','save'=>'Menyimpan','delete'=>'Menghapus','login'=>'Masuk','logout'=>'Keluar','backup'=>'Backup'];
 $actColor = ['create'=>'bg-emerald-500','update'=>'bg-sky-500','save'=>'bg-sky-500','delete'=>'bg-red-500','login'=>'bg-emerald-500','logout'=>'bg-slate-400','backup'=>'bg-violet-500'];
 $actBadge = ['create'=>'bg-emerald-100 text-emerald-700','update'=>'bg-sky-100 text-sky-700','save'=>'bg-sky-100 text-sky-700','delete'=>'bg-red-100 text-red-700','login'=>'bg-emerald-100 text-emerald-700','logout'=>'bg-slate-200 text-slate-600','backup'=>'bg-violet-100 text-violet-700'];
@@ -40,9 +40,9 @@ require ROOT.'/templates/admin/header.php';
 <h1 class="text-xl font-extrabold mb-4">Dashboard</h1>
 <div class="grid grid-cols-2 lg:grid-cols-5 gap-3">
 <?php foreach ([
-  ['Berita',$c['posts'],'fa-newspaper','from-emerald-500 to-teal-600','admin/posts'],
+  ['Warta',$c['warta'],'fa-newspaper','from-emerald-500 to-teal-600','admin/warta'],
   ['Halaman',$c['pages'],'fa-file-lines','from-sky-500 to-indigo-600','admin/pages'],
-  ['Guru',$c['teachers'],'fa-chalkboard-user','from-amber-500 to-orange-600','admin/teachers'],
+  ['Struktur',$c['structure'],'fa-sitemap','from-amber-500 to-orange-600','admin/structure'],
   ['Galeri',$c['galleries'],'fa-images','from-violet-500 to-purple-600','admin/gallery'],
   ['Pengumuman',$c['announcements'],'fa-bullhorn','from-rose-500 to-pink-600','admin/announcements'],
 ] as $s): ?>
@@ -51,11 +51,11 @@ require ROOT.'/templates/admin/header.php';
 <p class="text-2xl font-extrabold mt-2"><?= $s[1] ?></p><p class="text-xs text-white/85"><?= $s[0] ?></p></a>
 <?php endforeach; ?>
 </div>
-<!-- Baris 1: Grafik Berita berdampingan dengan Pengumuman -->
+<!-- Baris 1: Grafik Warta berdampingan dengan Pengumuman -->
 <div class="grid lg:grid-cols-2 gap-3 mt-3">
   <div class="bg-white rounded-2xl border p-4 flex flex-col">
     <div class="flex items-center justify-between mb-2">
-      <h2 class="font-bold text-sm"><i class="fa fa-chart-column text-emerald-600 mr-1"></i>Grafik Berita (6 bulan)</h2>
+      <h2 class="font-bold text-sm"><i class="fa fa-chart-column text-emerald-600 mr-1"></i>Grafik Warta (6 bulan)</h2>
       <span class="text-[11px] text-slate-500">Published vs Draft</span>
     </div>
     <div class="h-64 sm:h-72 flex-1"><canvas id="newsChart"></canvas></div>
@@ -147,7 +147,7 @@ require ROOT.'/templates/admin/header.php';
 </div>
 <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
 <script>
-new Chart(document.getElementById('newsChart'),{type:'bar',
+new Chart(document.getElementById('wartaChart'),{type:'bar',
 data:{labels:<?= json_encode($labels) ?>,datasets:[
 {label:'Published',data:<?= json_encode($dataPub) ?>,backgroundColor:'#10b981',borderRadius:6},
 {label:'Draft',data:<?= json_encode($dataDraft) ?>,backgroundColor:'#f59e0b',borderRadius:6}]},

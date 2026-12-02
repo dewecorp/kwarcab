@@ -5,12 +5,12 @@
 - mod_rewrite aktif
 
 ## Instalasi
-1. Copy folder ke `htdocs` / `www`, misal `web_sekolah`.
+1. Copy folder ke `htdocs` / `www`, misal `kwarcab`.
 2. Buat DB `school_cms` utf8mb4.
 3. Import: `database/schema.sql` lalu `database/seed.sql`.
 4. Copy `.env.example` -> `.env`, sesuaikan DB_HOST, DB_NAME, DB_USER, DB_PASS, APP_URL.
-5. Buka `http://localhost/web_sekolah/install` untuk installer 6 langkah, atau langsung pakai.
-6. Login `http://localhost/web_sekolah/admin/login` user `admin` pass `admin123`. Ganti segera.
+5. Buka `http://localhost/kwarcab/install` untuk installer 6 langkah, atau langsung pakai.
+6. Login `http://localhost/kwarcab/admin/login` user `admin` pass `admin123`. Ganti segera.
 7. Hapus/kunci folder `install/` setelah selesai (`install/lock.php` dibuat otomatis).
 
 ## Konfigurasi

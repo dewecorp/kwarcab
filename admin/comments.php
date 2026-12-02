@@ -35,7 +35,7 @@ $tabs=''; foreach($menus as $k=>$v){ $n=$k==='all'?$total:($cnt[$k]??0); $tabs.=
 require ROOT.'/templates/admin/header.php'; ?>
 <div class="flex flex-wrap items-center gap-2 mb-4">
 <h1 class="text-xl font-extrabold"><i class="fa fa-comments text-emerald-600 mr-1"></i>Komentar</h1>
-<form class="ml-2 hidden sm:flex gap-1" method="get" action="<?= Helper::url('admin/comments') ?>"><input type="hidden" name="f" value="<?= Helper::e($f) ?>"><input name="q" id="cq" value="<?= Helper::e($q) ?>" placeholder="Cari isi/pengirim/berita..." class="border rounded-lg px-3 py-1.5 text-sm w-64"><button class="bg-slate-800 text-white px-3 rounded-lg text-sm"><i class="fa fa-search"></i></button></form>
+<form class="ml-2 hidden sm:flex gap-1" method="get" action="<?= Helper::url('admin/comments') ?>"><input type="hidden" name="f" value="<?= Helper::e($f) ?>"><input name="q" id="cq" value="<?= Helper::e($q) ?>" placeholder="Cari isi/pengirim/warta..." class="border rounded-lg px-3 py-1.5 text-sm w-64"><button class="bg-slate-800 text-white px-3 rounded-lg text-sm"><i class="fa fa-search"></i></button></form>
 </div>
 <div class="flex flex-wrap gap-1.5 mb-3"><?= $tabs ?></div>
 <form method="post" id="bulkForm"><?= Security::csrfField() ?><input type="hidden" name="act" id="bulkAct" value="approve"></form>
@@ -59,7 +59,7 @@ require ROOT.'/templates/admin/header.php'; ?>
 <td class="p-3 text-slate-500"><input type="checkbox" form="bulkForm" name="ids[]" value="<?= (int)$r['id'] ?>" class="rowcheck"> <?= $no++ ?></td>
 <td class="p-3"><span class="inline-block text-[10px] font-bold px-2 py-0.5 rounded-full <?= $stBadge[$r['status']]??'bg-slate-100' ?>"><?= Helper::e($r['status']) ?></span>
 <p class="mt-1 text-sm"><?= Helper::e(Helper::excerpt($r['comment']??'',180)) ?></p>
-<p class="text-xs text-slate-400 mt-1">pada <a href="<?= Helper::url('berita/'.$r['post_slug']) ?>" target="_blank" class="text-emerald-700 hover:underline font-bold"><?= Helper::e(mb_strimwidth($r['post_title']??'(berita dihapus)',0,60,'...')) ?></a><?php if(!empty($r['note'])): ?> • <?= Helper::e($r['note']) ?><?php endif; ?></p>
+<p class="text-xs text-slate-400 mt-1">pada <a href="<?= Helper::url('warta/'.$r['post_slug']) ?>" target="_blank" class="text-emerald-700 hover:underline font-bold"><?= Helper::e(mb_strimwidth($r['post_title']??'(warta dihapus)',0,60,'...')) ?></a><?php if(!empty($r['note'])): ?> • <?= Helper::e($r['note']) ?><?php endif; ?></p>
 <button type="button" class="c-view text-emerald-700 text-xs font-bold mt-1 hover:underline" data-c='<?= htmlspecialchars(json_encode($r,JSON_UNESCAPED_UNICODE),ENT_QUOTES) ?>'><i class="fa fa-eye mr-1"></i>Lihat penuh</button></td>
 <td class="p-3 text-xs"><b class="block"><?= Helper::e($r['name']) ?></b><a href="mailto:<?= Helper::e($r['email']) ?>" class="text-emerald-700 hover:underline break-all"><?= Helper::e($r['email']) ?></a><?php if(!empty($r['website'])): ?><a href="<?= Helper::e($r['website']) ?>" target="_blank" class="block text-slate-400 hover:underline truncate"><?= Helper::e($r['website']) ?></a><?php endif; ?><span class="block text-slate-400 mt-0.5 font-mono"><?= Helper::e($r['ip']??'') ?></span></td>
 <td class="p-3 text-xs text-slate-500 whitespace-nowrap"><?= Helper::e(Helper::tgl($r['created_at']??'now').' '.substr((string)($r['created_at']??''),11,5)) ?></td>

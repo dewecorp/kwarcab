@@ -52,7 +52,7 @@ require ROOT.'/templates/admin/header.php'; ?>
 <div class="flex items-center gap-2 px-4 py-3 border-b bg-white"><h2 class="font-extrabold text-sm" id="modalTitle"><i class="fa fa-plus text-emerald-600 mr-1"></i>Tambah Statistik</h2><button data-close class="ml-auto w-8 h-8 rounded-lg border grid place-items-center hover:bg-slate-100"><i class="fa fa-xmark"></i></button></div>
 <form method="post" data-loading class="p-4 grid gap-2.5 text-sm bg-white"><?= Security::csrfField() ?>
 <input type="hidden" name="id" id="f_id" value="0">
-<label class="grid gap-1 font-semibold">Nama Statistik<input name="name" id="f_name" required placeholder="Siswa Aktif" class="border rounded-lg p-2 font-normal"></label>
+<label class="grid gap-1 font-semibold">Nama Statistik<input name="name" id="f_name" required placeholder="Anggota Aktif" class="border rounded-lg p-2 font-normal"></label>
 <label class="grid gap-1 font-semibold">Deskripsi singkat<input name="description" id="f_desc" placeholder="Peserta didik tahun ini" class="border rounded-lg p-2 font-normal"></label>
 <label class="grid gap-1 font-semibold">Jumlah<input type="number" name="value" id="f_val" value="0" class="border rounded-lg p-2 font-normal"></label>
 <label class="grid gap-1 font-semibold">Akhiran (opsional)<input name="suffix" id="f_suf" placeholder="+, %, th" class="border rounded-lg p-2 font-normal"></label>

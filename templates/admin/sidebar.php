@@ -7,7 +7,7 @@
 <?= $link('admin/inbox', 'fa-inbox', 'Kotak Masuk'.($inboxUnread>0?' <span class="ml-auto text-[10px] font-extrabold px-2 py-0.5 rounded-full bg-amber-400 text-emerald-950">'.$inboxUnread.'</span>':'')) ?>
 <p class="px-3 mt-3 text-[11px] font-bold uppercase tracking-wide text-emerald-200/70">Konten</p>
 <?= $link('admin/pages', 'fa-file-lines', 'Halaman') ?>
-<?= $link('admin/posts', 'fa-newspaper', 'Berita') ?>
+<?= $link('admin/warta', 'fa-newspaper', 'Warta') ?>
 <?php if($role!=='author'): ?>
 <?= $link('admin/categories', 'fa-tags', 'Kategori') ?>
 <?php endif; ?>
@@ -22,17 +22,10 @@
 <?= $link('admin/announcements', 'fa-bullhorn', 'Pengumuman') ?>
 <?= $link('admin/agenda', 'fa-calendar-days', 'Agenda') ?>
 <p class="px-3 mt-3 text-[11px] font-bold uppercase tracking-wide text-emerald-200/70">Sekolah</p>
-<?= $link('admin/teachers', 'fa-chalkboard-user', 'Guru & Staff') ?>
-<?= $link('admin/students', 'fa-user-graduate', 'Data Siswa') ?>
-<?= $link('admin/sarana', 'fa-building-columns', 'Sarana') ?>
-<?= $link('admin/sarana-pembelajaran', 'fa-chalkboard', 'Sarana Belajar') ?>
- <?= $link('admin/ekskul', 'fa-futbol', 'Ekstrakurikuler') ?>
 <?= $link('admin/prestasi', 'fa-trophy', 'Prestasi') ?>
 <?= $link('admin/structure', 'fa-sitemap', 'Struktur') ?>
-<?= $link('admin/curriculum', 'fa-book-open', 'Kurikulum') ?>
 <?= $link('admin/vision', 'fa-bullseye', 'Visi, Misi & Tujuan') ?>
 <?= $link('admin/statistics', 'fa-chart-simple', 'Statistik') ?>
-<?= $link('admin/sync', 'fa-arrows-rotate', 'Sinkron SIMAD') ?>
 <p class="px-3 mt-3 text-[11px] font-bold uppercase tracking-wide text-emerald-200/70">Tampilan</p>
 <?= $link('admin/menus', 'fa-list-ul', 'Menu') ?>
 <?= $link('admin/megamenu', 'fa-layer-group', 'Mega Menu') ?>
