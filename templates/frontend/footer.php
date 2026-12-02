@@ -5,7 +5,7 @@ $footerWidgets=[];
 try{$footerWidgets=Database::conn()->query("SELECT * FROM widgets WHERE area='footer' AND is_active=1 ORDER BY sort_order,id")->fetchAll();}catch(Throwable){$footerWidgets=[];}
 if(!$footerWidgets){
   try{$conn=Database::conn(); $ins=$conn->prepare("INSERT INTO widgets(area,type,title,content,sort_order,is_active) VALUES(?,?,?,?,?,?)");
-  $ins->execute(['footer','about','Tentang Sekolah','',1,1]);
+  $ins->execute(['footer','about','Tentang Kami','',1,1]);
   $ins->execute(['footer','menu','Navigasi','',2,1]);
   $ins->execute(['footer','contact','Kontak','',3,1]);
   $ins->execute(['footer','social','Ikuti Kami','',4,1]);

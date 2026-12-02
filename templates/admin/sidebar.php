@@ -21,11 +21,12 @@
 <?php if($role!=='author'): ?>
 <?= $link('admin/announcements', 'fa-bullhorn', 'Pengumuman') ?>
 <?= $link('admin/agenda', 'fa-calendar-days', 'Agenda') ?>
-<p class="px-3 mt-3 text-[11px] font-bold uppercase tracking-wide text-emerald-200/70">Sekolah</p>
+<p class="px-3 mt-3 text-[11px] font-bold uppercase tracking-wide text-emerald-200/70">Kwarcab</p>
 <?= $link('admin/prestasi', 'fa-trophy', 'Prestasi') ?>
-<?= $link('admin/structure', 'fa-sitemap', 'Struktur') ?>
+<?= $link('admin/structure', 'fa-sitemap', 'Pengurus Kwarcab') ?>
+<?= $link('admin/pusdiklat', 'fa-users-gear', 'Pengurus Pusdiklat') ?>
 <?= $link('admin/vision', 'fa-bullseye', 'Visi, Misi & Tujuan') ?>
-<?= $link('admin/statistics', 'fa-chart-simple', 'Statistik') ?>
+<?= $link('admin/statistics', 'fa-chart-simple', 'Data Pramuka') ?>
 <p class="px-3 mt-3 text-[11px] font-bold uppercase tracking-wide text-emerald-200/70">Tampilan</p>
 <?= $link('admin/menus', 'fa-list-ul', 'Menu') ?>
 <?= $link('admin/megamenu', 'fa-layer-group', 'Mega Menu') ?>

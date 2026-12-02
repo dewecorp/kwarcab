@@ -61,7 +61,7 @@ $heroBadge='<i class="fa fa-newspaper text-white"></i>'.Helper::e($p['cat']??'Wa
 $heroTitle=$p['title'];
 $heroDesc=!empty($p['excerpt'])?nl2br(Helper::e($p['excerpt'])):'';
 $heroCrumb='<a href="'.Helper::url().'" class="hover:text-white">Beranda</a> / <a href="'.Helper::url('warta').'" class="hover:text-white">Warta</a> / '.Helper::e($p['cat']??'Warta');
-$heroTheme='sky';
+$heroTheme='theme';
 $heroStats=[['icon'=>'fa-user','label'=>$p['author']??'Redaksi','solid'=>true],['icon'=>'fa-calendar-day','label'=>Helper::tgl($p['published_at']??$p['created_at']),'solid'=>false],['icon'=>'fa-eye','label'=>(int)$p['views'].' dibaca','solid'=>false]];
 require ROOT.'/templates/frontend/page-hero.php'; ?>
 <div class="mt-4 grid lg:grid-cols-3 gap-4 items-start">

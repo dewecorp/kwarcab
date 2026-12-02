@@ -11,7 +11,7 @@ $heroBadge='<i class="fa fa-images text-white"></i>Galeri Sekolah';
 $heroTitle='Galeri';
 $heroDesc='';
 $heroCrumb='<a href="'.Helper::url().'" class="hover:text-white">Beranda</a> / Galeri';
-$heroTheme='violet';
+$heroTheme='theme';
 $heroStats=[['icon'=>'fa-calendar-day','label'=>Helper::pageDate('galleries'),'solid'=>true],['icon'=>'fa-images','label'=>$totalGal.' album','solid'=>false],['icon'=>'fa-camera','label'=>$totalImg.' foto','solid'=>false]];
 require ROOT.'/templates/frontend/page-hero.php'; ?>
 <?php if(!$gals): ?><div class="bg-white border rounded-2xl p-10 text-center mt-4 text-slate-500">Belum ada galeri</div><?php else: ?>

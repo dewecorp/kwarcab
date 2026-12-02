@@ -2,7 +2,8 @@
 if(isset($_GET['edit'])){ $s=$db->prepare("SELECT * FROM agenda WHERE id=?"); $s->execute([(int)$_GET['edit']]); $edit=$s->fetch(); }
 if($_SERVER['REQUEST_METHOD']==='POST'){ if(!Security::verifyCsrf($_POST['csrf']??null)){ Session::flash('err','CSRF tidak valid.'); header('Location: '.Helper::url('admin/agenda')); exit; }
 $act=$_POST['act']??'save';
-if($act==='bulk_delete'){ $ids=array_filter(array_map('intval',(array)($_POST['ids']??[]))); if(!$ids){ Session::flash('err','Pilih minimal 1 data.'); } else { $ph=implode(',',array_fill(0,count($ids),'?')); $st=$db->prepare("SELECT title FROM agenda WHERE id IN ($ph)"); $st->execute(array_values($ids)); $names=$st->fetchAll(PDO::FETCH_COLUMN); $db->prepare("DELETE FROM agenda WHERE id IN ($ph)")->execute(array_values($ids)); Auth::log($db,'delete','agenda','Hapus agenda: '.implode(', ',array_slice($names,0,3)).(count($names)>3?' (+'.(count($names)-3).' lain)':'')); Session::flash('ok',count($ids).' data dihapus.'); } }
+if($act==='meta'){ foreach(['agenda_title','agenda_desc'] as $k){ if(!array_key_exists($k,$_POST['s']??[])) continue; $v=trim((string)$_POST['s'][$k]); $db->prepare("INSERT INTO settings(`key`,`value`) VALUES(?,?) ON DUPLICATE KEY UPDATE `value`=VALUES(`value`)")->execute([$k,$v]); } Auth::log($db,'update','agenda','Ubah pengaturan agenda'); Session::flash('ok','Pengaturan agenda disimpan.'); }
+elseif($act==='bulk_delete'){ $ids=array_filter(array_map('intval',(array)($_POST['ids']??[]))); if(!$ids){ Session::flash('err','Pilih minimal 1 data.'); } else { $ph=implode(',',array_fill(0,count($ids),'?')); $st=$db->prepare("SELECT title FROM agenda WHERE id IN ($ph)"); $st->execute(array_values($ids)); $names=$st->fetchAll(PDO::FETCH_COLUMN); $db->prepare("DELETE FROM agenda WHERE id IN ($ph)")->execute(array_values($ids)); Auth::log($db,'delete','agenda','Hapus agenda: '.implode(', ',array_slice($names,0,3)).(count($names)>3?' (+'.(count($names)-3).' lain)':'')); Session::flash('ok',count($ids).' data dihapus.'); } }
 elseif($act==='delete'){ $eid=(int)$_POST['id']; $en=$db->prepare("SELECT title FROM agenda WHERE id=?"); $en->execute([$eid]); $ename=$en->fetchColumn()?:'agenda#'.$eid; $db->prepare("DELETE FROM agenda WHERE id=?")->execute([$eid]); Auth::log($db,'delete','agenda',"Hapus agenda $ename"); Session::flash('ok','Dihapus.'); }
 else{ $t=trim($_POST['title']??''); if($t===''){ Session::flash('err','Judul wajib.'); } else {
 $sd=$_POST['event_date']??date('Y-m-d'); $ed=trim($_POST['end_date']??''); if($ed===''||$ed<$sd)$ed=$sd;
@@ -11,12 +12,19 @@ if(!empty($_POST['id'])){ $db->prepare("UPDATE agenda SET title=?,event_date=?,e
 Session::flash('ok','Disimpan.'); } }
 header('Location: '.Helper::url('admin/agenda')); exit; }
 $rows=$db->query("SELECT * FROM agenda ORDER BY event_date DESC LIMIT 100")->fetchAll();
+$agSets=[]; foreach($db->query("SELECT `key`,`value` FROM settings WHERE `key` IN ('agenda_title','agenda_desc')") as $r) $agSets[$r['key']]=$r['value'];
 require ROOT.'/templates/admin/header.php'; ?>
 <div class="flex flex-wrap items-center gap-2 mb-4">
 <h1 class="text-xl font-extrabold"><i class="fa fa-calendar-days text-emerald-600 mr-1"></i>Agenda</h1>
 <span class="text-[11px] bg-slate-800 text-white px-2.5 py-0.5 rounded-full font-bold"><?= count($rows) ?> agenda</span>
 <button id="btnAdd" class="ml-auto bg-emerald-600 hover:bg-emerald-500 text-white text-sm font-bold px-4 py-2 rounded-xl shadow"><i class="fa fa-plus mr-1"></i>Tambah Agenda</button>
 </div>
+<form method="post" data-loading class="bg-white rounded-2xl border p-4 grid md:grid-cols-2 gap-2 text-sm mb-3"><?= Security::csrfField() ?>
+<input type="hidden" name="act" value="meta">
+<label class="grid gap-1">Judul laman<input name="s[agenda_title]" value="<?= Helper::e($agSets['agenda_title']??'Agenda Kegiatan') ?>" class="border rounded-lg p-2"></label>
+<label class="grid gap-1">Deskripsi singkat<input name="s[agenda_desc]" value="<?= Helper::e($agSets['agenda_desc']??'') ?>" placeholder="Ringkasan singkat agenda" class="border rounded-lg p-2"></label>
+<button class="md:col-span-2 bg-slate-800 hover:bg-slate-700 text-white rounded-xl py-2 font-bold text-sm"><i class="fa fa-floppy-disk mr-1"></i>Simpan Pengaturan</button>
+</form>
 <form method="post" id="bulkForm"><?= Security::csrfField() ?><input type="hidden" name="act" value="bulk_delete"></form>
 <div class="bg-white rounded-2xl border overflow-hidden">
 <div class="flex items-center gap-2 px-3 py-2 bg-slate-50 border-b text-sm"><span id="selCount" class="text-slate-500">0 dipilih</span><button type="button" id="btnBulkAgenda" class="ml-auto bg-red-600 hover:bg-red-500 text-white text-xs font-bold px-3 py-1.5 rounded-lg"><i class="fa fa-trash mr-1"></i>Hapus Terpilih</button></div>

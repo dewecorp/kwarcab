@@ -18,7 +18,7 @@ $heroBadge='<i class="fa fa-layer-group text-white"></i>Indeks Warta';
 $heroTitle='Indeks Warta';
 $heroDesc='';
 $heroCrumb='<a href="'.Helper::url().'" class="hover:text-white">Beranda</a> / <a href="'.Helper::url('warta').'" class="hover:text-white">Warta</a> / Indeks';
-$heroTheme='sky';
+$heroTheme='theme';
 $heroStats=[['icon'=>'fa-calendar-day','label'=>Helper::pageDate('posts','published_at'),'solid'=>true],['icon'=>'fa-newspaper','label'=>$totalAll.' warta','solid'=>false],['icon'=>'fa-calendar-days','label'=>count($years).' tahun','solid'=>false],['icon'=>'fa-fire','label'=>$topYear?('Teraktif '.$topYear['yr'].' ('.$topYear['total'].')'):'Belum ada data','solid'=>false]];
 require ROOT.'/templates/frontend/page-hero.php'; ?>
 <?php if(!$years): ?>

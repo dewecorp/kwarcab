@@ -35,7 +35,7 @@ $heroBadge='<i class="fa fa-newspaper text-white"></i>Warta Sekolah';
 $heroTitle=$active?$active['name']:'Warta';
 $heroDesc=$active?(!empty($active['description'])?nl2br(Helper::e($active['description'])):''):'';
 $heroCrumb='<a href="'.Helper::url().'" class="hover:text-white">Beranda</a> / Warta'.($active?' / '.Helper::e($active['name']):'');
-$heroTheme='sky';
+$heroTheme='theme';
 $heroStats=[['icon'=>'fa-calendar-day','label'=>Helper::pageDate('posts','published_at'),'solid'=>true],['icon'=>'fa-newspaper','label'=>count($featured).' sorotan','solid'=>false],['icon'=>'fa-tags','label'=>count($cats).' kategori','solid'=>false]];
 $heroActions='<a href="'.Helper::url('indeks-warta').'" class="inline-flex items-center gap-2 bg-white text-slate-900 px-4 py-2 rounded-xl font-bold"><i class="fa fa-layer-group text-sky-600"></i>Indeks Warta</a>';
 require ROOT.'/templates/frontend/page-hero.php'; ?>

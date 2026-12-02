@@ -27,7 +27,7 @@ try {
   for ($i = 5; $i >= 0; $i--) { $m = date('Y-m', strtotime("-$i month")); $dataPub[] = $map[$m]['published'] ?? 0; $dataDraft[] = $map[$m]['draft'] ?? 0; }
 } catch (Throwable) { $dataPub = array_fill(0,6,0); $dataDraft = array_fill(0,6,0); }
 $modIcon = ['warta'=>'fa-newspaper','pages'=>'fa-file-lines','categories'=>'fa-tags','media'=>'fa-photo-film','gallery'=>'fa-images','announcements'=>'fa-bullhorn','agenda'=>'fa-calendar-days','structure'=>'fa-sitemap','menus'=>'fa-list-ul','megamenu'=>'fa-layer-group','sliders'=>'fa-clone','widgets'=>'fa-puzzle-piece','footer'=>'fa-shoe-prints','sections'=>'fa-table-columns','settings'=>'fa-gear','users'=>'fa-users','logs'=>'fa-database','db'=>'fa-database','auth'=>'fa-key','extras'=>'fa-trophy'];
-$modLabel = ['warta'=>'Warta','pages'=>'Halaman','categories'=>'Kategori','media'=>'Media','gallery'=>'Galeri','announcements'=>'Pengumuman','agenda'=>'Agenda','structure'=>'Struktur','menus'=>'Menu','megamenu'=>'Mega Menu','sliders'=>'Slider','widgets'=>'Widget Sidebar','footer'=>'Footer','sections'=>'Section','settings'=>'Pengaturan','users'=>'User','logs'=>'Log','db'=>'Database','auth'=>'Autentikasi','extras'=>'Ekskul & Prestasi'];
+$modLabel = ['warta'=>'Warta','pages'=>'Halaman','categories'=>'Kategori','media'=>'Media','gallery'=>'Galeri','announcements'=>'Pengumuman','agenda'=>'Agenda','structure'=>'Pengurus Kwarcab','menus'=>'Menu','megamenu'=>'Mega Menu','sliders'=>'Slider','widgets'=>'Widget Sidebar','footer'=>'Footer','sections'=>'Section','settings'=>'Pengaturan','users'=>'User','logs'=>'Log','db'=>'Database','auth'=>'Autentikasi','extras'=>'Ekskul & Prestasi'];
 $actLabel = ['create'=>'Menambah','update'=>'Mengubah','save'=>'Menyimpan','delete'=>'Menghapus','login'=>'Masuk','logout'=>'Keluar','backup'=>'Backup'];
 $actColor = ['create'=>'bg-emerald-500','update'=>'bg-sky-500','save'=>'bg-sky-500','delete'=>'bg-red-500','login'=>'bg-emerald-500','logout'=>'bg-slate-400','backup'=>'bg-violet-500'];
 $actBadge = ['create'=>'bg-emerald-100 text-emerald-700','update'=>'bg-sky-100 text-sky-700','save'=>'bg-sky-100 text-sky-700','delete'=>'bg-red-100 text-red-700','login'=>'bg-emerald-100 text-emerald-700','logout'=>'bg-slate-200 text-slate-600','backup'=>'bg-violet-100 text-violet-700'];
@@ -42,7 +42,7 @@ require ROOT.'/templates/admin/header.php';
 <?php foreach ([
   ['Warta',$c['warta'],'fa-newspaper','from-emerald-500 to-teal-600','admin/warta'],
   ['Halaman',$c['pages'],'fa-file-lines','from-sky-500 to-indigo-600','admin/pages'],
-  ['Struktur',$c['structure'],'fa-sitemap','from-amber-500 to-orange-600','admin/structure'],
+  ['Pengurus Kwarcab',$c['structure'],'fa-sitemap','from-amber-500 to-orange-600','admin/structure'],
   ['Galeri',$c['galleries'],'fa-images','from-violet-500 to-purple-600','admin/gallery'],
   ['Pengumuman',$c['announcements'],'fa-bullhorn','from-rose-500 to-pink-600','admin/announcements'],
 ] as $s): ?>
@@ -101,7 +101,7 @@ require ROOT.'/templates/admin/header.php';
         <div class="py-10 text-center"><span class="w-11 h-11 rounded-2xl bg-slate-100 text-slate-400 grid place-items-center mx-auto"><i class="fa fa-calendar-xmark"></i></span><p class="text-sm text-slate-500 mt-2 font-semibold">Belum ada agenda mendatang</p></div>
       <?php else: foreach($upcoming as $a): $edEnd=(($a['end_date']??'')!=='')?$a['end_date']:$a['event_date']; $dd=(int)floor((strtotime($a['event_date'])-strtotime(date('Y-m-d')))/86400); $ddEnd=(int)floor((strtotime($edEnd)-strtotime(date('Y-m-d')))/86400); $when=$ddEnd<0?'Selesai':(($dd<=0&&$ddEnd>=0)?'Berlangsung':($dd===1?'Besok':($dd<=0?'Hari ini':"H-$dd"))); ?>
         <div class="flex gap-2.5 items-start border border-slate-100 bg-slate-50 rounded-xl px-3 py-2.5 mb-2">
-          <span class="w-11 shrink-0 text-center bg-white border rounded-lg py-1"><b class="block text-base leading-none text-violet-600"><?= date('d',strtotime($a['event_date'])) ?></b><span class="text-[10px] text-slate-500 uppercase"><?= $blnId[(int)date('n',strtotime($a['event_date']))] ?></span></span>
+          <span class="w-12 shrink-0 text-center bg-white border rounded-lg py-1"><b class="block text-base leading-none text-violet-600"><?= date('d',strtotime($a['event_date'])) ?></b><span class="text-[10px] text-slate-500 uppercase leading-tight"><?= $blnId[(int)date('n',strtotime($a['event_date']))] ?><br><?= date('Y',strtotime($a['event_date'])) ?></span></span>
           <span class="min-w-0 flex-1">
             <b class="text-sm block truncate"><?= Helper::e($a['title']) ?></b>
             <span class="text-[11px] text-slate-500 block mt-0.5"><i class="fa fa-calendar-day mr-1"></i><?= date('d-m-Y',strtotime($a['event_date'])) ?><?= ($edEnd!==$a['event_date'])?' s/d '.date('d-m-Y',strtotime($edEnd)):'' ?> • <i class="fa fa-location-dot mr-1"></i><?= Helper::e($a['location']?:'Lokasi TBD') ?><?php if(!empty($a['start_time'])): ?> • <i class="fa fa-clock mr-1"></i><?= Helper::e(substr($a['start_time'],0,5)) ?><?= !empty($a['end_time'])?'–'.Helper::e(substr($a['end_time'],0,5)):'' ?><?php endif; ?></span>

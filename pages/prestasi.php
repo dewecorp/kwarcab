@@ -5,7 +5,7 @@ $heroBadge='<i class="fa fa-trophy text-white"></i>'.Helper::e($prTitle);
 $heroTitle=$prTitle;
 $heroDesc=$prDesc;
 $heroCrumb='<a href="'.Helper::url().'" class="hover:text-white">Beranda</a> / Prestasi';
-$heroTheme='amber';
+$heroTheme='theme';
 $heroStats=[['icon'=>'fa-calendar-day','label'=>Helper::pageDate('achievements'),'solid'=>true],['icon'=>'fa-trophy','label'=>count($rows).' prestasi','solid'=>false]];
 require ROOT.'/templates/frontend/page-hero.php'; ?>
 <div class="mt-4">

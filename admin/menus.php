@@ -153,7 +153,7 @@ require ROOT.'/templates/admin/header.php'; ?>
 <span id="addMegaWrap" class="grid gap-1.5" style="display:none"><select name="mega_id" class="border rounded-lg p-2 text-xs"><?php foreach($megas as $g): ?><option value="<?= $g['id'] ?>"><?= Helper::e($g['title']) ?></option><?php endforeach; ?></select><a href="<?= Helper::url('admin/megamenu') ?>" target="_blank" rel="noopener noreferrer" class="text-xs text-emerald-600">Kelola konten mega →</a><?php if(!$megas): ?><span class="text-xs text-amber-600">Belum ada mega. Buat dulu di Mega Menu.</span><?php endif; ?></span>
 <button class="bg-emerald-600 text-white rounded-lg py-1.5 font-bold">+ Tambah ke Menu</button></form>
 <div class="grid grid-cols-3 gap-1 mt-2 text-[11px]">
-<?php foreach([['Beranda','/'],['Warta','/warta'],['Galeri','/galeri'],['Struktur','/struktur-organisasi'],['Agenda','/agenda'],['Kontak','/kontak']] as $q): ?>
+<?php foreach([['Beranda','/'],['Warta','/warta'],['Galeri','/galeri'],['Pengurus Kwarcab','/struktur-organisasi'],['Agenda','/agenda'],['Kontak','/kontak']] as $q): ?>
 <form method="post"><?= Security::csrfField() ?><input type="hidden" name="act" value="item"><input type="hidden" name="menu_id" value="<?= $mid ?>"><input type="hidden" name="label" value="<?= $q[0] ?>"><input type="hidden" name="url" value="<?= $q[1] ?>"><button class="border rounded-lg px-1 py-1 w-full hover:border-emerald-400">+ <?= $q[0] ?></button></form>
 <?php endforeach; ?></div></div>
 </div>

@@ -13,7 +13,7 @@ require ROOT.'/templates/frontend/header.php'; ?>
 $heroBadge='<i class="fa fa-file-arrow-down text-white"></i>Unduhan';
 $heroTitle='Media Unduh';
 $heroCrumb='<a href="'.Helper::url().'" class="hover:text-white">Beranda</a> / Media Unduh';
-$heroTheme='emerald';
+$heroTheme='theme';
 $heroStats=[['icon'=>'fa-file-lines','label'=>count($rows).' dokumen','solid'=>true]];
 require ROOT.'/templates/frontend/page-hero.php'; ?>
 <div class="mt-6 bg-white dark:bg-slate-800 border rounded-2xl p-5 md:p-6">

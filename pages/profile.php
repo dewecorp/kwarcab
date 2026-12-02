@@ -10,7 +10,7 @@ $heroBadge='<i class="fa fa-school text-white"></i>Profil Sekolah';
 $heroTitle='Profil Sekolah';
 $heroDesc=($tg=Database::setting('tagline',''))!==''?nl2br(Helper::e($tg)):'';
 $heroCrumb='<a href="'.Helper::url().'" class="hover:text-white">Beranda</a> / Profil';
-$heroTheme='emerald';
+$heroTheme='theme';
 try{ $pstats=$db->query("SELECT * FROM statistics WHERE is_active=1 ORDER BY sort_order,id LIMIT 3")->fetchAll(); foreach($pstats as &$ps){ $lv=Helper::liveStat((string)($ps['name']??'')); if($lv!==null) $ps['value']=$lv; } unset($ps); }catch(Throwable){ $pstats=[]; }
 $heroStats=[['icon'=>'fa-calendar-day','label'=>Helper::pageDate('school_profile'),'solid'=>true]]; foreach($pstats as $ps){ $heroStats[]=['icon'=>$ps['icon']??'fa-chart-simple','label'=>number_format((int)$ps['value']).($ps['suffix']??'').' '.($ps['name']??''),'solid'=>false]; }
 require ROOT.'/templates/frontend/page-hero.php'; ?>

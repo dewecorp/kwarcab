@@ -12,10 +12,10 @@ $heroBadge='<i class="fa fa-bullseye text-white"></i>Visi Misi Tujuan';
 $heroTitle=$title;
 $heroDesc='';
 $heroCrumb='<a href="'.Helper::url().'" class="hover:text-white">Beranda</a> / Visi Misi';
-$heroTheme='emerald';
+$heroTheme='theme';
 $heroStats=[['icon'=>'fa-calendar-day','label'=>Helper::pageDate('settings'),'solid'=>true],['icon'=>'fa-eye','label'=>'Visi','solid'=>false],['icon'=>'fa-list-check','label'=>$mCount.' misi','solid'=>false],['icon'=>'fa-flag','label'=>$gCount.' tujuan','solid'=>false]];
 require ROOT.'/templates/frontend/page-hero.php'; ?>
-<div class="mt-4 rounded-[2rem] bg-gradient-to-br from-emerald-600 via-teal-600 to-cyan-600 text-white p-7 md:p-10 reveal relative overflow-hidden">
+<div class="mt-4 rounded-[2rem] bg-gradient-to-br from-emerald-600 via-teal-600 to-cyan-600 text-white p-7 md:p-10 reveal relative overflow-hidden" style="background:linear-gradient(135deg,var(--school-primary),color-mix(in srgb,var(--school-primary),#0f172a 18%),color-mix(in srgb,var(--school-primary),var(--school-accent) 35%))">
 <span class="absolute -right-12 -top-14 w-64 h-64 rounded-full border-[28px] border-white/10"></span><span class="absolute -left-16 -bottom-16 w-56 h-56 rounded-full border-[28px] border-white/10"></span>
 <span class="absolute inset-0 pointer-events-none opacity-15" style="background-image:linear-gradient(rgba(255,255,255,.14) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.14) 1px,transparent 1px);background-size:36px 36px;mask-image:radial-gradient(ellipse at center,black 40%,transparent 75%)"></span>
 <div class="relative max-w-3xl">
