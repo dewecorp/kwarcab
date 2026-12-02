@@ -99,7 +99,7 @@ window.RichEditorCreate=function(el,options){
   return window.tinymce.init(Object.assign({
     target:el,base_url:'https://cdn.jsdelivr.net/npm/tinymce@7.6.1',suffix:'.min',license_key:'gpl',height:460,menubar:'file edit view insert format tools table help',toolbar_mode:'wrap',
     plugins:'advlist autolink lists link image charmap preview anchor searchreplace visualblocks code fullscreen insertdatetime media table help wordcount codesample directionality emoticons',
-    toolbar:['undo redo | blocks fontfamily fontsize | bold italic underline strikethrough | forecolor backcolor removeformat','alignleft aligncenter alignright alignjustify | bullist numlist outdent indent | link image imageleft imagecenter imageright media table | blockquote hr charmap emoticons codesample | searchreplace visualblocks code preview fullscreen help'],
+    toolbar:['undo redo | blocks fontfamily fontsize | bold italic underline strikethrough | forecolor backcolor removeformat','alignleft aligncenter alignright alignjustify | bullist numlist outdent indent | link insertbutton image imageleft imagecenter imageright media table | blockquote hr charmap emoticons codesample | searchreplace visualblocks code preview fullscreen help'],
      branding:false,promotion:false,convert_urls:false,automatic_uploads:true,file_picker_types:'image',media_live_embeds:true,extended_valid_elements:'iframe[src|width|height|style|frameborder|allowfullscreen|loading|referrerpolicy|title|allow|scrolling],table[class|style|border|cellpadding|cellspacing|width],tr[class|style],td[class|style|colspan|rowspan|width|align|valign],th[class|style|colspan|rowspan|width|scope]',invalid_elements:'',sandbox_iframes:false,table_default_styles:{},table_default_attributes:{},table_class_list:[{title:'Default',value:''},{title:'Garis',value:'tbl-line'}],
     image_advtab:true,
     content_style:'body{font-family:"Plus Jakarta Sans",sans-serif;font-size:14px;line-height:1.65;padding:12px 16px}ul,ol{padding-left:2rem;margin:.75rem 0;list-style-position:outside}ul{list-style-type:disc}ol{list-style-type:decimal}img{max-width:100%;height:auto}figure.image{display:table;margin:1rem 0;clear:both}figure.image.align-center{margin-left:auto;margin-right:auto}figure.image.align-left{margin-left:0;margin-right:auto}figure.image.align-right{margin-left:auto;margin-right:0}figure.image img{display:block;max-width:100%;height:auto}table{width:100%;border-collapse:collapse}th,td{border:1px solid #cbd5e1;padding:6px}',
@@ -122,6 +122,49 @@ window.RichEditorCreate=function(el,options){
       editor.ui.registry.addButton('imagecenter',{icon:'align-center',tooltip:'Gambar rata tengah',onAction:()=>alignImage('center')});
       editor.ui.registry.addButton('imageright',{icon:'align-right',tooltip:'Gambar rata kanan',onAction:()=>alignImage('right')});
       editor.ui.registry.addContextToolbar('imagealignment',{predicate:node=>node&&(node.nodeName==='IMG'||node.nodeName==='FIGURE'),items:'imageleft imagecenter imageright | imageoptions',position:'node',scope:'node'});
+      const themePrimary=<?= json_encode($themePrimary ?? '#059669') ?>;
+      const themeAccent=<?= json_encode($themeAccent ?? '#f59e0b') ?>;
+      const btnStyles=[
+        {text:'Sesuai Tema (Primer)', value:'background:'+themePrimary+';color:#ffffff;padding:10px 22px;border-radius:10px;font-weight:700;text-decoration:none;display:inline-block;border:2px solid '+themePrimary},
+        {text:'Sesuai Tema (Outline)', value:'background:transparent;color:'+themePrimary+';padding:10px 22px;border-radius:10px;font-weight:700;text-decoration:none;display:inline-block;border:2px solid '+themePrimary},
+        {text:'Sesuai Tema (Pill)', value:'background:'+themePrimary+';color:#ffffff;padding:10px 24px;border-radius:999px;font-weight:700;text-decoration:none;display:inline-block;border:2px solid '+themePrimary},
+        {text:'Sesuai Tema (Aksen)', value:'background:'+themeAccent+';color:#1f2937;padding:10px 22px;border-radius:10px;font-weight:700;text-decoration:none;display:inline-block;border:2px solid '+themeAccent},
+        {text:'Primer Hijau', value:'background:#059669;color:#ffffff;padding:10px 22px;border-radius:10px;font-weight:700;text-decoration:none;display:inline-block;border:2px solid #059669'},
+        {text:'Primer Gelap', value:'background:#1e293b;color:#ffffff;padding:10px 22px;border-radius:10px;font-weight:700;text-decoration:none;display:inline-block;border:2px solid #1e293b'},
+        {text:'Outline Hijau', value:'background:transparent;color:#059669;padding:10px 22px;border-radius:10px;font-weight:700;text-decoration:none;display:inline-block;border:2px solid #059669'},
+        {text:'Outline Gelap', value:'background:transparent;color:#1e293b;padding:10px 22px;border-radius:10px;font-weight:700;text-decoration:none;display:inline-block;border:2px solid #1e293b'},
+        {text:'Merah', value:'background:#dc2626;color:#ffffff;padding:10px 22px;border-radius:10px;font-weight:700;text-decoration:none;display:inline-block;border:2px solid #dc2626'},
+        {text:'Kuning', value:'background:#f59e0b;color:#1f2937;padding:10px 22px;border-radius:10px;font-weight:700;text-decoration:none;display:inline-block;border:2px solid #f59e0b'},
+        {text:'Biru', value:'background:#2563eb;color:#ffffff;padding:10px 22px;border-radius:10px;font-weight:700;text-decoration:none;display:inline-block;border:2px solid #2563eb'},
+        {text:'Pill Hijau', value:'background:#059669;color:#ffffff;padding:10px 24px;border-radius:999px;font-weight:700;text-decoration:none;display:inline-block;border:2px solid #059669'},
+        {text:'Pill Outline', value:'background:transparent;color:#059669;padding:10px 24px;border-radius:999px;font-weight:700;text-decoration:none;display:inline-block;border:2px solid #059669'}
+      ];
+      editor.ui.registry.addButton('insertbutton',{
+        text:'Tombol',
+        tooltip:'Sisipkan Tombol',
+        onAction:function(){
+          editor.windowManager.open({
+            title:'Sisipkan Tombol',
+            body:{type:'panel',items:[
+              {type:'input',name:'text',label:'Teks tombol'},
+              {type:'input',name:'url',label:'URL / Tautan'},
+              {type:'listbox',name:'style',label:'Style',items:btnStyles.map(s=>({text:s.text,value:s.value}))},
+              {type:'checkbox',name:'blank',label:'Buka di tab baru'}
+            ]},
+            initialData:{text:'Klik di sini',url:'#',style:btnStyles[0].value,blank:false},
+            buttons:[{type:'cancel',text:'Batal'},{type:'submit',text:'Sisipkan',primary:true}],
+            onSubmit:function(api){
+              const d=api.getData();
+              const txt=(d.text||'Tombol').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+              const url=(d.url||'#').replace(/"/g,'&quot;');
+              const style=d.style||btnStyles[0].value;
+              const target=d.blank?' target="_blank" rel="noopener noreferrer"':'';
+              editor.insertContent('<p><a href="'+url+'"'+target+' style="'+style+'">'+txt+'</a></p>');
+              api.close();
+            }
+          });
+        }
+      });
     },
     images_upload_handler:function(blobInfo){return new Promise((resolve,reject)=>{const fd=new FormData();fd.append('csrf',csrf);fd.append('act','ckeditor');fd.append('upload',blobInfo.blob(),blobInfo.filename());fetch(uploadUrl,{method:'POST',body:fd}).then(r=>r.json()).then(j=>{if(j&&j.uploaded&&j.url)resolve(j.url);else reject(j&&(j.msg||j.message)||'Upload gagal')}).catch(()=>reject('Upload gagal'))})}
   },options||{})).then(editors=>{const editor=editors[0];editor.setData=value=>editor.setContent(value||'');editor.getData=()=>editor.getContent();editor.sourceElement=el;return editor});
