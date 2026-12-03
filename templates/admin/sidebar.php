@@ -5,6 +5,7 @@
 <?= $link('admin', 'fa-gauge', 'Dashboard') ?>
 <?php try{ $inboxUnread=(int)$db->query("SELECT COUNT(*) FROM contact_messages WHERE is_read=0 AND created_at >= NOW() - INTERVAL 24 HOUR")->fetchColumn(); }catch(Throwable){ $inboxUnread=0; } ?>
 <?= $link('admin/inbox', 'fa-inbox', 'Kotak Masuk'.($inboxUnread>0?' <span class="ml-auto text-[10px] font-extrabold px-2 py-0.5 rounded-full bg-amber-400 text-emerald-950">'.$inboxUnread.'</span>':'')) ?>
+<?= $link('admin/pengunjung', 'fa-chart-line', 'Data Pengunjung') ?>
 <p class="px-3 mt-3 text-[11px] font-bold uppercase tracking-wide text-emerald-200/70">Konten</p>
 <?= $link('admin/pages', 'fa-file-lines', 'Halaman') ?>
 <?= $link('admin/warta', 'fa-newspaper', 'Warta') ?>

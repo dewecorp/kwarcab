@@ -21,6 +21,24 @@ if (!preg_match('/^#[0-9a-fA-F]{6}$/',$themePrimary)) $themePrimary='#059669';
 if (!preg_match('/^#[0-9a-fA-F]{6}$/',$themeAccent)) $themeAccent='#f59e0b';
 $themeRadius = Database::setting('theme_radius','soft');
 if (!in_array($themeRadius,['soft','square','round'],true)) $themeRadius='soft';
+// Track visitor (skip admin/api/assets/bots)
+try {
+  $_up = parse_url($_SERVER['REQUEST_URI'] ?? '/', PHP_URL_PATH) ?: '/';
+  $_ua = substr((string)($_SERVER['HTTP_USER_AGENT'] ?? ''), 0, 500);
+  $_isBot = preg_match('/bot|crawl|spider|slurp|bingpreview|facebookexternalhit|headless|lighthouse/i', $_ua);
+  if (!$_isBot && !preg_match('#^/(admin|assets|api)(/|$)#', $_up)) {
+    $_ip = $_SERVER['REMOTE_ADDR'] ?? null;
+    $_ref = substr((string)($_SERVER['HTTP_REFERER'] ?? ''), 0, 500);
+    $_dev = preg_match('/mobile|android|iphone|ipad|ipod/i', $_ua) ? (preg_match('/ipad|tablet/i', $_ua) ? 'Tablet' : 'Mobile') : 'Desktop';
+    $_br = 'Lainnya';
+    foreach (['Edg'=>'Edge','OPR|Opera'=>'Opera','Chrome'=>'Chrome','Firefox'=>'Firefox','Safari'=>'Safari','MSIE|Trident'=>'IE'] as $k=>$v) { if (preg_match('/'.$k.'/i', $_ua)) { $_br=$v; break; } }
+    $_os = 'Lainnya';
+    foreach (['Windows'=>'Windows','Android'=>'Android','iPhone|iPad|iOS'=>'iOS','Mac OS|Macintosh'=>'MacOS','Linux'=>'Linux'] as $k=>$v) { if (preg_match('/'.$k.'/i', $_ua)) { $_os=$v; break; } }
+    $_page = substr($_up, 0, 500);
+    Database::conn()->prepare("INSERT INTO visitors(visit_date,ip,page,referrer,user_agent,device,browser,os) VALUES(CURDATE(),?,?,?,?,?,?,?)")
+      ->execute([$_ip, $_page, $_ref ?: null, $_ua ?: null, $_dev, $_br, $_os]);
+  }
+} catch (Throwable) {}
 ?>
 <!DOCTYPE html><html lang="id" class="scroll-smooth"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title><?= Helper::e($metaTitle) ?></title>

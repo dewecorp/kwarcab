@@ -36,7 +36,9 @@ if($_SERVER['REQUEST_METHOD']==='POST'){
     $jok(Helper::upload($n));
   }
   if(($_POST['act']??'')==='delete'){ $s=$db->prepare("SELECT * FROM media WHERE id=?"); $s->execute([(int)$_POST['id']]); $m=$s->fetch();
-    if($m){ @unlink(ROOT.'/assets/uploads/'.$m['filename']); $db->prepare("DELETE FROM media WHERE id=?")->execute([$m['id']]); Auth::log($db,'delete','media','Hapus '.$m['filename']); }
+    if($m){ @unlink(ROOT.'/assets/uploads/'.$m['filename']); $db->prepare("DELETE FROM media WHERE id=?")->execute([$m['id']]); Auth::log($db,'delete','media','Hapus '.$m['filename']);
+      try{ $del=json_decode(Database::setting('media_deleted_files','[]'),true); if(!is_array($del)) $del=[]; $del[]=$m['filename']; $del=array_values(array_unique(array_slice($del,-500))); $db->prepare("INSERT INTO settings(`key`,`value`) VALUES('media_deleted_files',?) ON DUPLICATE KEY UPDATE `value`=VALUES(`value`)")->execute([json_encode($del)]); }catch(Throwable){}
+    }
     if($isAjax){ header('Content-Type: application/json'); echo json_encode(['ok'=>true]); exit; }
     Session::flash('ok','Media dihapus.');
   } elseif(($_POST['act']??'')==='bulk_delete'){
@@ -44,7 +46,8 @@ if($_SERVER['REQUEST_METHOD']==='POST'){
     if(!$ids){ Session::flash('err','Pilih minimal 1 file.'); header('Location: '.Helper::url('admin/media')); exit; }
     $in=implode(',',array_fill(0,count($ids),'?'));
     $st=$db->prepare("SELECT * FROM media WHERE id IN ($in)"); $st->execute($ids); $found=$st->fetchAll();
-    $n=0; foreach($found as $m){ @unlink(ROOT.'/assets/uploads/'.$m['filename']); $db->prepare("DELETE FROM media WHERE id=?")->execute([$m['id']]); $n++; }
+    $n=0; $delNames=[]; foreach($found as $m){ @unlink(ROOT.'/assets/uploads/'.$m['filename']); $db->prepare("DELETE FROM media WHERE id=?")->execute([$m['id']]); $delNames[]=$m['filename']; $n++; }
+    if($delNames){ try{ $del=json_decode(Database::setting('media_deleted_files','[]'),true); if(!is_array($del)) $del=[]; $del=array_values(array_unique(array_slice(array_merge($del,$delNames),-500))); $db->prepare("INSERT INTO settings(`key`,`value`) VALUES('media_deleted_files',?) ON DUPLICATE KEY UPDATE `value`=VALUES(`value`)")->execute([json_encode($del)]); }catch(Throwable){} }
     Auth::log($db,'delete','media',"Hapus massal $n media");
     Session::flash('ok',"$n file media dihapus.");
   } else {
@@ -75,6 +78,21 @@ try {
     $sz=(int)($d['size_bytes']?:filesize($f));
     $db->prepare("INSERT INTO media(filename,filepath,mime,extension,size_bytes,alt,uploaded_by) VALUES(?,?,?,?,?,?,?)")->execute([$d['filename'],'assets/uploads/'.$d['filename'],$d['mime']?:'application/octet-stream',$d['extension']?:strtolower(pathinfo($d['filename'],PATHINFO_EXTENSION)),$sz,$d['title'],$d['uploaded_by']]);
     $haveMap[$d['filename']]=true;
+    $synced++;
+  }
+  $imgExt=['jpg','jpeg','png','gif','webp','svg','bmp','ico','avif'];
+  $delBlacklist=[]; try{ $delBlacklist=json_decode(Database::setting('media_deleted_files','[]'),true); if(!is_array($delBlacklist)) $delBlacklist=[]; $delBlacklist=array_flip($delBlacklist); }catch(Throwable){ $delBlacklist=[]; }
+  foreach(glob(ROOT.'/assets/uploads/*') ?: [] as $f){
+    if(!is_file($f)) continue;
+    $fn=basename($f);
+    if(isset($haveMap[$fn])) continue;
+    if(isset($delBlacklist[$fn])) continue;
+    $ext=strtolower(pathinfo($fn,PATHINFO_EXTENSION));
+    if(!in_array($ext,$imgExt,true)) continue;
+    $mime=function_exists('mime_content_type') ? (mime_content_type($f) ?: 'image/'.$ext) : ('image/'.$ext);
+    $sz=@filesize($f) ?: 0;
+    $db->prepare("INSERT INTO media(filename,filepath,mime,extension,size_bytes,uploaded_by) VALUES(?,?,?,?,?,?)")->execute([$fn,'assets/uploads/'.$fn,$mime,$ext,$sz,$_SESSION['user']['id']??null]);
+    $haveMap[$fn]=true;
     $synced++;
   }
 } catch (Throwable) {}

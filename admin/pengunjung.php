@@ -1,0 +1,111 @@
+<?php declare(strict_types=1); Auth::requireRole(['administrator','editor']); $title='Data Pengunjung';
+$today=date('Y-m-d'); $yesterday=date('Y-m-d',strtotime('-1 day')); $monthStart=date('Y-m-01'); $days=(int)($_GET['days']??30); if(!in_array($days,[7,14,30,90],true)) $days=30;
+$since=date('Y-m-d',strtotime("-".($days-1)." days"));
+$tot=(int)$db->query("SELECT COUNT(*) FROM visitors")->fetchColumn();
+$st=$db->prepare("SELECT COUNT(*) FROM visitors WHERE visit_date=?"); $st->execute([$today]); $todayC=(int)$st->fetchColumn();
+$st=$db->prepare("SELECT COUNT(*) FROM visitors WHERE visit_date=?"); $st->execute([$yesterday]); $yestC=(int)$st->fetchColumn();
+$st=$db->prepare("SELECT COUNT(*) FROM visitors WHERE visit_date>=?"); $st->execute([$monthStart]); $monthC=(int)$st->fetchColumn();
+$st=$db->prepare("SELECT COUNT(DISTINCT ip) FROM visitors WHERE visit_date=?"); $st->execute([$today]); $uniqToday=(int)$st->fetchColumn();
+$uniqTot=(int)$db->query("SELECT COUNT(DISTINCT ip) FROM visitors")->fetchColumn();
+$online=(int)$db->query("SELECT COUNT(DISTINCT ip) FROM visitors WHERE created_at >= (NOW() - INTERVAL 5 MINUTE)")->fetchColumn();
+
+$st=$db->prepare("SELECT visit_date d, COUNT(*) c, COUNT(DISTINCT ip) u FROM visitors WHERE visit_date>=? GROUP BY visit_date ORDER BY visit_date"); $st->execute([$since]); $daily=$st->fetchAll();
+$map=[]; foreach($daily as $r){ $map[$r['d']]=$r; }
+$labels=[]; $vals=[]; $uvals=[];
+for($i=$days-1;$i>=0;$i--){ $d=date('Y-m-d',strtotime("-$i days")); $labels[]=date('d/m',strtotime($d)); $vals[]=(int)($map[$d]['c']??0); $uvals[]=(int)($map[$d]['u']??0); }
+
+$st=$db->prepare("SELECT page, COUNT(*) c FROM visitors WHERE visit_date>=? GROUP BY page ORDER BY c DESC LIMIT 10"); $st->execute([$since]); $topPages=$st->fetchAll();
+$st=$db->prepare("SELECT v.page, COUNT(*) c, p.title FROM visitors v LEFT JOIN posts p ON p.slug COLLATE utf8mb4_unicode_ci = SUBSTRING_INDEX(v.page,'/',-1) COLLATE utf8mb4_unicode_ci WHERE v.visit_date>=? AND v.page LIKE '/warta/%' AND v.page NOT IN ('/warta','/warta/indeks') GROUP BY v.page, p.title ORDER BY c DESC LIMIT 10"); $st->execute([$since]); $topWarta=$st->fetchAll();
+$st=$db->prepare("SELECT browser, COUNT(*) c FROM visitors WHERE visit_date>=? GROUP BY browser ORDER BY c DESC LIMIT 8"); $st->execute([$since]); $browsers=$st->fetchAll();
+$st=$db->prepare("SELECT device, COUNT(*) c FROM visitors WHERE visit_date>=? GROUP BY device ORDER BY c DESC LIMIT 8"); $st->execute([$since]); $devices=$st->fetchAll();
+$st=$db->prepare("SELECT os, COUNT(*) c FROM visitors WHERE visit_date>=? GROUP BY os ORDER BY c DESC LIMIT 8"); $st->execute([$since]); $oses=$st->fetchAll();
+$recent=$db->query("SELECT visit_date, ip, page, referrer, browser, os, device, created_at FROM visitors ORDER BY id DESC LIMIT 25")->fetchAll();
+
+require ROOT.'/templates/admin/header.php'; ?>
+<div class="flex flex-wrap items-center gap-2 mb-4">
+  <h1 class="text-xl font-extrabold"><i class="fa fa-chart-line text-emerald-600 mr-1"></i>Data Pengunjung</h1>
+  <span class="text-[11px] bg-emerald-100 text-emerald-700 px-2.5 py-0.5 rounded-full font-bold"><span class="inline-block w-2 h-2 rounded-full bg-emerald-500 mr-1 animate-pulse"></span><?= $online ?> online</span>
+  <div class="ml-auto flex gap-1"><?php foreach([7,14,30,90] as $d): ?><a href="<?= Helper::url('admin/pengunjung?days='.$d) ?>" class="px-3 py-1.5 rounded-lg text-xs font-bold border <?= $days===$d?'bg-emerald-600 text-white border-emerald-600':'bg-white text-slate-600 hover:bg-slate-50' ?>"><?= $d ?> hari</a><?php endforeach; ?></div>
+</div>
+
+<div class="grid grid-cols-2 md:grid-cols-3 xl:grid-cols-6 gap-3 mb-4">
+<?php $cards=[
+  ['Hari Ini',$todayC,'fa-calendar-day','from-emerald-500 to-teal-600'],
+  ['Kemarin',$yestC,'fa-clock-rotate-left','from-sky-500 to-indigo-600'],
+  ['Bulan Ini',$monthC,'fa-calendar-days','from-violet-500 to-purple-600'],
+  ['Total Kunjungan',$tot,'fa-chart-column','from-amber-500 to-orange-600'],
+  ['Unik Hari Ini',$uniqToday,'fa-user-clock','from-rose-500 to-pink-600'],
+  ['Total Unik',$uniqTot,'fa-users','from-slate-600 to-slate-800'],
+]; foreach($cards as $c): ?>
+<div class="rounded-2xl p-4 text-white bg-gradient-to-br <?= $c[3] ?> shadow-sm">
+  <div class="flex items-center justify-between"><i class="fa <?= $c[2] ?> text-white/70"></i></div>
+  <p class="text-2xl font-extrabold mt-2"><?= number_format($c[1],0,',','.') ?></p>
+  <p class="text-xs text-white/85 font-semibold mt-0.5"><?= $c[0] ?></p>
+</div>
+<?php endforeach; ?>
+</div>
+
+<div class="bg-white rounded-2xl border p-4 mb-4">
+  <div class="flex items-center justify-between mb-3"><h2 class="font-extrabold text-sm"><i class="fa fa-chart-area text-emerald-600 mr-1"></i>Kunjungan <?= $days ?> Hari Terakhir</h2><span class="text-xs text-slate-400">Pageview & pengunjung unik</span></div>
+  <div class="h-72"><canvas id="visChart"></canvas></div>
+</div>
+
+<div class="grid lg:grid-cols-2 gap-4 mb-4">
+  <div class="grid gap-4">
+  <div class="bg-white rounded-2xl border overflow-hidden">
+    <div class="px-4 py-3 font-bold border-b text-sm"><i class="fa fa-fire text-orange-500 mr-1"></i>Halaman Terpopuler</div>
+    <div class="divide-y"><?php if(!$topPages): ?><p class="p-4 text-sm text-slate-500">Belum ada data.</p><?php endif; foreach($topPages as $i=>$p): $pct=$tot>0?round($p['c']/max(1,array_sum(array_column($topPages,'c')))*100):0; ?>
+      <div class="px-4 py-2.5 flex items-center gap-3 text-sm"><span class="w-6 h-6 rounded-full bg-slate-100 text-slate-600 grid place-items-center text-xs font-bold shrink-0"><?= $i+1 ?></span><span class="min-w-0 flex-1 truncate font-medium"><?= Helper::e($p['page']?:'/') ?></span><span class="text-xs font-bold text-slate-500 shrink-0"><?= number_format((int)$p['c'],0,',','.') ?></span></div>
+    <?php endforeach; ?></div>
+  </div>
+  <div class="bg-white rounded-2xl border overflow-hidden">
+    <div class="px-4 py-3 font-bold border-b text-sm"><i class="fa fa-newspaper text-emerald-600 mr-1"></i>Warta Terpopuler</div>
+    <div class="divide-y"><?php if(!$topWarta): ?><p class="p-4 text-sm text-slate-500">Belum ada data warta.</p><?php endif; foreach($topWarta as $i=>$w): $wTitle=$w['title']?:basename($w['page']); ?>
+      <div class="px-4 py-2.5 flex items-center gap-3 text-sm"><span class="w-6 h-6 rounded-full bg-emerald-100 text-emerald-700 grid place-items-center text-xs font-bold shrink-0"><?= $i+1 ?></span><span class="min-w-0 flex-1"><span class="block truncate font-medium"><?= Helper::e($wTitle) ?></span><span class="block text-[11px] text-slate-400 truncate"><?= Helper::e($w['page']) ?></span></span><span class="text-xs font-bold text-slate-500 shrink-0"><?= number_format((int)$w['c'],0,',','.') ?></span></div>
+    <?php endforeach; ?></div>
+  </div>
+  </div>
+  <div class="grid gap-4">
+    <div class="bg-white rounded-2xl border overflow-hidden">
+      <div class="px-4 py-3 font-bold border-b text-sm"><i class="fa fa-globe text-sky-500 mr-1"></i>Browser</div>
+      <div class="p-4 grid gap-2"><?php $bSum=max(1,array_sum(array_column($browsers,'c'))); foreach($browsers as $b): $bp=round($b['c']/$bSum*100); ?><div><div class="flex justify-between text-xs mb-1"><span class="font-semibold"><?= Helper::e($b['browser']?:'Lainnya') ?></span><span class="text-slate-500"><?= number_format((int)$b['c'],0,',','.') ?> (<?= $bp ?>%)</span></div><div class="h-2 bg-slate-100 rounded-full overflow-hidden"><div class="h-full bg-emerald-500 rounded-full" style="width:<?= $bp ?>%"></div></div></div><?php endforeach; if(!$browsers): ?><p class="text-sm text-slate-500">Belum ada data.</p><?php endif; ?></div>
+    </div>
+    <div class="bg-white rounded-2xl border overflow-hidden">
+      <div class="px-4 py-3 font-bold border-b text-sm"><i class="fa fa-mobile-screen text-violet-500 mr-1"></i>Perangkat & OS</div>
+      <div class="p-4 grid sm:grid-cols-2 gap-4 text-sm">
+        <div><p class="text-xs font-bold text-slate-400 uppercase mb-2">Perangkat</p><?php foreach($devices as $d): ?><div class="flex justify-between py-1 border-b border-slate-50 last:border-0"><span><?= Helper::e($d['device']?:'Lainnya') ?></span><b><?= number_format((int)$d['c'],0,',','.') ?></b></div><?php endforeach; if(!$devices): ?><p class="text-slate-500 text-xs">Belum ada data.</p><?php endif; ?></div>
+        <div><p class="text-xs font-bold text-slate-400 uppercase mb-2">OS</p><?php foreach($oses as $o): ?><div class="flex justify-between py-1 border-b border-slate-50 last:border-0"><span><?= Helper::e($o['os']?:'Lainnya') ?></span><b><?= number_format((int)$o['c'],0,',','.') ?></b></div><?php endforeach; if(!$oses): ?><p class="text-slate-500 text-xs">Belum ada data.</p><?php endif; ?></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="bg-white rounded-2xl border overflow-hidden">
+  <div class="px-4 py-3 font-bold border-b text-sm flex items-center gap-2"><i class="fa fa-list text-slate-500"></i>Pengunjung Terbaru <span class="text-xs font-normal text-slate-400">(25 terakhir)</span></div>
+  <div class="overflow-x-auto"><table class="w-full text-sm min-w-[900px]">
+    <tr class="text-left text-slate-500 text-xs uppercase bg-slate-50"><th class="p-3">Waktu</th><th class="p-3">IP</th><th class="p-3">Halaman</th><th class="p-3">Referrer</th><th class="p-3">Perangkat</th><th class="p-3">Browser</th><th class="p-3">OS</th></tr>
+    <?php if(!$recent): ?><tr><td colspan="7" class="p-8 text-center text-slate-500">Belum ada data pengunjung.</td></tr><?php endif; ?>
+    <?php foreach($recent as $r): ?>
+    <tr class="border-t hover:bg-slate-50">
+      <td class="p-3 text-xs whitespace-nowrap"><?= Helper::e(date('d-m-Y H:i',strtotime($r['created_at']))) ?></td>
+      <td class="p-3 text-xs font-mono"><?= Helper::e($r['ip']??'-') ?></td>
+      <td class="p-3 text-xs max-w-[240px] truncate" title="<?= Helper::e($r['page']??'') ?>"><?= Helper::e($r['page']?:'/') ?></td>
+      <td class="p-3 text-xs max-w-[200px] truncate text-slate-500" title="<?= Helper::e($r['referrer']??'') ?>"><?= Helper::e($r['referrer']?:'-') ?></td>
+      <td class="p-3 text-xs"><?= Helper::e($r['device']?:'-') ?></td>
+      <td class="p-3 text-xs"><?= Helper::e($r['browser']?:'-') ?></td>
+      <td class="p-3 text-xs"><?= Helper::e($r['os']?:'-') ?></td>
+    </tr><?php endforeach; ?>
+  </table></div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+<script>
+(()=>{
+  const ctx=document.getElementById('visChart'); if(!ctx) return;
+  new Chart(ctx,{type:'line',data:{labels:<?= json_encode($labels) ?>,datasets:[
+    {label:'Pageview',data:<?= json_encode($vals) ?>,borderColor:'#059669',backgroundColor:'rgba(5,150,105,.12)',fill:true,tension:.35,borderWidth:2,pointRadius:2},
+    {label:'Pengunjung Unik',data:<?= json_encode($uvals) ?>,borderColor:'#6366f1',backgroundColor:'rgba(99,102,241,.08)',fill:true,tension:.35,borderWidth:2,pointRadius:2}
+  ]},options:{responsive:true,maintainAspectRatio:false,interaction:{mode:'index',intersect:false},plugins:{legend:{position:'bottom'}},scales:{y:{beginAtZero:true,ticks:{precision:0}}}}});
+})();
+</script>
+<?php require ROOT.'/templates/admin/footer.php'; ?>
