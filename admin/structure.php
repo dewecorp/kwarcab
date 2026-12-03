@@ -12,12 +12,17 @@ if($_SERVER['REQUEST_METHOD']==='POST'){
     Auth::log($db,'update','structure','Ubah meta struktur'); Session::flash('ok','Pengaturan struktur disimpan.');
   } else {
     $nmIn=trim($_POST['name']??''); $pos=trim($_POST['position']??''); $ord=(int)($_POST['sort_order']??0);
-    if($act==='bulk_delete'){ $ids=array_filter(array_map('intval',(array)($_POST['ids']??[]))); if(!$ids){ Session::flash('err','Pilih minimal 1 data.'); } else { $ph=implode(',',array_fill(0,count($ids),'?')); $st=$db->prepare("SELECT position,name FROM structures WHERE id IN ($ph)"); $st->execute(array_values($ids)); $names=array_map(fn($x)=>trim(($x['name']??'').' - '.($x['position']??'')),$st->fetchAll()); $db->prepare("DELETE FROM structures WHERE id IN ($ph)")->execute(array_values($ids)); Auth::log($db,'delete','structure','Hapus jabatan: '.implode(', ',array_slice($names,0,3)).(count($names)>3?' (+'.(count($names)-3).' lain)':'')); Session::flash('ok',count($ids).' data dihapus.'); } }
-    elseif($act==='delete'){ $eid=(int)$_POST['id']; $en=$db->prepare("SELECT position,name FROM structures WHERE id=?"); $en->execute([$eid]); $er=$en->fetch(); $ename=trim(($er['name']??'').' - '.($er['position']??''))?:'jabatan#'.$eid; $db->prepare("DELETE FROM structures WHERE id=?")->execute([$eid]); Auth::log($db,'delete','structure',"Hapus jabatan $ename"); Session::flash('ok','Dihapus.'); }
+    $upPhoto=function(?string $old) use($APP){ if(!empty($_POST['clear_photo'])){ if($old && is_file(ROOT.'/assets/uploads/'.$old)) @unlink(ROOT.'/assets/uploads/'.$old); return ['v'=>null]; } if(empty($_FILES['photo']['name']??'')) return ['v'=>$old]; $e=Security::validImage($_FILES['photo'],$APP); if($e) return ['err'=>$e]; $n=Security::safeName($_FILES['photo']['name']); if(!move_uploaded_file($_FILES['photo']['tmp_name'],ROOT.'/assets/uploads/'.$n)) return ['err'=>'Gagal upload foto.']; try{ $fi=new finfo(FILEINFO_MIME_TYPE); $mime=(string)($fi->file(ROOT.'/assets/uploads/'.$n)?:'image/jpeg'); $db=Database::conn(); $ck=$db->prepare("SELECT id FROM media WHERE filename=? OR filepath=? LIMIT 1"); $ck->execute([$n,'assets/uploads/'.$n]); if(!$ck->fetch()){ $db->prepare("INSERT INTO media(filename,filepath,mime,extension,size_bytes,alt,uploaded_by) VALUES(?,?,?,?,?,?,?)")->execute([$n,'assets/uploads/'.$n,$mime,strtolower(pathinfo($n,PATHINFO_EXTENSION)),(int)@filesize(ROOT.'/assets/uploads/'.$n),trim($_POST['name']??''),$_SESSION['user']['id']??null]); } }catch(Throwable){} if($old && $old!==$n && is_file(ROOT.'/assets/uploads/'.$old)) @unlink(ROOT.'/assets/uploads/'.$old); return ['v'=>$n]; };
+    if($act==='bulk_delete'){ $ids=array_filter(array_map('intval',(array)($_POST['ids']??[]))); if(!$ids){ Session::flash('err','Pilih minimal 1 data.'); } else { $ph=implode(',',array_fill(0,count($ids),'?')); $st=$db->prepare("SELECT position,name,photo FROM structures WHERE id IN ($ph)"); $st->execute(array_values($ids)); $rowsD=$st->fetchAll(); $names=array_map(fn($x)=>trim(($x['name']??'').' - '.($x['position']??'')),$rowsD); foreach($rowsD as $rd){ if(!empty($rd['photo']) && is_file(ROOT.'/assets/uploads/'.$rd['photo'])) @unlink(ROOT.'/assets/uploads/'.$rd['photo']); } $db->prepare("DELETE FROM structures WHERE id IN ($ph)")->execute(array_values($ids)); Auth::log($db,'delete','structure','Hapus jabatan: '.implode(', ',array_slice($names,0,3)).(count($names)>3?' (+'.(count($names)-3).' lain)':'')); Session::flash('ok',count($ids).' data dihapus.'); } }
+    elseif($act==='delete'){ $eid=(int)$_POST['id']; $en=$db->prepare("SELECT position,name,photo FROM structures WHERE id=?"); $en->execute([$eid]); $er=$en->fetch(); $ename=trim(($er['name']??'').' - '.($er['position']??''))?:'jabatan#'.$eid; if(!empty($er['photo']) && is_file(ROOT.'/assets/uploads/'.$er['photo'])) @unlink(ROOT.'/assets/uploads/'.$er['photo']); $db->prepare("DELETE FROM structures WHERE id=?")->execute([$eid]); Auth::log($db,'delete','structure',"Hapus jabatan $ename"); Session::flash('ok','Dihapus.'); }
     elseif($nmIn===''){ Session::flash('err','Nama pengurus wajib diisi.'); }
     else{
-      if(!empty($_POST['id'])){ $db->prepare("UPDATE structures SET name=?,position=?,sort_order=? WHERE id=?")->execute([$nmIn,$pos,$ord,(int)$_POST['id']]); Auth::log($db,'update','structure',"Ubah jabatan $nmIn - $pos"); }
-      else { $db->prepare("INSERT INTO structures(name,position,sort_order) VALUES(?,?,?)")->execute([$nmIn,$pos,$ord]); Auth::log($db,'create','structure',"Tambah jabatan $nmIn - $pos"); }
+      $id=(int)($_POST['id']??0); $oldPhoto=null;
+      if($id>0){ $st=$db->prepare("SELECT photo FROM structures WHERE id=?"); $st->execute([$id]); $oldPhoto=$st->fetchColumn()?:null; }
+      $up=$upPhoto($oldPhoto); if(!empty($up['err'])){ Session::flash('err',$up['err']); header('Location: '.Helper::url('admin/structure')); exit; }
+      $photo=$up['v'];
+      if($id>0){ $db->prepare("UPDATE structures SET name=?,position=?,photo=?,sort_order=? WHERE id=?")->execute([$nmIn,$pos,$photo,$ord,$id]); Auth::log($db,'update','structure',"Ubah jabatan $nmIn - $pos"); }
+      else { $db->prepare("INSERT INTO structures(name,position,photo,sort_order) VALUES(?,?,?,?)")->execute([$nmIn,$pos,$photo,$ord]); Auth::log($db,'create','structure',"Tambah jabatan $nmIn - $pos"); }
       Session::flash('ok','Disimpan.');
     }
   }
@@ -47,13 +52,13 @@ require ROOT.'/templates/admin/header.php'; ?>
 <div class="overflow-x-auto"><table class="w-full text-sm min-w-[640px]">
 <tr class="text-left text-slate-500 text-xs uppercase bg-slate-50"><th class="p-3 w-8"><input type="checkbox" id="checkAll"></th><th class="p-3 w-10">No</th><th class="p-3">Nama Pengurus</th><th class="p-3">Jabatan</th><th class="p-3 text-right">Aksi</th></tr>
 <?php if(!$rows): ?><tr><td colspan="5" class="p-10 text-center text-slate-500"><i class="fa fa-sitemap text-3xl block mb-2"></i>Belum ada struktur. Klik Tambah Jabatan.</td></tr><?php endif; ?>
-<?php $no=1; foreach($rows as $r): $sinits=implode('',array_map(fn($w)=>mb_strtoupper(mb_substr($w,0,1)),array_slice(preg_split('/\s+/',trim($r['name']??'?')),0,2))); ?>
+<?php $no=1; foreach($rows as $r): $sinits=implode('',array_map(fn($w)=>mb_strtoupper(mb_substr($w,0,1)),array_slice(preg_split('/\s+/',trim($r['name']??'?')),0,2))); $photo=!empty($r['photo'])?Helper::upload($r['photo']):''; ?>
 <tr class="border-t hover:bg-slate-50">
 <td class="p-3"><input type="checkbox" form="bulkForm" name="ids[]" value="<?= $r['id'] ?>" class="rowcheck"></td><td class="p-3 text-slate-500"><?= $no++ ?></td>
-<td class="p-3 font-semibold"><span class="flex items-center gap-2"><span class="w-8 h-8 rounded-full bg-gradient-to-br from-violet-600 to-indigo-600 text-white grid place-items-center font-extrabold text-xs shadow"><?= Helper::e($sinits) ?></span><?= Helper::e($r['name']?:'-') ?></span></td>
+<td class="p-3 font-semibold"><span class="flex items-center gap-2"><?php if($photo): ?><img src="<?= Helper::e($photo) ?>" alt="" class="w-8 h-8 rounded-full object-cover border shadow"><?php else: ?><span class="w-8 h-8 rounded-full bg-gradient-to-br from-violet-600 to-indigo-600 text-white grid place-items-center font-extrabold text-xs shadow"><?= Helper::e($sinits) ?></span><?php endif; ?><?= Helper::e($r['name']?:'-') ?></span></td>
 <td class="p-3"><?= Helper::e($r['position']) ?></td>
 <td class="p-3"><span class="flex gap-1 justify-end">
-<button class="btn-edit w-8 h-8 border rounded-lg grid place-items-center bg-white hover:text-emerald-600" title="Edit" data-row='<?= htmlspecialchars(json_encode(['id'=>$r['id'],'name'=>$r['name'],'position'=>$r['position'],'sort_order'=>$r['sort_order']]),ENT_QUOTES) ?>'><i class="fa fa-pen text-xs"></i></button>
+<button class="btn-edit w-8 h-8 border rounded-lg grid place-items-center bg-white hover:text-emerald-600" title="Edit" data-row='<?= htmlspecialchars(json_encode(['id'=>$r['id'],'name'=>$r['name'],'position'=>$r['position'],'photo'=>$photo,'sort_order'=>$r['sort_order']]),ENT_QUOTES) ?>'><i class="fa fa-pen text-xs"></i></button>
 <form method="post" data-confirm><?= Security::csrfField() ?><input type="hidden" name="act" value="delete"><input type="hidden" name="id" value="<?= $r['id'] ?>"><button class="w-8 h-8 border rounded-lg grid place-items-center bg-white text-red-600" title="Hapus"><i class="fa fa-trash text-xs"></i></button></form>
 </span></td></tr><?php endforeach; ?></table></div></div>
 <div id="strModal" class="hidden fixed inset-0 z-50 overflow-y-auto">
@@ -61,10 +66,11 @@ require ROOT.'/templates/admin/header.php'; ?>
 <div class="relative min-h-full flex items-start justify-center p-3 sm:p-6">
 <div class="relative w-full max-w-md bg-white rounded-2xl shadow-2xl my-4">
 <div class="flex items-center gap-2 px-4 py-3 border-b bg-white"><h2 class="font-extrabold text-sm" id="modalTitle"><i class="fa fa-plus text-emerald-600 mr-1"></i>Tambah Jabatan</h2><button data-close class="ml-auto w-8 h-8 rounded-lg border grid place-items-center hover:bg-slate-100"><i class="fa fa-xmark"></i></button></div>
-<form method="post" data-loading class="p-4 grid grid-cols-1 gap-2.5 text-sm bg-white"><?= Security::csrfField() ?>
+<form method="post" data-loading enctype="multipart/form-data" class="p-4 grid grid-cols-1 gap-2.5 text-sm bg-white"><?= Security::csrfField() ?>
 <input type="hidden" name="id" id="f_id" value="0">
 <label class="grid gap-1 font-semibold">Nama Pengurus<input name="name" id="f_name" required placeholder="Nama pengurus" class="border rounded-lg p-2 font-normal"></label>
 <label class="grid gap-1 font-semibold">Jabatan<input name="position" id="f_pos" placeholder="cth: Ketua" class="border rounded-lg p-2 font-normal"></label>
+<div class="grid gap-1 font-semibold"><span>Foto</span><img id="f_photo_prev" src="" alt="" class="hidden w-20 h-20 rounded-xl object-cover border"><input type="file" name="photo" id="f_photo" accept="image/*" class="border rounded-lg p-2 font-normal"><label class="text-xs font-normal flex gap-1.5 items-center"><input type="checkbox" name="clear_photo" value="1" id="f_clear_photo"> Hapus foto</label></div>
 <label class="grid gap-1 font-semibold">Urutan<input type="number" name="sort_order" id="f_sort" value="0" class="border rounded-lg p-2 font-normal"></label>
 <div class="flex justify-center"><button class="bg-emerald-600 hover:bg-emerald-500 text-white rounded-xl px-8 py-2 font-bold w-full sm:w-auto sm:min-w-[200px]"><i class="fa fa-floppy-disk mr-1"></i>Simpan</button><button type="button" data-close class="ml-2 border rounded-xl px-5">Batal</button></div>
 </form></div></div></div>
@@ -79,6 +85,8 @@ function openModal(d){
   document.getElementById('f_name').value=d?.name||'';
   document.getElementById('f_pos').value=d?.position||'';
   document.getElementById('f_sort').value=d?.sort_order??0;
+  document.getElementById('f_photo').value=''; document.getElementById('f_clear_photo').checked=false;
+  const prev=document.getElementById('f_photo_prev'); if(d?.photo){ prev.src=d.photo; prev.classList.remove('hidden'); } else { prev.src=''; prev.classList.add('hidden'); }
   modal.classList.remove('hidden');document.body.style.overflow='hidden';
 }
 function closeModal(){modal.classList.add('hidden');document.body.style.overflow=''}
