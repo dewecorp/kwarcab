@@ -108,7 +108,7 @@ function setFeatured(fn,url){
 function loadMedia(q){
   mSel=null;paintSel();
   mgrid.innerHTML='<p class="text-sm text-slate-500 col-span-full text-center py-6">Memuat...</p>';
-  fetch('<?= Helper::url('admin/media') ?>?ajax=1&act=list&qq='+encodeURIComponent(q||''),{headers:{'X-Requested-With':'fetch'}})
+  fetch('<?= Helper::url('admin/media') ?>?ajax=1&act=list&type=image&qq='+encodeURIComponent(q||''),{headers:{'X-Requested-With':'fetch'}})
   .then(r=>r.json()).then(j=>{
     if(!j.ok){mgrid.innerHTML='<p class="text-sm text-red-600 col-span-full text-center">Gagal memuat.</p>';return}
     if(!j.items.length){mgrid.innerHTML='<p class="text-sm text-slate-500 col-span-full text-center py-6">Tidak ada gambar. Gunakan tab Unggah Baru.</p>';return}

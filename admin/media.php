@@ -10,8 +10,9 @@ $thumbH=['sm'=>'h-16','md'=>'h-28','lg'=>'h-44'][$thumb];
 // AJAX untuk pemilih gambar (dipakai modal warta/laman): list + upload JSON
 if(($_GET['ajax']??'')==='1'&&($_GET['act']??'')==='list'){
   header('Content-Type: application/json');
-  $qq=trim($_GET['qq']??''); $w=[]; $pr=[];
+  $qq=trim($_GET['qq']??''); $type=trim($_GET['type']??''); $w=[]; $pr=[];
   if($qq){$w[]="(filename LIKE ? OR mime LIKE ?)";$pr[]="%$qq%";$pr[]="%$qq%";}
+  if($type==='image'){$w[]="(mime LIKE 'image/%' OR LOWER(filename) REGEXP '[.](jpg|jpeg|png|gif|webp|svg|bmp|ico|avif)$')";}
   $w=$w?('WHERE '.implode(' AND ',$w)):'';
   $st=$db->prepare("SELECT id,filename,mime,size_bytes,created_at FROM media $w ORDER BY id DESC LIMIT 60"); $st->execute($pr);
   $rows=$st->fetchAll();
