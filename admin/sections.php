@@ -495,7 +495,7 @@ $limitLabel = ['carousel' => 'Jumlah slide', 'warta' => 'Jumlah warta', 'carouse
 </div>
 <?php endforeach; ?>
 </div></div>
-<label class="grid gap-1" data-f="limit"<?= $showLimit ? '' : ' style="display:none"' ?>><span id="limitLabel"><?= Helper::e($limitLabel[$curType] ?? 'Limit item') ?></span><input type="number" name="items_limit" min="1" max="12" value="<?= (int)($edit['items_limit'] ?? 3) ?>" class="border rounded-lg p-2"></label>
+<label class="grid gap-1" data-f="limit"<?= $showLimit ? '' : ' style="display:none"' ?>><span id="limitLabel"><?= Helper::e($limitLabel[$curType] ?? 'Limit item') ?></span><input type="number" name="items_limit" min="1" value="<?= (int)($edit['items_limit'] ?? 3) ?>" class="border rounded-lg p-2"></label>
 <?php $showNewsSrc=in_array($curType,['warta','kategori-warta','carousel-warta'],true); $newsCatSel=''; try{ $bjN=json_decode((string)($edit['buttons_json']??''),true); if(is_array($bjN)&&!empty($bjN['news_cat']))$newsCatSel=(string)$bjN['news_cat']; }catch(Throwable){} $newsCats=[]; try{ $newsCats=$db->query("SELECT id,name FROM categories ORDER BY name")->fetchAll(); }catch(Throwable){} $newsPageSets=[]; try{ foreach($db->query("SELECT `key`,`value` FROM settings WHERE `key` IN ('news_empty_text','share_heading','share_description')") as $nr)$newsPageSets[$nr['key']]=$nr['value']; }catch(Throwable){} ?>
 <div class="border rounded-xl p-2.5 bg-sky-50 grid gap-1.5" data-f="news_src"<?= $showNewsSrc?'':' style="display:none"' ?>>
 <p class="text-xs font-bold"><i class="fa fa-newspaper mr-1 text-sky-600"></i>Sumber Warta</p>

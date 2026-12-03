@@ -1,12 +1,12 @@
 <?php
 $profile = $db->query("SELECT * FROM school_profile LIMIT 1")->fetch() ?: [];
-$postsAll = $db->query("SELECT p.*, c.name cat FROM posts p LEFT JOIN categories c ON c.id=p.category_id WHERE p.status='published' AND p.deleted_at IS NULL ORDER BY published_at DESC LIMIT 12")->fetchAll();
-$agendas = $db->query("SELECT * FROM agenda WHERE status='published' AND (event_date>=CURDATE() OR (end_date IS NOT NULL AND end_date>=CURDATE())) ORDER BY event_date ASC LIMIT 6")->fetchAll();
-if(!$agendas) $agendas = $db->query("SELECT * FROM agenda WHERE status='published' ORDER BY event_date DESC LIMIT 6")->fetchAll();
-$ann = $db->query("SELECT * FROM announcements WHERE status='published' ORDER BY published_at DESC LIMIT 6")->fetchAll();
+$postsAll = $db->query("SELECT p.*, c.name cat FROM posts p LEFT JOIN categories c ON c.id=p.category_id WHERE p.status='published' AND p.deleted_at IS NULL ORDER BY published_at DESC")->fetchAll();
+$agendas = $db->query("SELECT * FROM agenda WHERE status='published' AND (event_date>=CURDATE() OR (end_date IS NOT NULL AND end_date>=CURDATE())) ORDER BY event_date ASC")->fetchAll();
+if(!$agendas) $agendas = $db->query("SELECT * FROM agenda WHERE status='published' ORDER BY event_date DESC")->fetchAll();
+$ann = $db->query("SELECT * FROM announcements WHERE status='published' ORDER BY published_at DESC")->fetchAll();
 $galImgs = [];
-try { foreach($db->query("SELECT gi.*, g.title gtitle FROM gallery_images gi JOIN galleries g ON g.id=gi.gallery_id WHERE g.status='published' ORDER BY gi.id DESC LIMIT 12") as $r) $galImgs[]=$r; } catch (Throwable) {}
-$prestasi = $db->query("SELECT * FROM achievements WHERE is_active=1 ORDER BY id DESC LIMIT 6")->fetchAll();
+try { foreach($db->query("SELECT gi.*, g.title gtitle FROM gallery_images gi JOIN galleries g ON g.id=gi.gallery_id WHERE g.status='published' ORDER BY gi.id DESC") as $r) $galImgs[]=$r; } catch (Throwable) {}
+$prestasi = $db->query("SELECT * FROM achievements WHERE is_active=1 ORDER BY id DESC")->fetchAll();
 $secs = [];
 try { foreach($db->query("SELECT * FROM homepage_sections WHERE page='home' AND is_active=1 ORDER BY sort_order,id") as $r) $secs[]=$r; } catch (Throwable) {}
 // Slide per-section (hero/carousel). Fallback: tabel sliders lama bila masih ada.
@@ -18,7 +18,7 @@ try {
     foreach ($db->query("SELECT * FROM section_slides WHERE section_id IN ($in) AND is_active=1 ORDER BY section_id,sort_order,id") as $sl) $secSlides[$sl['section_id']][] = $sl;
   }
   $legacy = [];
-  try { $legacy = $db->query("SELECT * FROM sliders WHERE is_active=1 ORDER BY sort_order LIMIT 12")->fetchAll(); } catch (Throwable) {}
+  try { $legacy = $db->query("SELECT * FROM sliders WHERE is_active=1 ORDER BY sort_order")->fetchAll(); } catch (Throwable) {}
 } catch (Throwable) { $legacy = []; }
 if (!$secs) $secs = [['id'=>0,'section_key'=>'hero','type'=>'hero','title'=>'Selamat Datang','subtitle'=>Database::setting('tagline',''),'style'=>'default','bg'=>'dark','padding'=>'xl','align'=>'left','items_limit'=>5,'image'=>'','content'=>'','btn_text'=>'Jelajahi Kwarcab','btn_url'=>Helper::url('profil'),'btn2_text'=>'Lihat Warta','btn2_url'=>Helper::url('warta')]];
 $metaTitle = Database::setting('homepage_title','Kwarcab Jepara');
@@ -165,7 +165,7 @@ $heroBtnsRenderer = function($s) {
 };
 
 foreach ($secs as $s):
-$type=$s['type']??'custom'; $lim=max(1,min(12,(int)($s['items_limit']??3))); $pad=$padMap[$s['padding']??'lg']??'py-14';
+$type=$s['type']??'custom'; $lim=max(1,(int)($s['items_limit']??3)); $pad=$padMap[$s['padding']??'lg']??'py-14';
 $fx=$s['effect']??'fade-up'; $fxCls=$fx==='none'?'fx-none':'fx fx-'.$fx;
 
 if ($type==='hero'):
@@ -295,7 +295,7 @@ $fx=$s['effect']??'fade-up'; $fxCls=$fx==='none'?'fx-none':'fx fx-'.$fx;
   </div>
 </div><?php endforeach; ?>
 </div><?php endif; ?>
-<?php elseif($type==='warta'): $rows=array_slice($postsAll,0,$lim); $grid=$s['grid']??'cards-3'; ?>
+<?php elseif($type==='warta'): $grid=$s['grid']??'cards-3'; $gcols=preg_match('/^cards-(\d+)$/',$grid,$gm)?(int)$gm[1]:0; $effLim=($gcols>0?max($lim,$gcols):$lim); $rows=array_slice($postsAll,0,$effLim); ?>
 <?php if(!$rows): ?><p class="opacity-70 text-sm">Belum ada warta</p>
 <?php elseif($grid==='featured'): $f=array_shift($rows); $fc=Helper::cover($f['featured_image']??'', 'warta-'.$f['slug'], 1000, 600); ?>
 <div class="grid md:grid-cols-2 gap-4">
