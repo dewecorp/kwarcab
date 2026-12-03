@@ -36,8 +36,9 @@ require ROOT."/templates/frontend/page-hero.php"; ?>
 .dark .page-modern-body :where(h2,h3,h4){color:#f1f5f9}
 .page-modern-body :where(h2){font-size:1.5rem}
 .page-modern-body :where(h3){font-size:1.2rem}
-.page-modern-body :where(ul,ol){margin:.75rem 0 1rem 1.25rem}
-.page-modern-body :where(li){margin:.35rem 0}
+.page-modern-body :where(ul){margin:.75rem 0 1rem 1.25rem;padding-left:1.5rem;list-style:disc outside}
+.page-modern-body :where(ol){margin:.75rem 0 1rem 1.25rem;padding-left:1.5rem;list-style:decimal outside}
+.page-modern-body :where(li){margin:.35rem 0;display:list-item}
 .page-modern-body :where(a){color:var(--school-primary,#059669);font-weight:600;text-decoration:underline;text-underline-offset:3px}
 .page-modern-body :where(strong){color:#0f172a;font-weight:700}
 .dark .page-modern-body :where(strong){color:#f8fafc}

@@ -82,8 +82,8 @@ main{overflow-x:clip}
 @supports not (overflow:clip){main{overflow-x:hidden}}
 body{position:relative}
 main,header,footer{max-width:100%}
-img,video,iframe{max-width:100%;height:auto}
-iframe{width:100%}
+img,video{max-width:100%;height:auto}
+iframe{max-width:100%;width:100%}
 table{max-width:100%}
 .table-wrap{overflow-x:auto;max-width:100%;border-radius:1rem;border:1px solid #e2e8f0;box-shadow:0 4px 16px rgba(15,23,42,.06);margin:1rem 0}
 .prose table,.map-page table,article table{width:100%!important;max-width:100%;border-collapse:separate!important;border-spacing:0;margin:0!important;display:table;font-size:.85rem;line-height:1.55}

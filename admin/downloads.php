@@ -80,6 +80,80 @@ if($_SERVER['REQUEST_METHOD']==='POST'){
     }
     header('Location: '.Helper::url('admin/downloads')); exit;
   }
+  if($act==='import'){
+    $isAjax = strtolower($_SERVER['HTTP_X_REQUESTED_WITH']??'')==='xmlhttprequest' || str_contains($_SERVER['HTTP_ACCEPT']??'','application/json');
+    $impRes = function(bool $ok,string $msg) use ($isAjax){ if($isAjax){ header('Content-Type: application/json; charset=utf-8'); echo json_encode(['ok'=>$ok,'msg'=>$msg],JSON_UNESCAPED_UNICODE); exit; } Session::flash($ok?'ok':'err',$msg); header('Location: '.Helper::url('admin/downloads')); exit; };
+    $f=$_FILES['import_file']??null;
+    if(!$f || ($f['error']??4)!==0){ $impRes(false,'File impor wajib dipilih.'); }
+    $ext=strtolower(pathinfo((string)$f['name'],PATHINFO_EXTENSION));
+    if(!in_array($ext,['xlsx','csv','docx'],true)){ $impRes(false,'Format impor harus .xlsx, .csv, atau .docx.'); }
+    if(($f['size']??0)>10*1024*1024){ $impRes(false,'File impor maksimal 10MB.'); }
+    $rowsImp=[];
+    try {
+      if($ext==='csv'){
+        $fh=fopen($f['tmp_name'],'r');
+        if($fh){ $head=fgetcsv($fh); $delim=','; /* detect */ if($head && count($head)<2){ rewind($fh); $head=fgetcsv($fh,0,';'); $delim=';'; }
+          $map=['title'=>0,'url'=>1];
+          if($head){ foreach($head as $i=>$h){ $h=strtolower(trim((string)$h)); if(in_array($h,['nama','judul','title','nama dokumen','dokumen'],true)) $map['title']=$i; if(in_array($h,['url','tautan','link','file_url','link url'],true)) $map['url']=$i; } }
+          $parse=function($fh,$delim,$map){ $out=[]; while(($r=fgetcsv($fh,0,$delim))!==false){ $t=trim((string)($r[$map['title']]??'')); $u=trim((string)($r[$map['url']]??'')); if($t===''&&$u==='') continue; if($u==='') continue; if($t==='') $t=basename(parse_url($u,PHP_URL_PATH)?:$u); $out[]=['title'=>$t,'url'=>$u]; } return $out; };
+          $rowsImp=$parse($fh,$delim,$map); fclose($fh);
+        }
+      } elseif($ext==='xlsx'){
+        if(!class_exists('ZipArchive')) throw new RuntimeException('ZipArchive tidak tersedia.');
+        $zip=new ZipArchive(); if($zip->open($f['tmp_name'])!==true) throw new RuntimeException('XLSX tidak bisa dibuka.');
+        $ss=[]; $ssXml=$zip->getFromName('xl/sharedStrings.xml');
+        if($ssXml){ $sx=simplexml_load_string($ssXml); if($sx){ foreach($sx->si as $si){ if(isset($si->t)) $ss[]=(string)$si->t; else { $txt=''; foreach($si->r as $run){ $txt.=(string)$run->t; } $ss[]=$txt; } } } }
+        $sheet=$zip->getFromName('xl/worksheets/sheet1.xml'); if(!$sheet) $sheet=$zip->getFromName('xl/worksheets/sheet.xml');
+        if(!$sheet){ for($i=0;$i<$zip->numFiles;$i++){ $n=$zip->getNameIndex($i); if(preg_match('#xl/worksheets/sheet\d+\.xml#',$n)){ $sheet=$zip->getFromName($n); break; } } }
+        if(!$sheet) throw new RuntimeException('Sheet XLSX tidak ditemukan.');
+        $sx=simplexml_load_string($sheet); $rowsXml=[]; if($sx){ $sx->registerXPathNamespace('a','http://schemas.openxmlformats.org/spreadsheetml/2006/main'); $rows=$sx->sheetData->row; foreach($rows as $row){ $cells=[]; foreach($row->c as $c){ $ref=(string)$c['r']; $col=preg_replace('/\d+/','',$ref); $colIdx=0; for($k=0;$k<strlen($col);$k++){ $colIdx=$colIdx*26+(ord($col[$k])-64); } $colIdx--; $t=(string)$c['t']; $v=(string)$c->v; if($t==='s') $v=$ss[(int)$v]??''; elseif($t==='inlineStr') $v=(string)$c->is->t; $cells[$colIdx]=$v; } if($cells){ ksort($cells); $rowsXml[]=$cells; } } }
+        $zip->close();
+        $map=['title'=>0,'url'=>1];
+        if($rowsXml){ $head=array_map(fn($x)=>strtolower(trim((string)$x)), $rowsXml[0]??[]); $hasHead=false; foreach($head as $i=>$h){ if(in_array($h,['nama','judul','title','nama dokumen','dokumen','url','tautan','link','file_url'],true)){ $hasHead=true; if(in_array($h,['nama','judul','title','nama dokumen','dokumen'],true)) $map['title']=$i; if(in_array($h,['url','tautan','link','file_url'],true)) $map['url']=$i; } } $dataRows=$hasHead?array_slice($rowsXml,1):$rowsXml; foreach($dataRows as $r){ $t=trim((string)($r[$map['title']]??'')); $u=trim((string)($r[$map['url']]??'')); if($t===''&&$u==='') continue; if($u==='') continue; if($t==='') $t=basename(parse_url($u,PHP_URL_PATH)?:$u); $rowsImp[]=['title'=>$t,'url'=>$u]; } }
+      } elseif($ext==='docx'){
+        if(!class_exists('ZipArchive')) throw new RuntimeException('ZipArchive tidak tersedia.');
+        $zip=new ZipArchive(); if($zip->open($f['tmp_name'])!==true) throw new RuntimeException('DOCX tidak bisa dibuka.');
+        $xml=$zip->getFromName('word/document.xml'); $zip->close();
+        if(!$xml) throw new RuntimeException('document.xml tidak ditemukan.');
+        $sx=simplexml_load_string($xml); if(!$sx) throw new RuntimeException('DOCX tidak bisa diparse.');
+        $ns=$sx->getNamespaces(true); $w=$ns['w']??'http://schemas.openxmlformats.org/wordprocessingml/2006/main';
+        $sx->registerXPathNamespace('w',$w);
+        $tbls=$sx->xpath('//w:tbl');
+        $parsed=false;
+        foreach($tbls as $tbl){
+          $trs=$tbl->xpath('.//w:tr'); $trows=[];
+          foreach($trs as $tr){ $tcs=$tr->xpath('.//w:tc'); $cells=[]; foreach($tcs as $tc){ $texts=$tc->xpath('.//w:t'); $txt=''; foreach($texts as $tx){ $txt.=(string)$tx; } $cells[]=trim($txt); } if($cells) $trows[]=$cells; }
+          if(!$trows) continue;
+          $map=['title'=>0,'url'=>1]; $hasHead=false;
+          $head=array_map(fn($x)=>strtolower(trim((string)$x)),$trows[0]);
+          foreach($head as $i=>$h){ if(in_array($h,['nama','judul','title','nama dokumen','dokumen','url','tautan','link','file_url'],true)){ $hasHead=true; if(in_array($h,['nama','judul','title','nama dokumen','dokumen'],true)) $map['title']=$i; if(in_array($h,['url','tautan','link','file_url'],true)) $map['url']=$i; } }
+          $dataRows=$hasHead?array_slice($trows,1):$trows;
+          foreach($dataRows as $r){ $t=trim((string)($r[$map['title']]??'')); $u=trim((string)($r[$map['url']]??'')); if($t===''&&$u==='') continue; if($u==='' && preg_match('#https?://\S+#',$t,$m)){ $u=$m[0]; $t=trim(str_replace($u,'',$t)); } if($u==='') continue; if($t==='') $t=basename(parse_url($u,PHP_URL_PATH)?:$u); $rowsImp[]=['title'=>$t,'url'=>$u]; $parsed=true; }
+        }
+        if(!$parsed){
+          $ps=$sx->xpath('//w:p'); foreach($ps as $p){ $texts=$p->xpath('.//w:t'); $txt=''; foreach($texts as $tx){ $txt.=(string)$tx; } $txt=trim($txt); if($txt==='') continue; if(preg_match('#(.*?)(https?://\S+)#',$txt,$m)){ $t=trim($m[1]," \t\n\r\0\x0B:-|"); $u=trim($m[2]); if($t==='') $t=basename(parse_url($u,PHP_URL_PATH)?:$u); $rowsImp[]=['title'=>$t,'url'=>$u]; } }
+        }
+      }
+    } catch(Throwable $e){ $impRes(false,'Gagal impor: '.$e->getMessage()); }
+    $ok=0; $skip=0;
+    $upd=0;
+    foreach($rowsImp as $r){
+      $t=trim((string)($r['title']??'')); $u=trim((string)($r['url']??''));
+      if($t===''||$u===''){ $skip++; continue; }
+      if(!preg_match('#^https?://#i',$u)){ $skip++; continue; }
+      $extU=strtolower(pathinfo(parse_url($u,PHP_URL_PATH)?:'',PATHINFO_EXTENSION));
+      try {
+        $ck=$db->prepare("SELECT id FROM downloads WHERE doc_type='link' AND file_url=? LIMIT 1"); $ck->execute([$u]);
+        $ex=$ck->fetch();
+        if($ex){ $db->prepare("UPDATE downloads SET title=?,extension=?,mime='application/octet-stream' WHERE id=?")->execute([$t,$extU,(int)$ex['id']]); $upd++; continue; }
+        $db->prepare("INSERT INTO downloads(title,doc_type,filename,file_url,mime,extension,size_bytes,uploaded_by) VALUES(?,?,?,?,?,?,?,?)")->execute([$t,'link',null,$u,'application/octet-stream',$extU,0,$_SESSION['user']['id']??null]); $ok++;
+      }
+      catch(Throwable){ $skip++; }
+    }
+    $info=[]; if($upd) $info[]="$upd diperbarui"; if($skip) $info[]="$skip dilewati";
+    if($ok>0 || $upd>0) $impRes(true,"Impor berhasil: $ok ditambah".($upd?", $upd diperbarui":"").($skip?", $skip dilewati":"").".");
+    else $impRes(false,'Tidak ada data valid yang diimpor. Pastikan kolom Nama/Judul dan URL/Tautan valid.');
+  }
 }
 $w=[]; $pr=[];
 if($q){ $w[]="title LIKE ?"; $pr[]="%$q%"; }
@@ -92,6 +166,7 @@ require ROOT.'/templates/admin/header.php'; ?>
 <section class="bg-white rounded-2xl border p-4 grid gap-3">
 <div class="flex flex-wrap items-center gap-2">
 <form method="get" id="filterForm" class="flex gap-2 flex-1"><input name="q" id="filterQ" value="<?= Helper::e($q) ?>" placeholder="Cari dokumen..." class="border rounded-lg p-2 text-sm flex-1"><select name="type" id="filterType" class="border rounded-lg p-2 text-sm"><option value="">Semua</option><option value="file" <?= $ftype==='file'?'selected':'' ?>>File</option><option value="link" <?= $ftype==='link'?'selected':'' ?>>Tautan</option></select><a href="<?= Helper::url('admin/downloads') ?>" class="px-3 py-2 border rounded-lg text-sm">Reset</a></form>
+<button type="button" id="btnImportDoc" class="bg-sky-600 hover:bg-sky-500 text-white px-4 py-2 rounded-xl text-sm font-bold"><i class="fa fa-file-import mr-1"></i>Impor</button>
 <button type="button" id="btnAddDoc" class="bg-emerald-600 hover:bg-emerald-500 text-white px-4 py-2 rounded-xl text-sm font-bold"><i class="fa fa-plus mr-1"></i>Tambah Dokumen</button>
 </div>
 <form method="post" id="bulkForm" class="hidden"><?= Security::csrfField() ?><input type="hidden" name="act" value="bulk_delete"></form>
@@ -183,6 +258,49 @@ function saveDoc(){
   f.querySelector('#filterQ')?.addEventListener('input',()=>{clearTimeout(t);t=setTimeout(()=>f.submit(),500)});
   f.querySelector('#filterType')?.addEventListener('change',()=>f.submit());
 })();
+document.getElementById('btnImportDoc')?.addEventListener('click',()=>{
+  const tpl = 'data:text/csv;charset=utf-8,'+encodeURIComponent('Nama Dokumen,URL Tautan\nPanduan Pramuka,https://drive.google.com/file/d/FILE_ID/preview\nSK Kwarcab,https://contoh.com/dokumen.pdf');
+  Swal.fire({
+    title:'Impor Dokumen',
+    width:640,
+    html:`<div class="text-left text-sm grid gap-3">
+      <div class="rounded-xl border bg-slate-50 p-3">
+        <p class="font-bold mb-1"><i class="fa fa-circle-info text-sky-600 mr-1"></i>Format file</p>
+        <p class="text-slate-600 text-xs mb-2">Gunakan <b>.xlsx</b>, <b>.csv</b>, atau <b>.docx</b> (tabel). Kolom: <b>Nama Dokumen</b> dan <b>URL Tautan</b>.</p>
+        <div class="overflow-x-auto"><table class="w-full text-xs border bg-white rounded"><thead><tr class="bg-slate-100"><th class="border p-2 text-left">Nama Dokumen</th><th class="border p-2 text-left">URL Tautan</th></tr></thead><tbody><tr><td class="border p-2">Panduan Pramuka</td><td class="border p-2">https://drive.google.com/.../preview</td></tr><tr><td class="border p-2">SK Kwarcab</td><td class="border p-2">https://contoh.com/file.pdf</td></tr></tbody></table></div>
+        <a href="${tpl}" download="template-impor-dokumen.csv" class="inline-flex items-center gap-1 mt-2 text-xs font-bold text-emerald-700 hover:underline"><i class="fa fa-download"></i>Unduh template CSV</a>
+      </div>
+      <label class="grid gap-1 font-semibold">Pilih file impor
+        <input type="file" id="swalImportFile" accept=".xlsx,.csv,.docx" class="border rounded-lg p-2 font-normal bg-white">
+      </label>
+      <div id="impProgressWrap" class="hidden"><div class="flex justify-between text-xs text-slate-500 mb-1"><span id="impProgressText">Mengunggah...</span><span id="impProgressPct">0%</span></div><div class="h-2.5 bg-slate-200 rounded-full overflow-hidden"><div id="impProgressBar" class="h-full bg-emerald-500 transition-all duration-200" style="width:0%"></div></div></div>
+    </div>`,
+    showCancelButton:true,
+    confirmButtonText:'<i class="fa fa-file-import mr-1"></i>Impor',
+    cancelButtonText:'Batal',
+    confirmButtonColor:'#0284c7',
+    showLoaderOnConfirm:false,
+    preConfirm:()=>{
+      const f=document.getElementById('swalImportFile').files[0];
+      if(!f){ Swal.showValidationMessage('Pilih file .xlsx, .csv, atau .docx'); return false; }
+      const wrap=document.getElementById('impProgressWrap'), bar=document.getElementById('impProgressBar'), pct=document.getElementById('impProgressPct'), txt=document.getElementById('impProgressText');
+      wrap.classList.remove('hidden'); txt.textContent='Mengunggah file...'; bar.style.width='15%'; bar.classList.add('animate-pulse'); pct.textContent='15%';
+      Swal.getConfirmButton().disabled=true; Swal.getCancelButton().disabled=true;
+      return new Promise((resolve)=>{
+        const fd=new FormData(); fd.append('act','import'); fd.append('csrf','<?= Security::csrfToken() ?>'); fd.append('import_file',f);
+        const xhr=new XMLHttpRequest(); xhr.open('POST','<?= Helper::url('admin/downloads') ?>',true);
+        xhr.setRequestHeader('X-Requested-With','XMLHttpRequest'); xhr.setRequestHeader('Accept','application/json');
+        xhr.upload.onprogress=(e)=>{ if(e.lengthComputable){ const p=Math.round(e.loaded/e.total*100); bar.style.width=p+'%'; pct.textContent=p+'%'; if(p>=100){ txt.textContent='Memproses data...'; pct.textContent='100%'; } } };
+        xhr.onload=()=>{ let res={ok:false,msg:'Respons tidak valid.'}; try{ res=JSON.parse(xhr.responseText); }catch(_){ }
+          bar.style.width='100%'; pct.textContent='100%'; txt.textContent='Memproses data...'; bar.classList.add('animate-pulse');
+          setTimeout(()=>resolve(res),500);
+        };
+        xhr.onerror=()=>resolve({ok:false,msg:'Koneksi gagal.'});
+        xhr.send(fd);
+      });
+    }
+  }).then(r=>{ if(!r.isConfirmed) return; const res=r.value||{}; Swal.fire({icon:res.ok?'success':'error',title:res.ok?'Berhasil':'Gagal',text:res.msg||'',confirmButtonColor:res.ok?'#059669':'#dc2626'}).then(()=>{ if(res.ok) location.reload(); }); });
+});
 document.getElementById('btnAddDoc')?.addEventListener('click',()=>{
   Swal.fire({title:'Tambah Dokumen',html:docModalHtml(),showCancelButton:true,confirmButtonText:'Tambah',cancelButtonText:'Batal',confirmButtonColor:'#059669',didOpen:bindDocType,preConfirm:saveDoc});
 });

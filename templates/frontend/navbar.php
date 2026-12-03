@@ -25,8 +25,37 @@ function menuIsActive(array $m, string $cur): bool {
   return $cur === $p || str_starts_with($cur, rtrim($p, '/') . '/');
 }
 function menuHasActiveChild(array $items, $parentId, string $cur): bool {
-  foreach ($items as $i) { if (($i['parent_id'] ?? null) == $parentId) { if (menuIsActive($i, $cur)) return true; } }
+  foreach ($items as $i) {
+    if (($i['parent_id'] ?? null) == $parentId) {
+      if (menuIsActive($i, $cur) || menuHasActiveChild($items, $i['id'], $cur)) return true;
+    }
+  }
   return false;
+}
+function renderDesktopChildren(array $items, array $ch, string $cur, int $depth = 2): void {
+  foreach ($ch as $c) {
+    $gc = menuTree($items, $c['id']);
+    $act = menuIsActive($c, $cur) || menuHasActiveChild($items, $c['id'], $cur);
+    if ($gc) { ?>
+<div class="relative group/sub">
+  <a <?= menuLink($c['url'],$c['target']??null) ?> class="flex items-center justify-between gap-2 px-4 py-2 nav-link<?= $act ? ' font-semibold active' : '' ?>"><?= Helper::e($c['label']) ?><i class="fa fa-chevron-right text-[10px] opacity-60"></i></a>
+  <div class="absolute left-full top-0 pl-1 opacity-0 invisible group-hover/sub:opacity-100 group-hover/sub:visible transition z-10"><div class="bg-white dark:bg-slate-800 rounded-xl shadow-xl border py-2 w-52"><?php renderDesktopChildren($items, $gc, $cur, $depth+1); ?></div></div>
+</div>
+<?php } else { ?>
+<a <?= menuLink($c['url'],$c['target']??null) ?> class="block px-4 py-2 nav-link<?= $act ? ' font-semibold active' : '' ?>"><?= Helper::e($c['label']) ?></a>
+<?php }
+  }
+}
+function renderMobileChildren(array $items, array $ch, string $cur, int $depth = 2): void {
+  foreach ($ch as $c) {
+    $gc = menuTree($items, $c['id']);
+    $act = menuIsActive($c, $cur) || menuHasActiveChild($items, $c['id'], $cur);
+    if ($gc) { ?>
+<details class="border-l border-slate-200 dark:border-slate-700 ml-1"><summary class="p-2 cursor-pointer text-sm<?= $act ? ' font-semibold' : '' ?>"><?= Helper::e($c['label']) ?></summary><div class="pl-3 pb-1"><?php renderMobileChildren($items, $gc, $cur, $depth+1); ?></div></details>
+<?php } else { ?>
+<a <?= menuLink($c['url'],$c['target']??null) ?> class="block p-2 nav-link<?= $act ? ' font-semibold active' : '' ?>"><?= Helper::e($c['label']) ?></a>
+<?php }
+  }
 }
 $cur = Router::uri();
 ?>
@@ -97,7 +126,7 @@ $megaW = $isMega ? 'w-['.min(960, max(480, count($megaCols)*320)).'px]' : '';
 <?php endif; ?>
 </div></div>
 <?php elseif($ch): ?><div class="relative group"><a <?= menuLink($m['url'],$m['target']??null) ?> class="px-3 py-2 rounded-lg relative nav-link<?= $mAct ? ' font-semibold active' : '' ?> inline-block"><?= Helper::e($m['label']) ?> <i class="fa fa-chevron-down text-[10px]"></i></a>
-<div class="absolute top-full left-0 pt-1 opacity-0 invisible group-hover:opacity-100 group-hover:visible transition"><div class="bg-white dark:bg-slate-800 rounded-xl shadow-xl border py-2 w-52"><?php foreach($ch as $c): ?><a <?= menuLink($c['url'],$c['target']??null) ?> class="block px-4 py-2 nav-link<?= menuIsActive($c,$cur) ? ' font-semibold active' : '' ?>"><?= Helper::e($c['label']) ?></a><?php endforeach; ?></div></div></div>
+<div class="absolute top-full left-0 pt-1 opacity-0 invisible group-hover:opacity-100 group-hover:visible transition"><div class="bg-white dark:bg-slate-800 rounded-xl shadow-xl border py-2 w-52"><?php renderDesktopChildren($items,$ch,$cur,2); ?></div></div></div>
 <?php else: ?><a <?= menuLink($m['url'],$m['target']??null) ?> class="px-3 py-2 rounded-lg relative nav-link<?= $mAct ? ' font-semibold active' : '' ?>"><?= Helper::e($m['label']) ?></a><?php endif; ?><?php endforeach; ?>
 </nav>
 <div class="flex items-center gap-2"><button id="darkBtn" class="w-9 h-9 rounded-lg border grid place-items-center" aria-label="Tema">🌙</button><button id="mobBtn" class="lg:hidden w-9 h-9 rounded-lg border grid place-items-center"><i class="fa fa-bars"></i></button></div>
@@ -129,7 +158,7 @@ if($isMega && $isWartaMega){
   </div>
 <?php endforeach; else: foreach($megaCols as $col): ?><div><?php if(($col['type']??'')==='posts'): ?><p class="text-[11px] font-bold uppercase text-emerald-700 px-2 pt-1"><?= Helper::e($col['title']??'Warta Terbaru') ?></p><?php foreach(($col['posts']??[]) as $np): $img=Helper::cover($np['featured_image']??'','warta-'.$np['slug'],320,180); ?><a href="<?= Helper::e(Helper::url('warta/'.$np['slug'])) ?>" class="flex gap-2.5 items-start p-2"><img src="<?= Helper::e($img) ?>" alt="<?= Helper::e($np['title']) ?>" class="w-16 h-12 object-cover rounded-md border shrink-0" loading="lazy"><span class="min-w-0"><span class="block text-sm font-semibold leading-snug line-clamp-2"><?= Helper::e($np['title']) ?></span><span class="block text-[11px] text-slate-400"><?= Helper::e(Helper::tgl($np['published_at']??$np['created_at'])) ?></span></span></a><?php endforeach; ?><?php else: ?><p class="text-[11px] font-bold uppercase text-emerald-700 px-2 pt-1"><?= Helper::e($col['title']??'') ?></p><?php foreach($col['links']??[] as $l): $tgt=$l['target']??'_self'; ?><a <?= menuLink($l['url']??'#',$tgt) ?> class="block p-2 nav-link<?= menuIsActive($l,$cur) ? ' font-semibold active' : '' ?>"><?= Helper::e($l['label']??'') ?></a><?php endforeach; ?><?php endif; ?></div><?php endforeach; endif; ?>
 </div></details>
-<?php elseif($ch): ?><details class="border rounded-lg"><summary class="p-2 cursor-pointer<?= $mActM ? ' font-semibold' : '' ?>"><?= Helper::e($m['label']) ?></summary><div class="pl-4 pb-2"><?php foreach($ch as $c): ?><a <?= menuLink($c['url'],$c['target']??null) ?> class="block p-2 nav-link<?= menuIsActive($c,$cur) ? ' font-semibold active' : '' ?>"><?= Helper::e($c['label']) ?></a><?php endforeach; ?></div></details>
+<?php elseif($ch): ?><details class="border rounded-lg"><summary class="p-2 cursor-pointer<?= $mActM ? ' font-semibold' : '' ?>"><?= Helper::e($m['label']) ?></summary><div class="pl-4 pb-2"><?php renderMobileChildren($items,$ch,$cur,2); ?></div></details>
 <?php else: ?><a <?= menuLink($m['url'],$m['target']??null) ?> class="p-2 nav-link<?= $mActM ? ' font-semibold active' : '' ?>"><?= Helper::e($m['label']) ?></a><?php endif; ?><?php endforeach; ?>
 </div></div>
 <script>
