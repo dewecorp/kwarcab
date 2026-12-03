@@ -147,11 +147,11 @@ require ROOT.'/templates/admin/header.php';
 </div>
 <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
 <script>
-new Chart(document.getElementById('wartaChart'),{type:'bar',
+(()=>{const el=document.getElementById('newsChart'); if(!el) return; new Chart(el,{type:'bar',
 data:{labels:<?= json_encode($labels) ?>,datasets:[
 {label:'Published',data:<?= json_encode($dataPub) ?>,backgroundColor:'#10b981',borderRadius:6},
 {label:'Draft',data:<?= json_encode($dataDraft) ?>,backgroundColor:'#f59e0b',borderRadius:6}]},
-options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{position:'bottom'}},scales:{y:{beginAtZero:true,ticks:{stepSize:1}}}}});
+options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{position:'bottom'}},scales:{y:{beginAtZero:true,ticks:{stepSize:1}}}}});})();
 </script>
 <?php require ROOT.'/templates/admin/footer.php'; ?>
 
