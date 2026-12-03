@@ -100,7 +100,6 @@ $megaW = $isMega ? 'w-['.min(960, max(480, count($megaCols)*320)).'px]' : '';
   <div class="bg-white dark:bg-slate-800 rounded-2xl shadow-xl border overflow-hidden" style="width:min(calc(100vw - 3rem),860px);max-width:calc(100vw - 3rem)">
     <div class="grid" style="grid-template-columns:260px minmax(0,1fr)">
       <div class="border-r dark:border-slate-700 p-3 bg-slate-50/60 dark:bg-slate-800/60">
-        <p class="font-bold text-[11px] uppercase tracking-wide text-emerald-700 px-3 py-2">Kategori Warta</p>
         <?php foreach($wartaCatItems as $i=>$wc): ?>
           <a <?= menuLink($wc['url'],$wc['target']) ?> data-wcat="<?= Helper::e($wid.'-'.$wc['slug']) ?>" class="wcat-btn flex items-center justify-between gap-2 px-3 py-2.5 rounded-xl text-sm font-medium transition <?= $i===0?'bg-emerald-600 text-white':'text-slate-700 dark:text-slate-200 hover:bg-emerald-50 dark:hover:bg-slate-700' ?>">
             <span><?= Helper::e($wc['label']) ?></span><i class="fa fa-chevron-right text-[10px] opacity-70"></i>

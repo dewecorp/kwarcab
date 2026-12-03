@@ -203,3 +203,14 @@ body.site-shell>footer{margin-top:auto;flex-shrink:0;width:100%}
 .nav-link.p-2::after{left:.5rem;right:.5rem}
 .nav-link.block:not(.px-3):not(.px-4):not(.p-2)::after{left:0;right:0}
 @media (prefers-reduced-motion:reduce){.nav-link::after{transition:none}}
+
+/* baca juga */
+.baca-juga-box{margin:1.25rem 0;padding:1rem 1.25rem;border-left:4px solid #059669;background:#ecfdf5;border-radius:0 12px 12px 0}
+.baca-juga-box .baca-juga-label{margin:0;font-weight:800;font-size:12px;letter-spacing:.04em;text-transform:uppercase;color:#059669;display:flex;align-items:center;gap:.4rem}
+.baca-juga-box .baca-juga-link{margin:.4rem 0 0;font-weight:700;line-height:1.5}
+.baca-juga-box .baca-juga-link a{color:#0f172a;text-decoration:underline;text-decoration-color:#059669;text-underline-offset:3px}
+.baca-juga-box .baca-juga-link a:hover{color:#047857}
+.dark .baca-juga-box{background:rgba(16,185,129,.12);border-left-color:#34d399}
+.dark .baca-juga-box .baca-juga-label{color:#34d399}
+.dark .baca-juga-box .baca-juga-link a{color:#e2e8f0;text-decoration-color:#34d399}
+.news-body .baca-juga-box a::after{content:none!important;margin:0}

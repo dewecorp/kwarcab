@@ -99,10 +99,10 @@ window.RichEditorCreate=function(el,options){
   return window.tinymce.init(Object.assign({
     target:el,base_url:'https://cdn.jsdelivr.net/npm/tinymce@7.6.1',suffix:'.min',license_key:'gpl',height:460,menubar:'file edit view insert format tools table help',toolbar_mode:'wrap',
     plugins:'advlist autolink autoresize lists link image charmap preview anchor searchreplace visualblocks code fullscreen insertdatetime media table help wordcount codesample directionality emoticons',
-    toolbar:['undo redo | blocks fontfamily fontsize | bold italic underline strikethrough | forecolor backcolor removeformat','alignleft aligncenter alignright alignjustify | bullist numlist outdent indent | link insertbutton image imageleft imagecenter imageright media table | blockquote hr charmap emoticons codesample | searchreplace visualblocks code preview fullscreen help'],
+    toolbar:['undo redo | blocks fontfamily fontsize | bold italic underline strikethrough | forecolor backcolor removeformat','alignleft aligncenter alignright alignjustify | bullist numlist outdent indent | link insertbutton bacajuga image imageleft imagecenter imageright media table | blockquote hr charmap emoticons codesample | searchreplace visualblocks code preview fullscreen help'],
      branding:false,promotion:false,convert_urls:false,relative_urls:false,remove_script_host:false,entity_encoding:'raw',verify_html:false,allow_unsafe_link_target:true,automatic_uploads:true,file_picker_types:'image',media_live_embeds:true,extended_valid_elements:'iframe[*],embed[*],object[*],param[*],video[*],source[*],div[*],section[*],figure[*],figcaption[*],p[*],h1[*],h2[*],h3[*],h4[*],span[*],i[*],img[*],a[*],table[*],thead[*],tbody[*],tfoot[*],tr[*],td[*],th[*],caption[*],colgroup[*],col[*],script[*],style[*]',valid_children:'+body[style|script|iframe|embed|object],+div[iframe|embed|object|style|script],+p[iframe|embed|object]',invalid_elements:'',sandbox_iframes:false,table_default_styles:{},table_default_attributes:{},table_advtab:true,table_cell_advtab:true,table_row_advtab:true,table_class_list:[{title:'Default',value:''},{title:'Garis',value:'tbl-line'}],
     image_advtab:true,autoresize_min_height:320,autoresize_bottom_margin:16,autoresize_overflow_padding:8,
-    content_style:'body{font-family:"Plus Jakarta Sans",sans-serif;font-size:14px;line-height:1.65;padding:12px 16px}ul,ol{padding-left:2rem;margin:.75rem 0;list-style-position:outside}ul{list-style-type:disc}ol{list-style-type:decimal}img{max-width:100%;height:auto;border-radius:8px}figure.image{display:table;margin:1rem 0;clear:both}figure.image.align-center{margin-left:auto;margin-right:auto}figure.image.align-left{margin-left:0;margin-right:auto}figure.image.align-right{margin-left:auto;margin-right:0}figure.image img{display:block;max-width:100%;height:auto}table{width:100%;border-collapse:collapse;margin:1rem 0;table-layout:auto}thead th,thead td{background:#f1f5f9;font-weight:700}th,td{border:1px solid #cbd5e1;padding:8px 10px;vertical-align:top}tbody tr:nth-child(even){background:#f8fafc}.mce-item-table,.mce-item-table td,.mce-item-table th,.mce-item-table caption{border:1px dashed #94a3b8}.overflow-x-auto{padding:12px 16px}iframe,embed,object{display:block;max-width:100%;min-height:220px;margin:1rem 0;border:1px dashed #94a3b8;border-radius:8px;background:#f8fafc}.mce-object-iframe,.mce-preview-object{display:block;margin:1rem 0}',
+    content_style:'body{font-family:"Plus Jakarta Sans",sans-serif;font-size:14px;line-height:1.65;padding:12px 16px}ul,ol{padding-left:2rem;margin:.75rem 0;list-style-position:outside}ul{list-style-type:disc}ol{list-style-type:decimal}img{max-width:100%;height:auto;border-radius:8px}figure.image{display:table;margin:1rem 0;clear:both}figure.image.align-center{margin-left:auto;margin-right:auto}figure.image.align-left{margin-left:0;margin-right:auto}figure.image.align-right{margin-left:auto;margin-right:0}figure.image img{display:block;max-width:100%;height:auto}table{width:100%;border-collapse:collapse;margin:1rem 0;table-layout:auto}thead th,thead td{background:#f1f5f9;font-weight:700}th,td{border:1px solid #cbd5e1;padding:8px 10px;vertical-align:top}tbody tr:nth-child(even){background:#f8fafc}.mce-item-table,.mce-item-table td,.mce-item-table th,.mce-item-table caption{border:1px dashed #94a3b8}.overflow-x-auto{padding:12px 16px}iframe,embed,object{display:block;max-width:100%;min-height:220px;margin:1rem 0;border:1px dashed #94a3b8;border-radius:8px;background:#f8fafc}.mce-object-iframe,.mce-preview-object{display:block;margin:1rem 0}.baca-juga-box{margin:1.25rem 0;padding:1rem 1.25rem;border-left:4px solid #059669;background:#ecfdf5;border-radius:0 12px 12px 0}.baca-juga-box .baca-juga-label{margin:0;font-weight:800;font-size:12px;letter-spacing:.04em;text-transform:uppercase;color:#059669}.baca-juga-box .baca-juga-link{margin:.4rem 0 0;font-weight:700}.baca-juga-box .baca-juga-link a{color:#0f172a;text-decoration:underline;text-decoration-color:#059669}',
     setup:function(editor){
       const ensureEmbedPads=()=>{
         const b=editor.getBody(); if(!b) return;
@@ -172,9 +172,47 @@ window.RichEditorCreate=function(el,options){
           });
         }
       });
+      editor.ui.registry.addButton('bacajuga',{
+        text:'Baca Juga',
+        icon:'new-tab',
+        tooltip:'Sisipkan Baca Juga',
+        onAction:function(){ if(window.openBacaJugaPicker) window.openBacaJugaPicker(editor); }
+      });
     },
     images_upload_handler:function(blobInfo){return new Promise((resolve,reject)=>{const fd=new FormData();fd.append('csrf',csrf);fd.append('act','ckeditor');fd.append('upload',blobInfo.blob(),blobInfo.filename());fetch(uploadUrl,{method:'POST',body:fd}).then(r=>r.json()).then(j=>{if(j&&j.uploaded&&j.url)resolve(j.url);else reject(j&&(j.msg||j.message)||'Upload gagal')}).catch(()=>reject('Upload gagal'))})}
   },options||{})).then(editors=>{const editor=editors[0];editor.setData=value=>editor.setContent(value||'');editor.getData=()=>editor.getContent();editor.sourceElement=el;return editor});
+};
+window.openBacaJugaPicker=function(editor){
+  const endpoint=<?= json_encode(Helper::url('admin/warta'),JSON_UNESCAPED_SLASHES) ?>;
+  let t=null;
+  const render=items=>{
+    const box=document.getElementById('bjList'); if(!box) return;
+    if(!items.length){ box.innerHTML='<div class="text-sm text-slate-500 p-3 text-center">Tidak ada warta ditemukan.</div>'; return; }
+    box.innerHTML=items.map(it=>'<button type="button" class="bj-pick w-full text-left p-3 border-b last:border-b-0 hover:bg-emerald-50 transition" data-url="'+(it.url||'').replace(/"/g,'&quot;')+'" data-title="'+(it.title||'').replace(/"/g,'&quot;').replace(/</g,'&lt;')+'"><div class="font-semibold text-sm text-slate-800">'+(it.title||'').replace(/</g,'&lt;')+'</div><div class="text-[11px] text-slate-400 mt-0.5">'+(it.cat||'Warta').replace(/</g,'&lt;')+'</div></button>').join('');
+    box.querySelectorAll('.bj-pick').forEach(b=>b.addEventListener('click',()=>{
+      const url=b.dataset.url||'#', title=b.dataset.title||'Baca Juga';
+      const html='<aside class="baca-juga-box"><p class="baca-juga-label"><i class="fa fa-book-open"></i> Baca Juga</p><p class="baca-juga-link"><a href="'+url+'">'+title+'</a></p></aside><p><br data-mce-bogus="1"></p>';
+      editor.insertContent(html);
+      Swal.close();
+    }));
+  };
+  const load=q=>{
+    const box=document.getElementById('bjList'); if(box) box.innerHTML='<div class="text-sm text-slate-500 p-3 text-center">Memuat...</div>';
+    fetch(endpoint+'?ajax=posts&q='+encodeURIComponent(q||''),{headers:{'X-Requested-With':'fetch'},credentials:'same-origin'}).then(r=>r.json()).then(j=>{ render((j&&j.items)||[]); }).catch(()=>{ if(box) box.innerHTML='<div class="text-sm text-red-500 p-3 text-center">Gagal memuat.</div>'; });
+  };
+  Swal.fire({
+    title:'Sisipkan Baca Juga',
+    width:680,
+    html:'<div class="text-left"><input id="bjQ" class="w-full border rounded-xl px-3 py-2.5 text-sm mb-3" placeholder="Cari judul warta..." autocomplete="off"><div id="bjList" class="border rounded-xl max-h-[50vh] overflow-y-auto bg-white"></div></div>',
+    showConfirmButton:false,
+    showCloseButton:true,
+    didOpen:()=>{
+      const q=document.getElementById('bjQ');
+      q.addEventListener('input',()=>{ clearTimeout(t); t=setTimeout(()=>load(q.value),300); });
+      load('');
+      q.focus();
+    }
+  });
 };
 </script>
 <?php require ROOT.'/templates/admin/navbar.php'; ?>

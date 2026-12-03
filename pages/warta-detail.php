@@ -79,11 +79,39 @@ if (trim($mainSrc) === '') $mainSrc = Helper::cover('', 'warta-'.$p['slug'], 120
 <?php
 $webName = Database::setting('school_name', 'Kwarcab Jepara');
 $body = (string)($p['content'] ?? '');
-if (preg_match('/^<p[^>]*>/', $body, $m, PREG_OFFSET_CAPTURE)) {
+if (preg_match('/<p\b[^>]*>/i', $body, $m, PREG_OFFSET_CAPTURE)) {
     $pos = (int)$m[0][1] + strlen($m[0][0]);
-    $body = substr($body, 0, $pos) . '<strong>' . Helper::e($webName) . '</strong> - ' . substr($body, $pos);
+    $body = substr($body, 0, $pos) . '<strong style="font-weight:800">' . Helper::e($webName) . '</strong> - ' . substr($body, $pos);
 } else {
-    $body = '<p><strong>' . Helper::e($webName) . '</strong> - ' . $body . '</p>';
+    $body = '<p><strong style="font-weight:800">' . Helper::e($webName) . '</strong> - </p>' . $body;
+}
+$bacaJugaSrc = array_merge(!empty($related)?$related:[], !empty($latest)?$latest:[]);
+$seenBj=[]; $bjCand=[];
+foreach ($bacaJugaSrc as $bj) {
+    $bid=(int)($bj['id']??0); if($bid<=0||$bid===(int)$p['id']||isset($seenBj[$bid])) continue;
+    $seenBj[$bid]=true;
+    $slug=(string)($bj['slug']??''); if($slug!=='' && stripos($body,'/warta/'.$slug)!==false) continue;
+    $score=0;
+    if(!empty($p['category_id']) && (int)($bj['category_id']??($bj['cat_id']??0))===(int)$p['category_id']) $score+=10;
+    if(!empty($p['cat']) && !empty($bj['cat']) && mb_strtolower((string)$p['cat'])===mb_strtolower((string)$bj['cat'])) $score+=10;
+    $baseWords=preg_split('/[^a-z0-9]+/i', mb_strtolower((string)$p['title']), -1, PREG_SPLIT_NO_EMPTY);
+    $candWords=preg_split('/[^a-z0-9]+/i', mb_strtolower((string)$bj['title']), -1, PREG_SPLIT_NO_EMPTY);
+    $baseSet=array_flip(array_filter($baseWords,fn($w)=>mb_strlen($w)>3));
+    foreach($candWords as $w){ if(mb_strlen($w)>3 && isset($baseSet[$w])) $score++; }
+    $bjCand[]=['score'=>$score,'item'=>$bj];
+}
+usort($bjCand,fn($a,$b)=>$b['score']<=>$a['score']);
+$bacaJugaPick = $bjCand[0]['item'] ?? null;
+if ($bacaJugaPick) {
+    $bjUrl = Helper::url('warta/' . ($bacaJugaPick['slug'] ?? ''));
+    $bjTitle = Helper::e($bacaJugaPick['title'] ?? '');
+    $bjBox = '<aside class="baca-juga-box"><p class="baca-juga-label"><i class="fa fa-book-open"></i> Baca Juga</p><p class="baca-juga-link"><a href="' . $bjUrl . '">' . $bjTitle . '</a></p></aside>';
+    if (preg_match_all('/<\/p>/i', $body, $pm, PREG_OFFSET_CAPTURE) && count($pm[0]) >= 2) {
+        $insPos = $pm[0][1][1] + strlen($pm[0][1][0]);
+        $body = substr($body, 0, $insPos) . $bjBox . substr($body, $insPos);
+    } else {
+        $body .= $bjBox;
+    }
 }
 $editorName = trim((string)($p['author'] ?? ''));
 if ($editorName === '') $editorName = 'Redaksi';

@@ -2,6 +2,14 @@
 declare(strict_types=1);
 $title='Warta'; $q=trim($_GET['q']??''); $fcat=trim($_GET['cat']??''); $fdate=trim($_GET['date']??''); $fmonth=trim($_GET['month']??''); $fyear=trim($_GET['year']??''); $page=max(1,(int)($_GET['page']??1)); $per=10; $off=($page-1)*$per;
 $edit=null; if(isset($_GET['edit'])){ $s=$db->prepare("SELECT * FROM posts WHERE id=? AND deleted_at IS NULL"); $s->execute([(int)$_GET['edit']]); $edit=$s->fetch(); }
+if(($_GET['ajax']??'')==='posts'){
+  header('Content-Type: application/json; charset=utf-8');
+  $q=trim($_GET['q']??''); $pr=[]; $w="WHERE p.status='published' AND p.deleted_at IS NULL";
+  if($q!==''){ $w.=" AND p.title LIKE ?"; $pr[]="%$q%"; }
+  $st=$db->prepare("SELECT p.id,p.title,p.slug,c.name cat FROM posts p LEFT JOIN categories c ON c.id=p.category_id $w ORDER BY p.published_at DESC,p.id DESC LIMIT 20"); $st->execute($pr);
+  $items=[]; foreach($st->fetchAll() as $r){ $items[]=['id'=>(int)$r['id'],'title'=>$r['title'],'slug'=>$r['slug'],'cat'=>$r['cat']??'Warta','url'=>Helper::url('warta/'.$r['slug'])]; }
+  echo json_encode(['ok'=>true,'items'=>$items],JSON_UNESCAPED_UNICODE); exit;
+}
 if($_SERVER['REQUEST_METHOD']==='POST'){
   if(!Security::verifyCsrf($_POST['csrf']??null)){ Session::flash('err','CSRF tidak valid.'); header('Location: '.Helper::url('admin/warta')); exit; }
   $act=$_POST['act']??'save';
