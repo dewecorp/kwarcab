@@ -28,7 +28,13 @@ if($_SERVER['REQUEST_METHOD']==='POST'){
     // Kolom editor: siapa yang membuat berita (boleh diedit dari form warta)
     $penulisName=(string)($_POST['penulis']??'');
     if(trim($penulisName)!==''){ try{ $db->prepare("UPDATE users SET name=? WHERE id=?")->execute([$penulisName,(int)($_POST['author_id']??$auId)]); }catch(Throwable){ } }
-    $d=['title'=>$t,'slug'=>$slug,'cat'=>$_POST['category_id']?:null,'ex'=>$_POST['excerpt']??'','ct'=>$_POST['content']??'','img'=>$img,'st'=>$_POST['status']??'draft','pub'=>$_POST['published_at']?:date('Y-m-d H:i:s'),'au'=>$auId];
+    $pub=trim($_POST['published_at']??'');
+if(preg_match('/^\d{4}-\d{2}-\d{2}$/',$pub)){
+  $keepTime=null;
+  if(!empty($_POST['id'])){ $oldp=$db->prepare("SELECT published_at FROM posts WHERE id=?"); $oldp->execute([(int)$_POST['id']]); $op=$oldp->fetchColumn(); if($op && strpos((string)$op,$pub)===0) $keepTime=date('H:i:s',strtotime((string)$op)); }
+  $pub=$pub.' '.($keepTime?:date('H:i:s'));
+} elseif($pub==='') { $pub=date('Y-m-d H:i:s'); }
+$d=['title'=>$t,'slug'=>$slug,'cat'=>$_POST['category_id']?:null,'ex'=>$_POST['excerpt']??'','ct'=>$_POST['content']??'','img'=>$img,'st'=>$_POST['status']??'draft','pub'=>$pub,'au'=>$auId];
     try{
       if(!empty($_POST['id'])){ $db->prepare("UPDATE posts SET title=?,slug=?,category_id=?,excerpt=?,content=?,featured_image=?,status=?,published_at=? WHERE id=?")->execute([$d['title'],$d['slug'],$d['cat'],$d['ex'],$d['ct'],$d['img'],$d['st'],$d['pub'],(int)$_POST['id']]); Auth::log($db,'update','warta',"Ubah $t"); }
       else{ $db->prepare("INSERT INTO posts(title,slug,category_id,excerpt,content,featured_image,status,author_id,published_at) VALUES(?,?,?,?,?,?,?,?,?)")->execute([$d['title'],$d['slug'],$d['cat'],$d['ex'],$d['ct'],$d['img'],$d['st'],$d['au'],$d['pub']]); Auth::log($db,'create','warta',"Tambah $t"); }

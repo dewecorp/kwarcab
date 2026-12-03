@@ -79,11 +79,12 @@ if (trim($mainSrc) === '') $mainSrc = Helper::cover('', 'warta-'.$p['slug'], 120
 <?php
 $webName = Database::setting('school_name', 'Kwarcab Jepara');
 $body = (string)($p['content'] ?? '');
-if (preg_match('/<p\b[^>]*>/i', $body, $m, PREG_OFFSET_CAPTURE)) {
+$prefix = '<strong style="font-weight:800">' . Helper::e($webName) . '</strong> - ';
+if (preg_match('/^\s*<p\b[^>]*>/i', $body, $m, PREG_OFFSET_CAPTURE)) {
     $pos = (int)$m[0][1] + strlen($m[0][0]);
-    $body = substr($body, 0, $pos) . '<strong style="font-weight:800">' . Helper::e($webName) . '</strong> - ' . substr($body, $pos);
+    $body = substr($body, 0, $pos) . $prefix . substr($body, $pos);
 } else {
-    $body = '<p><strong style="font-weight:800">' . Helper::e($webName) . '</strong> - </p>' . $body;
+    $body = '<p>' . $prefix . '</p>' . $body;
 }
 $bacaJugaSrc = array_merge(!empty($related)?$related:[], !empty($latest)?$latest:[]);
 $seenBj=[]; $bjCand=[];
