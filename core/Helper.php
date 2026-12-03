@@ -11,7 +11,7 @@ final class Helper {
         } catch (Throwable) {}
         return null;
     }
-    public static function url(string $p = ''): string { return rtrim(BASE_URL, '/') . '/' . ltrim($p, '/'); }
+    public static function url(string $p = ''): string { $p=ltrim($p,'/'); return $p==='' ? rtrim(BASE_URL,'/') : rtrim(BASE_URL,'/').'/'.$p; }
     // URL menu: dukung absolut (https://web lain), relatif (/profil), # dan mailto/tel
     public static function menuUrl(string $u): array {
         $u = trim($u);

@@ -6,7 +6,7 @@ if($edit && (($_SESSION['user']['role'] ?? '') === 'author') && (int)($edit['aut
 $cats=$db->query("SELECT * FROM categories ORDER BY name")->fetchAll();
 $penulisName='Redaksi';
 if($edit){ try{ $arow=$db->query("SELECT name FROM users WHERE id=".(int)$edit['author_id']." LIMIT 1")->fetch(); if($arow) $penulisName=(string)$arow['name']; }catch(Throwable){ } }
-$pubVal = $edit['published_at'] ? date('Y-m-d\TH:i', strtotime($edit['published_at'])) : date('Y-m-d\TH:i');
+$pubVal = $edit['published_at'] ? date('Y-m-d', strtotime($edit['published_at'])) : date('Y-m-d');
 require ROOT.'/templates/admin/header.php'; ?>
 <div class="bg-white rounded-2xl border p-5 md:p-6">
   <div class="flex flex-wrap items-center gap-2 mb-4">
@@ -24,7 +24,7 @@ require ROOT.'/templates/admin/header.php'; ?>
     <label class="grid gap-1 font-semibold">Judul<input name="title" id="f_title" required placeholder="Judul warta" class="border rounded-lg p-2 font-normal" value="<?= Helper::e($edit['title'] ?? '') ?>"></label>
     <label class="grid gap-1 font-semibold">Slug <span class="font-normal text-slate-400 text-xs">otomatis dari judul</span><input name="slug" id="f_slug" placeholder="judul-warta" class="border rounded-lg p-2 font-normal font-mono text-xs" value="<?= Helper::e($edit['slug'] ?? '') ?>"></label>
     <label class="grid gap-1 font-semibold">Kategori<select name="category_id" id="f_cat" class="border rounded-lg p-2 font-normal"><option value="">- Tanpa kategori -</option><?php foreach($cats as $c): ?><option value="<?= $c['id'] ?>" <?= ((int)$c['id'])===(int)($edit['category_id']??0) ? 'selected':'' ?>><?= Helper::e($c['name']) ?></option><?php endforeach; ?></select></label>
-    <label class="grid gap-1 font-semibold">Tanggal Publish<input type="datetime-local" name="published_at" id="f_pub" value="<?= $edit['published_at'] ?? '' ? date('Y-m-d\TH:i', strtotime($edit['published_at'])) : date('Y-m-d\TH:i') ?>" class="border rounded-lg p-2 font-normal"></label>
+    <label class="grid gap-1 font-semibold">Tanggal Publish<input type="date" name="published_at" id="f_pub" value="<?= $pubVal ?>" class="border rounded-lg p-2 font-normal"></label>
     <label class="grid gap-1 font-semibold">Excerpt <span class="font-normal text-slate-400 text-xs">ringkasan kartu warta</span><textarea name="excerpt" id="f_ex" rows="2" placeholder="Ringkasan singkat..." class="border rounded-lg p-2 font-normal"><?= Helper::e($edit['excerpt'] ?? '') ?></textarea></label>
     <label class="grid gap-1 font-semibold">Konten<textarea name="content" id="postContent" rows="10"><?= htmlspecialchars((string)($edit['content'] ?? '')) ?></textarea><span id="editorWarn" class="hidden text-xs font-normal text-red-600">Editor gagal dimuat (CDN diblokir). Textarea biasa tetap bisa disimpan.</span></label>
     <div class="border rounded-xl p-3 bg-slate-50">

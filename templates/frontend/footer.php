@@ -33,15 +33,16 @@ function renderFw($fw,$db){
 }
 ?>
 <footer class="site-footer relative overflow-hidden mt-auto w-full" style="background:color-mix(in srgb,var(--school-primary,#059669) 88%,#020617);color:#e2e8f0">
+<?php $_wosm=Database::setting('logo_wosm',''); if($_wosm): $_wosmUrl=str_starts_with($_wosm,'http')?$_wosm:Helper::upload($_wosm); ?><span class="absolute inset-[-60%] pointer-events-none opacity-[0.06] z-0" style="background-image:url('<?= Helper::e($_wosmUrl) ?>');background-repeat:repeat;background-size:72px 72px;transform:rotate(-18deg);"></span><?php endif; ?>
 <div class="absolute inset-x-0 top-0 h-1" style="background:linear-gradient(to right,var(--school-primary,#059669),var(--school-accent,#f59e0b),var(--school-primary,#059669))"></div>
 <div class="absolute -top-32 -right-24 w-80 h-80 rounded-full blur-3xl pointer-events-none" style="background:color-mix(in srgb,var(--school-accent,#f59e0b) 18%,transparent)"></div>
-<div class="max-w-7xl mx-auto px-4 py-12 grid md:grid-cols-4 gap-8 text-sm">
+<div class="relative z-[1] max-w-7xl mx-auto px-4 py-12 grid md:grid-cols-4 gap-8 text-sm">
 <?php foreach($footerWidgets as $fw): ?>
 <div><h4 class="font-bold text-white mb-3"><?= Helper::e($fw['title']?:'Informasi') ?></h4>
 <?php renderFw($fw,$db); ?></div>
 <?php endforeach; ?>
 </div>
-<div class="border-t border-white/10"><div class="max-w-7xl mx-auto px-4 py-4 flex flex-col md:flex-row justify-between text-xs gap-2">
+<div class="relative z-[1] border-t border-white/10"><div class="max-w-7xl mx-auto px-4 py-4 flex flex-col md:flex-row justify-between text-xs gap-2">
 <span>&copy; <?= date('Y') ?> <?= Helper::e($ft) ?>.</span>
 <a href="<?= Helper::url('admin/login') ?>" target="_blank" rel="noopener noreferrer" class="hover:text-white">Login Admin</a>
 </div></div>

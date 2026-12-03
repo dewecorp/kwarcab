@@ -54,8 +54,6 @@ require ROOT.'/templates/admin/header.php'; ?>
 <label class="grid gap-1 font-semibold">Judul<input name="title" id="f_title" required placeholder="Rapat wali murid" class="border rounded-lg p-2 font-normal"></label>
 <label class="grid gap-1 font-semibold">Tanggal Mulai<input type="date" name="event_date" id="f_date" class="border rounded-lg p-2 font-normal"></label>
 <label class="grid gap-1 font-semibold">Tanggal Selesai<input type="date" name="end_date" id="f_end_date" class="border rounded-lg p-2 font-normal"></label>
-<label class="grid gap-1 font-semibold">Mulai<input type="time" name="start_time" id="f_start" class="border rounded-lg p-2 font-normal"></label>
-<label class="grid gap-1 font-semibold">Selesai<input type="time" name="end_time" id="f_end" class="border rounded-lg p-2 font-normal"></label>
 <label class="grid gap-1 font-semibold">Lokasi<input name="location" id="f_loc" placeholder="Aula Kwarcab" class="border rounded-lg p-2 font-normal"></label>
 <label class="grid gap-1 font-semibold">Deskripsi<textarea name="description" id="f_desc" rows="4" placeholder="Detail agenda..." class="border rounded-lg p-2 font-normal"></textarea></label>
 <label class="grid gap-1 font-semibold">Status<select name="status" id="f_status" class="border rounded-lg p-2 font-normal"><option value="published">published</option><option value="draft">draft</option></select></label>
@@ -73,8 +71,6 @@ function openModal(d){
   document.getElementById('f_title').value=d?.title||'';
   document.getElementById('f_date').value=d?.event_date||'<?= date('Y-m-d') ?>';
   document.getElementById('f_end_date').value=d?.end_date||d?.event_date||'<?= date('Y-m-d') ?>';
-  document.getElementById('f_start').value=d?.start_time||'';
-  document.getElementById('f_end').value=d?.end_time||'';
   document.getElementById('f_loc').value=d?.location||'';
   document.getElementById('f_desc').value=d?.description||'';
   document.getElementById('f_status').value=d?.status||'published';

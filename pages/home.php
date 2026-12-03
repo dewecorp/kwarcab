@@ -262,10 +262,10 @@ if ($type==='carousel'):
 </section>
 <?php continue; endif;
 
-$bg=$bgMap[$s['bg']??'white']??''; $box=$boxMap[$s['style']??'default']??'';
+$bg=$bgMap[$s['bg']??'white']??''; $box=$boxMap[$s['style']??'default']??''; $isCardBox=(($s['style']??'default')==='card');
 $fx=$s['effect']??'fade-up'; $fxCls=$fx==='none'?'fx-none':'fx fx-'.$fx;
 ?>
-<section class="mobile-center-section <?= $pad ?> <?= $bg ?>"><div class="max-w-7xl mx-auto px-4"><div class="<?= $box ?> <?= $fxCls ?>">
+<section class="mobile-center-section <?= $isCardBox?'':$pad.' '.$bg ?>"><div class="max-w-7xl mx-auto px-4"><div class="<?= $box ?> <?= $fxCls ?>">
 <?= $type==='cta' ? '' : $head($s) ?>
 <?php if($type==='sambutan'): $wFx=$s['img_fx']??'none'; $wCls=in_array($wFx,['kenburns','kenburns-rev','zoom-slow','pan-left','pan-right','fade-zoom','float'],true)?'imgfx imgfx-'.$wFx:''; $wHov=$s['img_hover']??'none'; $wHovCls=in_array($wHov,['zoom','zoom-rotate','bright','dark','gray','blur','slide-up'],true)?'imghov imghov-'.$wHov:''; $wPos=in_array($s['grid']??'left',['left','right','top'],true)?$s['grid']:'left'; $rawPhoto=trim((string)($s['img_size']??'rounded')); if($rawPhoto===''||$rawPhoto==='full')$rawPhoto='rounded'; $wPhoto=in_array($rawPhoto,['kotak','rounded','bulat','lingkaran','kartu','bingkai'],true)?$rawPhoto:'rounded'; $wText='default'; try{ $bjW=json_decode((string)($s['buttons_json']??''),true); if(is_array($bjW)&&!empty($bjW['wtext']))$wText=$bjW['wtext']; }catch(Throwable){} if(!in_array($wText,['default','card','quote','center'],true))$wText='default'; $wWrap=$wPos==='top'?'grid gap-4 md:gap-5 items-start max-w-2xl mx-auto text-center justify-items-center':($wPos==='right'?'grid md:grid-cols-[1fr_300px] gap-5 md:gap-6 items-center':'grid md:grid-cols-[300px_1fr] gap-5 md:gap-6 items-center'); $wTopBox='w-40 h-40 md:w-52 md:h-52'; $wTopImg='w-full h-full object-cover'; $wPhotoBox=$wPhoto==='lingkaran'?'rounded-full aspect-square w-56 h-56 md:w-64 md:h-64 mx-auto shrink-0 ring-4 ring-emerald-500 ring-offset-4 ring-offset-white dark:ring-offset-slate-800':($wPhoto==='kotak'?'rounded-none aspect-[4/5] w-full max-w-[300px] mx-auto':($wPhoto==='kartu'?'rounded-[2.5rem] w-full max-w-[300px] mx-auto overflow-visible bg-transparent border-0 p-0 shadow-none':($wPhoto==='bingkai'?'rounded-[2.5rem] ring-4 ring-emerald-500 ring-offset-4 ring-offset-white dark:ring-offset-slate-800 aspect-[4/5] w-full max-w-[300px] mx-auto':($wPhoto==='rounded'?'rounded-[2.5rem] aspect-[4/5] w-full max-w-[300px] mx-auto':'rounded-full aspect-[4/5] w-full max-w-[300px] mx-auto shrink-0')))); $wImgCls=$wPhoto==='lingkaran'?'rounded-full w-full h-full aspect-square object-cover':($wPhoto==='kotak'?'w-full aspect-[4/5] object-cover':($wPhoto==='kartu'?'rounded-[2rem] w-full aspect-[4/3] object-cover':($wPhoto==='rounded'?'rounded-[2.5rem] shadow w-full aspect-[4/5] object-cover':'rounded-full shadow w-full aspect-[4/5] object-cover'))); $wCopy=$wText==='card'?'rounded-2xl border bg-slate-50 dark:bg-slate-800/60 p-5 md:p-6 text-left':($wText==='quote'?'border-l-4 border-emerald-500 pl-5 text-left italic':''); $wCopyAl=$wPos==='top'||$wText==='center'?'text-center mx-auto max-w-2xl':''; $wMsgAl=$wPos==='top'||$wText==='center'?'text-center':'text-justify'; $wRad=$wPhoto==='lingkaran'||$wPhoto==='bulat'?'border-radius:9999px!important;':($wPhoto==='kotak'?'border-radius:0!important;':'border-radius:2.5rem!important;'); ?>
 <div class="welcome-content <?= $wWrap ?>">
@@ -453,6 +453,18 @@ $pSt = Helper::prestasiCardStyle($pColor, $pCustom);
 </div></div></section>
 <?php endforeach; ?>
 <script>
+document.querySelectorAll('[data-vid-play]').forEach(btn=>{
+  btn.addEventListener('click',()=>{
+    const target=btn.dataset.vidTarget,label=btn.dataset.vidLabel,url=btn.dataset.vidPlay||'',vert=btn.dataset.vidVert==='1';
+    const iframe=document.getElementById(target), wrap=iframe?.parentElement, lab=document.getElementById(label);
+    if(iframe){ iframe.src=url+(url.includes('?')?'&':'?')+'rel=0&autoplay=1'; }
+    if(wrap){ wrap.className=vert?'aspect-[9/16] max-h-[520px] mx-auto':'aspect-video w-full max-h-[420px]'; }
+    if(lab) lab.textContent=btn.dataset.vidTitle||'';
+    btn.closest('div[class*="divide-y"]')?.querySelectorAll('[data-vid-play]').forEach(b=>{ b.classList.remove('bg-emerald-50/60','dark:bg-emerald-950/30'); const n=b.querySelector('span'); if(n){ n.classList.remove('bg-emerald-600','text-white'); n.classList.add('bg-slate-950','text-white'); } });
+    btn.classList.add('bg-emerald-50/60','dark:bg-emerald-950/30');
+    const n=btn.querySelector('span'); if(n){ n.classList.remove('bg-slate-950'); n.classList.add('bg-emerald-600','text-white'); }
+  });
+});
 document.querySelectorAll('.pk-acc').forEach(btn=>{
   btn.addEventListener('click',()=>{
     const body=document.getElementById(btn.dataset.target);

@@ -214,3 +214,8 @@ body.site-shell>footer{margin-top:auto;flex-shrink:0;width:100%}
 .dark .baca-juga-box .baca-juga-label{color:#34d399}
 .dark .baca-juga-box .baca-juga-link a{color:#e2e8f0;text-decoration-color:#34d399}
 .news-body .baca-juga-box a::after{content:none!important;margin:0}
+
+/* news-body lists */
+.news-body ul{list-style:disc outside;padding-left:1.5rem;margin:.75rem 0 1rem}
+.news-body ol{list-style:decimal outside;padding-left:1.5rem;margin:.75rem 0 1rem}
+.news-body li{display:list-item;margin:.35rem 0}
