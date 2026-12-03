@@ -1,16 +1,24 @@
 <?php declare(strict_types=1); Auth::requireRole(['administrator','editor']); $title='Data Pengunjung';
 $today=date('Y-m-d'); $yesterday=date('Y-m-d',strtotime('-1 day')); $monthStart=date('Y-m-01'); $days=(int)($_GET['days']??30); if(!in_array($days,[7,14,30,90],true)) $days=30;
 $since=date('Y-m-d',strtotime("-".($days-1)." days"));
+$hasDaily=false; try{ $db->query("SELECT 1 FROM visitor_daily LIMIT 1"); $hasDaily=true; }catch(Throwable){}
 $tot=(int)$db->query("SELECT COUNT(*) FROM visitors")->fetchColumn();
 $st=$db->prepare("SELECT COUNT(*) FROM visitors WHERE visit_date=?"); $st->execute([$today]); $todayC=(int)$st->fetchColumn();
+$st=$db->prepare("SELECT COUNT(DISTINCT ip) FROM visitors WHERE visit_date=?"); $st->execute([$today]); $uniqToday=(int)$st->fetchColumn();
 $st=$db->prepare("SELECT COUNT(*) FROM visitors WHERE visit_date=?"); $st->execute([$yesterday]); $yestC=(int)$st->fetchColumn();
 $st=$db->prepare("SELECT COUNT(*) FROM visitors WHERE visit_date>=?"); $st->execute([$monthStart]); $monthC=(int)$st->fetchColumn();
-$st=$db->prepare("SELECT COUNT(DISTINCT ip) FROM visitors WHERE visit_date=?"); $st->execute([$today]); $uniqToday=(int)$st->fetchColumn();
 $uniqTot=(int)$db->query("SELECT COUNT(DISTINCT ip) FROM visitors")->fetchColumn();
+if($hasDaily){
+  $tot += (int)$db->query("SELECT COALESCE(SUM(pageviews),0) FROM visitor_daily")->fetchColumn();
+  $st=$db->prepare("SELECT COALESCE(SUM(pageviews),0) FROM visitor_daily WHERE visit_date=?"); $st->execute([$yesterday]); $yestC += (int)$st->fetchColumn();
+  $st=$db->prepare("SELECT COALESCE(SUM(pageviews),0) FROM visitor_daily WHERE visit_date>=?"); $st->execute([$monthStart]); $monthC += (int)$st->fetchColumn();
+  $uniqTot += (int)$db->query("SELECT COALESCE(SUM(uniques),0) FROM visitor_daily")->fetchColumn();
+}
 $online=(int)$db->query("SELECT COUNT(DISTINCT ip) FROM visitors WHERE created_at >= (NOW() - INTERVAL 5 MINUTE)")->fetchColumn();
 
-$st=$db->prepare("SELECT visit_date d, COUNT(*) c, COUNT(DISTINCT ip) u FROM visitors WHERE visit_date>=? GROUP BY visit_date ORDER BY visit_date"); $st->execute([$since]); $daily=$st->fetchAll();
-$map=[]; foreach($daily as $r){ $map[$r['d']]=$r; }
+$map=[];
+$st=$db->prepare("SELECT visit_date d, COUNT(*) c, COUNT(DISTINCT ip) u FROM visitors WHERE visit_date>=? GROUP BY visit_date ORDER BY visit_date"); $st->execute([$since]); foreach($st->fetchAll() as $r){ $map[$r['d']]=['c'=>(int)$r['c'],'u'=>(int)$r['u']]; }
+if($hasDaily){ $st=$db->prepare("SELECT visit_date d, pageviews c, uniques u FROM visitor_daily WHERE visit_date>=?"); $st->execute([$since]); foreach($st->fetchAll() as $r){ $d=$r['d']; if(!isset($map[$d])) $map[$d]=['c'=>(int)$r['c'],'u'=>(int)$r['u']]; else { $map[$d]['c']=max($map[$d]['c'],(int)$r['c']); $map[$d]['u']=max($map[$d]['u'],(int)$r['u']); } } }
 $labels=[]; $vals=[]; $uvals=[];
 for($i=$days-1;$i>=0;$i--){ $d=date('Y-m-d',strtotime("-$i days")); $labels[]=date('d/m',strtotime($d)); $vals[]=(int)($map[$d]['c']??0); $uvals[]=(int)($map[$d]['u']??0); }
 
@@ -25,6 +33,7 @@ require ROOT.'/templates/admin/header.php'; ?>
 <div class="flex flex-wrap items-center gap-2 mb-4">
   <h1 class="text-xl font-extrabold"><i class="fa fa-chart-line text-emerald-600 mr-1"></i>Data Pengunjung</h1>
   <span class="text-[11px] bg-emerald-100 text-emerald-700 px-2.5 py-0.5 rounded-full font-bold"><span class="inline-block w-2 h-2 rounded-full bg-emerald-500 mr-1 animate-pulse"></span><?= $online ?> online</span>
+  <span class="text-[11px] text-slate-400">Detail mentah disimpan 24 jam, rekap harian tetap tersimpan.</span>
   <div class="ml-auto flex gap-1"><?php foreach([7,14,30,90] as $d): ?><a href="<?= Helper::url('admin/pengunjung?days='.$d) ?>" class="px-3 py-1.5 rounded-lg text-xs font-bold border <?= $days===$d?'bg-emerald-600 text-white border-emerald-600':'bg-white text-slate-600 hover:bg-slate-50' ?>"><?= $d ?> hari</a><?php endforeach; ?></div>
 </div>
 

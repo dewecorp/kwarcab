@@ -25,17 +25,29 @@ $total=count($srows);
 </div>
 <div class="mt-4 flex justify-end"><div class="relative w-full sm:w-72"><i class="fa fa-search absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400 text-sm"></i><input id="qStr" placeholder="Cari nama / jabatan..." class="w-full border dark:border-slate-700 rounded-xl pl-10 pr-3 py-2.5 text-sm bg-white dark:bg-slate-800 shadow-sm focus:ring-2 focus:ring-violet-500 focus:outline-none"></div></div>
 <?php if(!$srows): ?><div class="mt-4 rounded-3xl border border-dashed p-12 text-center text-slate-500"><span class="w-14 h-14 rounded-2xl bg-violet-100 dark:bg-violet-900 grid place-items-center mx-auto text-2xl">🏛️</span><p class="font-bold mt-3">Belum ada data struktur</p><p class="text-xs">Admin dapat menambah via Kwarcab &gt; Pengurus Kwarcab.</p></div><?php else: ?>
-<?php $strCols=Database::setting('struktur_cols','4'); $strGrid=$strCols==='2'?'sm:grid-cols-2':($strCols==='3'?'sm:grid-cols-2 lg:grid-cols-3':'sm:grid-cols-2 lg:grid-cols-4'); ?>
-<div class="mt-4 grid <?= $strGrid ?> gap-4" id="strGrid">
-<?php foreach($srows as $ri=>$r): $initials=implode('',array_map(fn($w)=>mb_strtoupper(mb_substr($w,0,1)),array_slice(preg_split('/\s+/',trim($r['name']??'?')),0,2))); ?>
+<?php $strCols=Database::setting('struktur_cols','4'); $strGrid=$strCols==='2'?'sm:grid-cols-2':($strCols==='3'?'sm:grid-cols-2 lg:grid-cols-3':'sm:grid-cols-2 lg:grid-cols-4');
+$ketua=null; $others=[]; foreach($srows as $r){ $pos=(string)($r['position']??''); if($ketua===null && stripos($pos,'ketua')!==false && stripos($pos,'wakil')===false){ $ketua=$r; } else { $others[]=$r; } }
+if($ketua===null && $srows){ $ketua=array_shift($others); $others=$srows; array_shift($others); } // fallback shouldn't happen
+?>
+<div class="mt-4 grid gap-4" id="strGrid">
+<?php if($ketua): $initials=implode('',array_map(fn($w)=>mb_strtoupper(mb_substr($w,0,1)),array_slice(preg_split('/\s+/',trim($ketua['name']??'?')),0,2))); ?>
+<article class="srow group relative rounded-3xl overflow-hidden border bg-white dark:bg-slate-800 dark:border-slate-700 card-hover reveal flex flex-col max-w-xl mx-auto w-full shadow-lg" data-t="<?= Helper::e(strtolower(($ketua['name']??'').' '.($ketua['position']??''))) ?>">
+<div class="bg-gradient-to-r from-violet-600 via-indigo-600 to-sky-500 p-6 md:p-8 flex flex-col items-center gap-4 text-center">
+<span class="w-24 h-24 md:w-28 md:h-28 rounded-3xl bg-white text-violet-700 grid place-items-center font-extrabold text-3xl md:text-4xl shrink-0 shadow-xl ring-4 ring-white/30"><?= Helper::e($initials) ?></span>
+<div class="min-w-0 flex-1"><h2 class="font-extrabold text-white text-xl md:text-2xl leading-tight"><?= Helper::e($ketua['name']?:'-') ?></h2><span class="inline-flex items-center gap-1.5 text-sm font-extrabold tracking-wide px-4 py-1.5 rounded-full bg-white text-violet-700 shadow mt-3 ring-2 ring-white/60"><i class="fa fa-id-badge"></i><?= Helper::e($ketua['position']) ?></span></div>
+</div>
+</article>
+<?php endif; ?>
+<?php if($others): ?><div class="grid <?= $strGrid ?> gap-4">
+<?php foreach($others as $ri=>$r): $initials=implode('',array_map(fn($w)=>mb_strtoupper(mb_substr($w,0,1)),array_slice(preg_split('/\s+/',trim($r['name']??'?')),0,2))); ?>
 <article class="srow group relative rounded-3xl overflow-hidden border bg-white dark:bg-slate-800 dark:border-slate-700 card-hover reveal flex flex-col" data-t="<?= Helper::e(strtolower(($r['name']??'').' '.($r['position']??''))) ?>">
 <div class="bg-gradient-to-r from-violet-600 via-indigo-600 to-sky-500 p-4 flex items-center gap-3">
 <span class="w-14 h-14 rounded-2xl bg-white text-violet-700 grid place-items-center font-extrabold text-xl shrink-0 shadow"><?= Helper::e($initials) ?></span>
 <div class="min-w-0 flex-1"><h2 class="font-extrabold text-white leading-tight truncate"><?= Helper::e($r['name']?:'-') ?></h2><span class="inline-flex items-center gap-1.5 text-xs font-extrabold tracking-wide px-3 py-1 rounded-full bg-white text-violet-700 shadow mt-2 ring-2 ring-white/60"><i class="fa fa-id-badge"></i><?= Helper::e($r['position']) ?></span></div>
-<span class="hidden sm:grid w-8 h-8 rounded-full bg-white/15 place-items-center text-white/80 group-hover:bg-white group-hover:text-violet-600 transition"><i class="fa fa-arrow-right text-xs"></i></span>
 </div>
 </article>
 <?php endforeach; ?>
+</div><?php endif; ?>
 </div>
 <p id="strEmpty" class="hidden text-center text-sm text-slate-500 py-8">Tidak cocok. Ubah kata kunci.</p>
 <?php endif; ?>

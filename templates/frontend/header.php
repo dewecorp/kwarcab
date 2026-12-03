@@ -37,6 +37,12 @@ try {
     $_page = substr($_up, 0, 500);
     Database::conn()->prepare("INSERT INTO visitors(visit_date,ip,page,referrer,user_agent,device,browser,os) VALUES(CURDATE(),?,?,?,?,?,?,?)")
       ->execute([$_ip, $_page, $_ref ?: null, $_ua ?: null, $_dev, $_br, $_os]);
+    if (rand(1, 20) === 1) {
+      $_pdo = Database::conn();
+      $_pdo->exec("CREATE TABLE IF NOT EXISTS visitor_daily (visit_date DATE PRIMARY KEY,pageviews INT UNSIGNED NOT NULL DEFAULT 0,uniques INT UNSIGNED NOT NULL DEFAULT 0,updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4");
+      $_pdo->exec("INSERT INTO visitor_daily(visit_date,pageviews,uniques) SELECT visit_date,COUNT(*),COUNT(DISTINCT ip) FROM visitors WHERE created_at < (NOW() - INTERVAL 24 HOUR) GROUP BY visit_date ON DUPLICATE KEY UPDATE pageviews=GREATEST(pageviews,VALUES(pageviews)), uniques=GREATEST(uniques,VALUES(uniques))");
+      $_pdo->exec("DELETE FROM visitors WHERE created_at < (NOW() - INTERVAL 24 HOUR)");
+    }
   }
 } catch (Throwable) {}
 ?>
