@@ -34,8 +34,8 @@ try { $db->exec("DELETE FROM activity_logs WHERE created_at < NOW() - INTERVAL 2
 try { $db->exec("CREATE TABLE IF NOT EXISTS contact_messages(id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,name VARCHAR(150) NOT NULL,email VARCHAR(190) NOT NULL,subject VARCHAR(190) NOT NULL DEFAULT '',message MEDIUMTEXT NOT NULL,is_read TINYINT(1) NOT NULL DEFAULT 0,created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,KEY idx_read_created (is_read,created_at)) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4"); } catch (Throwable) {}
 $role = $_SESSION['user']['role'] ?? 'author';
 $roleMap = [
-  'administrator' => ['pages','warta','warta-add','warta-edit','categories','media','downloads','gallery','comments','announcements','agenda','prestasi','structure','pusdiklat','web-managers','vision','statistics','menus','megamenu','widgets','footer','sections','themes','appearance','settings','seo','users','logs','inbox','proker','bidang','pengunjung'],
-  'editor' => ['pages','warta','warta-add','warta-edit','categories','media','downloads','gallery','comments','announcements','agenda','prestasi','structure','pusdiklat','web-managers','vision','statistics','menus','megamenu','widgets','footer','sections','themes','appearance','inbox','proker','bidang','pengunjung'],
+  'administrator' => ['pages','warta','warta-add','warta-edit','categories','media','downloads','gallery','comments','announcements','agenda','prestasi','structure','pusdiklat','web-managers','vision','statistics','menus','megamenu','widgets','footer','sections','themes','appearance','settings','seo','users','logs','inbox','kirim-warta','proker','bidang','pengunjung'],
+  'editor' => ['pages','warta','warta-add','warta-edit','categories','media','downloads','gallery','comments','announcements','agenda','prestasi','structure','pusdiklat','web-managers','vision','statistics','menus','megamenu','widgets','footer','sections','themes','appearance','inbox','kirim-warta','proker','bidang','pengunjung'],
   'author' => ['warta','warta-add','warta-edit','pages','media','gallery'],
 ];
 $allow = $roleMap[$role] ?? $roleMap['author'];

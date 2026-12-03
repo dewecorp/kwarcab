@@ -10,6 +10,10 @@
 <?= $link('admin/pages', 'fa-file-lines', 'Halaman') ?>
 <?= $link('admin/warta', 'fa-newspaper', 'Warta') ?>
 <?php if($role!=='author'): ?>
+<?php try{ $kwPending=(int)$db->query("SELECT COUNT(*) FROM warta_submissions WHERE status='pending' OR is_read=0")->fetchColumn(); }catch(Throwable){ $kwPending=0; } ?>
+<?= $link('admin/kirim-warta', 'fa-paper-plane', 'Kiriman Warta'.($kwPending>0?' <span class="ml-auto text-[10px] font-extrabold px-2 py-0.5 rounded-full bg-amber-400 text-emerald-950">'.$kwPending.'</span>':'')) ?>
+<?php endif; ?>
+<?php if($role!=='author'): ?>
 <?= $link('admin/categories', 'fa-tags', 'Kategori') ?>
 <?php endif; ?>
 <?= $link('admin/media', 'fa-photo-film', 'Media') ?>

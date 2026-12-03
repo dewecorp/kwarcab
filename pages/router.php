@@ -19,6 +19,7 @@ if ($uri === '/pengelola-website') { require ROOT.'/pages/web-managers.php'; exi
 if ($uri === '/agenda') { require ROOT.'/pages/agenda.php'; exit; }
 if ($uri === '/pengumuman') { require ROOT.'/pages/announcements.php'; exit; }
 if ($uri === '/kontak') { require ROOT.'/pages/contact.php'; exit; }
+if ($uri === '/kirim-warta' || $uri === '/kirim-berita') { require ROOT.'/pages/kirim-warta.php'; exit; }
 if ($uri === '/sitemap.xml') { require ROOT.'/pages/sitemap.php'; exit; }
 if ($uri === '/robots.txt') { require ROOT.'/robots.php'; exit; }
 // dynamic page by slug

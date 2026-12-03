@@ -1,5 +1,5 @@
 <?php
-$st=$db->prepare("SELECT p.*,c.name cat,u.name author FROM posts p LEFT JOIN categories c ON c.id=p.category_id LEFT JOIN users u ON u.id=p.author_id WHERE p.slug=? AND p.status='published' LIMIT 1");
+$st=$db->prepare("SELECT p.*,c.name cat,COALESCE(NULLIF(p.author_name,''),u.name) author FROM posts p LEFT JOIN categories c ON c.id=p.category_id LEFT JOIN users u ON u.id=p.author_id WHERE p.slug=? AND p.status='published' LIMIT 1");
 $st->execute([$slug??'']); $p=$st->fetch();
 if(!$p){ http_response_code(404); require ROOT.'/templates/error/404.php'; exit; }
 $db->prepare("UPDATE posts SET views=views+1 WHERE id=?")->execute([$p['id']]);

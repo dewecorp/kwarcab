@@ -5,7 +5,10 @@ $edit=null; if(isset($_GET['id'])){ $s=$db->prepare("SELECT * FROM posts WHERE i
 if($edit && (($_SESSION['user']['role'] ?? '') === 'author') && (int)($edit['author_id'] ?? 0) !== (int)$_SESSION['user']['id']) { $edit=null; }
 $cats=$db->query("SELECT * FROM categories ORDER BY name")->fetchAll();
 $penulisName='Redaksi';
-if($edit){ try{ $arow=$db->query("SELECT name FROM users WHERE id=".(int)$edit['author_id']." LIMIT 1")->fetch(); if($arow) $penulisName=(string)$arow['name']; }catch(Throwable){ } }
+if($edit){
+  if(!empty($edit['author_name'])){ $penulisName=(string)$edit['author_name']; }
+  else { try{ $arow=$db->query("SELECT name FROM users WHERE id=".(int)$edit['author_id']." LIMIT 1")->fetch(); if($arow) $penulisName=(string)$arow['name']; }catch(Throwable){ } }
+}
 $pubVal = $edit['published_at'] ? date('Y-m-d', strtotime($edit['published_at'])) : date('Y-m-d');
 require ROOT.'/templates/admin/header.php'; ?>
 <div class="bg-white rounded-2xl border p-5 md:p-6">

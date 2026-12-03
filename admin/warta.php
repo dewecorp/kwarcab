@@ -26,18 +26,17 @@ if($_SERVER['REQUEST_METHOD']==='POST'){
     if(!empty($_FILES['img']['name']??'')){ $e=Security::validImage($_FILES['img'],$APP); if($e){ Session::flash('err',$e); header('Location: '.Helper::url('admin/warta')); exit; } $n=Security::safeName($_FILES['img']['name']); move_uploaded_file($_FILES['img']['tmp_name'],ROOT.'/assets/uploads/'.$n); $img=$n; }
     $auId=(int)$_SESSION['user']['id'];
     // Kolom editor: siapa yang membuat berita (boleh diedit dari form warta)
-    $penulisName=(string)($_POST['penulis']??'');
-    if(trim($penulisName)!==''){ try{ $db->prepare("UPDATE users SET name=? WHERE id=?")->execute([$penulisName,(int)($_POST['author_id']??$auId)]); }catch(Throwable){ } }
+    $penulisName=trim((string)($_POST['penulis']??''));
     $pub=trim($_POST['published_at']??'');
 if(preg_match('/^\d{4}-\d{2}-\d{2}$/',$pub)){
   $keepTime=null;
   if(!empty($_POST['id'])){ $oldp=$db->prepare("SELECT published_at FROM posts WHERE id=?"); $oldp->execute([(int)$_POST['id']]); $op=$oldp->fetchColumn(); if($op && strpos((string)$op,$pub)===0) $keepTime=date('H:i:s',strtotime((string)$op)); }
   $pub=$pub.' '.($keepTime?:date('H:i:s'));
 } elseif($pub==='') { $pub=date('Y-m-d H:i:s'); }
-$d=['title'=>$t,'slug'=>$slug,'cat'=>$_POST['category_id']?:null,'ex'=>$_POST['excerpt']??'','ct'=>$_POST['content']??'','img'=>$img,'st'=>$_POST['status']??'draft','pub'=>$pub,'au'=>$auId];
+$d=['title'=>$t,'slug'=>$slug,'cat'=>$_POST['category_id']?:null,'ex'=>$_POST['excerpt']??'','ct'=>$_POST['content']??'','img'=>$img,'st'=>$_POST['status']??'draft','pub'=>$pub,'au'=>$auId,'an'=>$penulisName];
     try{
-      if(!empty($_POST['id'])){ $db->prepare("UPDATE posts SET title=?,slug=?,category_id=?,excerpt=?,content=?,featured_image=?,status=?,published_at=? WHERE id=?")->execute([$d['title'],$d['slug'],$d['cat'],$d['ex'],$d['ct'],$d['img'],$d['st'],$d['pub'],(int)$_POST['id']]); Auth::log($db,'update','warta',"Ubah $t"); }
-      else{ $db->prepare("INSERT INTO posts(title,slug,category_id,excerpt,content,featured_image,status,author_id,published_at) VALUES(?,?,?,?,?,?,?,?,?)")->execute([$d['title'],$d['slug'],$d['cat'],$d['ex'],$d['ct'],$d['img'],$d['st'],$d['au'],$d['pub']]); Auth::log($db,'create','warta',"Tambah $t"); }
+      if(!empty($_POST['id'])){ $db->prepare("UPDATE posts SET title=?,slug=?,category_id=?,excerpt=?,content=?,featured_image=?,status=?,published_at=?,author_name=? WHERE id=?")->execute([$d['title'],$d['slug'],$d['cat'],$d['ex'],$d['ct'],$d['img'],$d['st'],$d['pub'],$d['an']!==''?$d['an']:null,(int)$_POST['id']]); Auth::log($db,'update','warta',"Ubah $t"); }
+      else{ $db->prepare("INSERT INTO posts(title,slug,category_id,excerpt,content,featured_image,status,author_id,author_name,published_at) VALUES(?,?,?,?,?,?,?,?,?,?)")->execute([$d['title'],$d['slug'],$d['cat'],$d['ex'],$d['ct'],$d['img'],$d['st'],$d['au'],$d['an']!==''?$d['an']:null,$d['pub']]); Auth::log($db,'create','warta',"Tambah $t"); }
       Session::flash('ok','Warta disimpan.');
     }catch(Throwable $e){ Session::flash('err','Warta gagal disimpan.'); }
   }
