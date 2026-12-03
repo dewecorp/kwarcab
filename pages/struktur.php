@@ -32,8 +32,8 @@ if($ketua===null && $srows){ $ketua=array_shift($others); $others=$srows; array_
 <div class="mt-4 grid gap-4" id="strGrid">
 <?php if($ketua): $initials=implode('',array_map(fn($w)=>mb_strtoupper(mb_substr($w,0,1)),array_slice(preg_split('/\s+/',trim($ketua['name']??'?')),0,2))); ?>
 <article class="srow group relative rounded-3xl overflow-hidden border bg-white dark:bg-slate-800 dark:border-slate-700 card-hover reveal flex flex-col max-w-xl mx-auto w-full shadow-lg" data-t="<?= Helper::e(strtolower(($ketua['name']??'').' '.($ketua['position']??''))) ?>">
-<div class="bg-gradient-to-r from-violet-600 via-indigo-600 to-sky-500 p-6 md:p-8 flex flex-col items-center gap-4 text-center">
-<span class="w-24 h-24 md:w-28 md:h-28 rounded-3xl bg-white text-violet-700 grid place-items-center font-extrabold text-3xl md:text-4xl shrink-0 shadow-xl ring-4 ring-white/30"><?= Helper::e($initials) ?></span>
+<div class="bg-gradient-to-r from-violet-600 via-indigo-600 to-sky-500 p-8 md:p-10 flex flex-col items-center gap-5 text-center min-h-[320px] md:min-h-[360px] justify-center">
+<span class="w-36 h-36 md:w-44 md:h-44 rounded-3xl bg-white text-violet-700 grid place-items-center font-extrabold text-5xl md:text-6xl shrink-0 shadow-xl ring-4 ring-white/30"><?= Helper::e($initials) ?></span>
 <div class="min-w-0 flex-1"><h2 class="font-extrabold text-white text-xl md:text-2xl leading-tight"><?= Helper::e($ketua['name']?:'-') ?></h2><span class="inline-flex items-center gap-1.5 text-sm font-extrabold tracking-wide px-4 py-1.5 rounded-full bg-white text-violet-700 shadow mt-3 ring-2 ring-white/60"><i class="fa fa-id-badge"></i><?= Helper::e($ketua['position']) ?></span></div>
 </div>
 </article>
@@ -41,8 +41,8 @@ if($ketua===null && $srows){ $ketua=array_shift($others); $others=$srows; array_
 <?php if($others): ?><div class="grid <?= $strGrid ?> gap-4">
 <?php foreach($others as $ri=>$r): $initials=implode('',array_map(fn($w)=>mb_strtoupper(mb_substr($w,0,1)),array_slice(preg_split('/\s+/',trim($r['name']??'?')),0,2))); ?>
 <article class="srow group relative rounded-3xl overflow-hidden border bg-white dark:bg-slate-800 dark:border-slate-700 card-hover reveal flex flex-col" data-t="<?= Helper::e(strtolower(($r['name']??'').' '.($r['position']??''))) ?>">
-<div class="bg-gradient-to-r from-violet-600 via-indigo-600 to-sky-500 p-4 flex items-center gap-3">
-<span class="w-14 h-14 rounded-2xl bg-white text-violet-700 grid place-items-center font-extrabold text-xl shrink-0 shadow"><?= Helper::e($initials) ?></span>
+<div class="bg-gradient-to-r from-violet-600 via-indigo-600 to-sky-500 p-5 md:p-6 flex items-center gap-4 min-h-[120px]">
+<span class="w-24 h-24 md:w-28 md:h-28 rounded-2xl bg-white text-violet-700 grid place-items-center font-extrabold text-3xl md:text-4xl shrink-0 shadow"><?= Helper::e($initials) ?></span>
 <div class="min-w-0 flex-1"><h2 class="font-extrabold text-white leading-tight truncate"><?= Helper::e($r['name']?:'-') ?></h2><span class="inline-flex items-center gap-1.5 text-xs font-extrabold tracking-wide px-3 py-1 rounded-full bg-white text-violet-700 shadow mt-2 ring-2 ring-white/60"><i class="fa fa-id-badge"></i><?= Helper::e($r['position']) ?></span></div>
 </div>
 </article>
