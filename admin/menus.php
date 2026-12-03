@@ -14,12 +14,13 @@ if($_SERVER['REQUEST_METHOD']==='POST'){
     $mid=(int)$_POST['menu_id']; $lb=trim($_POST['label']??''); $url=trim($_POST['url']??'#'); $tgt=!empty($_POST['new_tab'])?'_blank':'_self';
     $kind=in_array($_POST['kind']??'link',['link','mega'],true)?$_POST['kind']:'link';
     $megaId=$kind==='mega'?(int)($_POST['mega_id']??0):null;
+    $megaStyle=in_array($_POST['mega_style']??'auto',['auto','category-thumb','columns','cards'],true)?$_POST['mega_style']:'auto'; if($kind!=='mega') $megaStyle='auto';
     if($lb===''||$mid<=0){
       if($ajax){ header('Content-Type: application/json'); echo json_encode(['ok'=>false,'msg'=>'Label wajib diisi.']); exit; }
       Session::flash('err','Menu + label wajib.'); header('Location: '.Helper::url('admin/menus')); exit;
     }
     $mx=(int)$db->query("SELECT COALESCE(MAX(sort_order),0)+1 FROM menu_items WHERE menu_id=$mid")->fetchColumn();
-    $db->prepare("INSERT INTO menu_items(menu_id,parent_id,label,url,target,sort_order,is_active,kind,mega_id) VALUES(?,?,?, ?,?,?,1,?,?)")->execute([$mid,($_POST['parent_id']??null)?:null,$lb,$url===''?'#':$url,$tgt,$mx,$kind,$megaId?:null]);
+    $db->prepare("INSERT INTO menu_items(menu_id,parent_id,label,url,target,sort_order,is_active,kind,mega_id,mega_style) VALUES(?,?,?, ?,?,?,1,?,?,?)")->execute([$mid,($_POST['parent_id']??null)?:null,$lb,$url===''?'#':$url,$tgt,$mx,$kind,$megaId?:null,$megaStyle]);
     Auth::log($db,'create','menus',"Item $lb ($kind)"); $done='Item ditambah.';
   }
   elseif($act==='batch_pages'){
@@ -50,7 +51,8 @@ if($_SERVER['REQUEST_METHOD']==='POST'){
     $lb=trim($_POST['label']??$old['label']); $url=trim($_POST['url']??$old['url']); $tgt=!empty($_POST['new_tab'])?'_blank':'_self';
     $kind=in_array($_POST['kind']??($old['kind']??'link'),['link','mega'],true)?$_POST['kind']:$old['kind'];
     $megaId=$kind==='mega'?(int)($_POST['mega_id']??$old['mega_id']??0):null;
-    $db->prepare("UPDATE menu_items SET label=?,url=?,target=?,is_active=?,kind=?,mega_id=? WHERE id=?")->execute([$lb,$url===''?'#':$url,$tgt,!empty($_POST['is_active'])?1:0,$kind,$megaId?:null,(int)$_POST['id']]);
+    $megaStyle=in_array($_POST['mega_style']??($old['mega_style']??'auto'),['auto','category-thumb','columns','cards'],true)?($_POST['mega_style']??($old['mega_style']??'auto')):'auto'; if($kind!=='mega') $megaStyle='auto';
+    $db->prepare("UPDATE menu_items SET label=?,url=?,target=?,is_active=?,kind=?,mega_id=?,mega_style=? WHERE id=?")->execute([$lb,$url===''?'#':$url,$tgt,!empty($_POST['is_active'])?1:0,$kind,$megaId?:null,$megaStyle,(int)$_POST['id']]);
     Auth::log($db,'update','menus',"Ubah $lb ($kind)"); $done='Item diubah.';
   }
   elseif($act==='del_item'){ $db->prepare("DELETE FROM menu_items WHERE id=?")->execute([(int)$_POST['id']]); Auth::log($db,'delete','menus','Hapus item'); $done='Item dihapus.'; }
@@ -110,6 +112,8 @@ $node=function($n,$depth=0) use (&$node,$megaOpts,$megas){
   echo '<label class="grid gap-0.5">Jenis Menu<select name="kind" class="border rounded-lg p-1.5 m-kind"><option value="link"'.($isMega?'':' selected').'>Tautan biasa</option><option value="mega"'.($isMega?' selected':'').'>Mega Menu</option></select></label>';
   echo '<label class="grid gap-0.5 m-urlwrap">URL <span class="text-slate-400">relatif (/profil) atau penuh (https://...)</span><input name="url" value="'.Helper::e($n['url']).'" class="border rounded-lg p-1.5 font-mono"></label>';
   echo '<label class="grid gap-0.5 m-megawrap"'.($isMega?'':' style="display:none"').'>Sumber Mega Menu <span class="text-slate-400 font-normal">Otomatis = pakai sub-menu di bawah item ini</span><select name="mega_id" class="border rounded-lg p-1.5">'.$megaOpts($n['mega_id']??null).'</select></label>';
+  $msel=$n['mega_style']??'auto';
+  echo '<label class="grid gap-0.5 m-megastyle"'.($isMega?'':' style="display:none"').'>Style Mega Menu<select name="mega_style" class="border rounded-lg p-1.5"><option value="auto"'.($msel==='auto'?' selected':'').'>Otomatis (disarankan)</option><option value="category-thumb"'.($msel==='category-thumb'?' selected':'').'>Kategori + Thumbnail Berita</option><option value="columns"'.($msel==='columns'?' selected':'').'>Kolom Tautan</option><option value="cards"'.($msel==='cards'?' selected':'').'>Grid Kartu Berita</option></select></label>';
   echo '<label class="flex gap-1.5 items-center"><input type="checkbox" name="new_tab" value="1" '.($n['target']==='_blank'?'checked':'').'> Buka tab baru</label>';
   echo '<label class="flex gap-1.5 items-center"><input type="checkbox" name="is_active" value="1" '.($n['is_active']?'checked':'').'> Aktif</label>';
   echo '<span class="flex gap-1.5"><button class="flex-1 bg-emerald-600 text-white rounded-lg py-1.5 font-bold"><i class="fa fa-floppy-disk mr-1"></i>Simpan Perubahan</button>';
@@ -148,7 +152,7 @@ require ROOT.'/templates/admin/header.php'; ?>
 <label class="grid gap-0.5 text-xs font-bold">Jenis Menu<select name="kind" id="addKind" class="border rounded-lg p-2 font-normal"><option value="link">Tautan biasa</option><option value="mega">Mega Menu</option></select></label>
 <span id="addUrlWrap" class="grid gap-1.5"><input name="url" placeholder="/pendaftaran atau https://contoh.or.id" class="border rounded-lg p-2 font-mono text-xs">
 <label class="flex gap-1.5 items-center text-xs"><input type="checkbox" name="new_tab" value="1"> Buka tab baru (web luar)</label></span>
-<span id="addMegaWrap" class="grid gap-1.5" style="display:none"><span class="text-xs text-slate-500">Sumber mega: otomatis pakai sub-menu di bawah item ini. Atau pilih konten kustom.</span><select name="mega_id" class="border rounded-lg p-2 text-xs"><option value="0">Otomatis dari sub-menu (disarankan)</option><?php foreach($megas as $g): ?><option value="<?= $g['id'] ?>"><?= Helper::e($g['title']) ?> (konten kustom)</option><?php endforeach; ?></select></span>
+<span id="addMegaWrap" class="grid gap-1.5" style="display:none"><span class="text-xs text-slate-500">Sumber mega: otomatis pakai sub-menu di bawah item ini. Atau pilih konten kustom.</span><select name="mega_id" class="border rounded-lg p-2 text-xs"><option value="0">Otomatis dari sub-menu (disarankan)</option><?php foreach($megas as $g): ?><option value="<?= $g['id'] ?>"><?= Helper::e($g['title']) ?> (konten kustom)</option><?php endforeach; ?></select><label class="grid gap-0.5 text-xs font-bold">Style Mega Menu<select name="mega_style" class="border rounded-lg p-2 font-normal text-xs"><option value="auto">Otomatis (disarankan)</option><option value="category-thumb">Kategori + Thumbnail Berita</option><option value="columns">Kolom Tautan</option><option value="cards">Grid Kartu Berita</option></select></label></span>
 <button class="bg-emerald-600 text-white rounded-lg py-1.5 font-bold">+ Tambah ke Menu</button></form>
 <div class="grid grid-cols-3 gap-1 mt-2 text-[11px]">
 <?php foreach([['Beranda','/'],['Warta','/warta'],['Galeri','/galeri'],['Pengurus Kwarcab','/struktur-organisasi'],['Agenda','/agenda'],['Kontak','/kontak']] as $q): ?>
@@ -201,6 +205,7 @@ document.getElementById('addKind')?.addEventListener('change',e=>{
 document.querySelectorAll('.m-kind').forEach(s=>s.addEventListener('change',()=>{
   const mega=s.value==='mega',box=s.closest('form');
   box.querySelector('.m-megawrap').style.display=mega?'':'none';
+  const ms=box.querySelector('.m-megastyle'); if(ms) ms.style.display=mega?'':'none';
 }));
 // buka/tutup editor + tombol Edit & Hapus yang jelas
 document.querySelectorAll('.mnode').forEach(li=>{

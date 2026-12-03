@@ -78,9 +78,11 @@ if(!$isMega && ($m['kind']??'link')==='mega'){
   if(!empty($flat)) $megaCols[]=['title'=>$m['label'],'links'=>$flat];
   $isMega=!empty($megaCols);
 }
+$megaStyle = in_array($m['mega_style']??'auto',['auto','category-thumb','columns','cards'],true) ? ($m['mega_style']??'auto') : 'auto';
 $isWartaMega = ($m['kind']??'')==='mega' && (stripos((string)($m['url']??''),'warta')!==false || stripos((string)($m['label']??''),'warta')!==false);
-$wartaCatItems=[];
-if($isMega && $isWartaMega){
+$wartaCatItems=[]; $megaCardPosts=[];
+$needCat = $isMega && ($megaStyle==='category-thumb' || $megaStyle==='cards' || ($megaStyle==='auto' && $isWartaMega));
+if($needCat){
   $catSlugs=[]; $catMap=[];
   foreach($megaCols as $col){ foreach(($col['links']??[]) as $l){ $u=(string)($l['url']??''); if(preg_match('/[?&]kategori=([^&#]+)/',$u,$mmx)){ $sl=urldecode($mmx[1]); $catSlugs[]=$sl; $catMap[$sl]=$l; } } }
   $postsBySlug=[];
@@ -88,15 +90,24 @@ if($isMega && $isWartaMega){
     $ph=implode(',',array_fill(0,count($catSlugs),'?'));
     try{ $st=$db->prepare("SELECT p.id,p.title,p.slug,p.featured_image,p.published_at,p.created_at,c.slug cat_slug FROM posts p LEFT JOIN categories c ON c.id=p.category_id WHERE p.status='published' AND p.deleted_at IS NULL AND c.slug IN ($ph) ORDER BY COALESCE(p.published_at,p.created_at) DESC"); $st->execute($catSlugs); foreach($st->fetchAll() as $np){ $postsBySlug[$np['cat_slug']][]=$np; } }catch(Throwable){}
   }
-  foreach($catSlugs as $sl){ $l=$catMap[$sl]; $wartaCatItems[]=['label'=>$l['label']??$sl,'url'=>$l['url']??'#','target'=>$l['target']??'_self','slug'=>$sl,'posts'=>array_slice($postsBySlug[$sl]??[],0,3)]; }
-  $megaCols = array_values(array_filter($megaCols, fn($col)=>($col['type']??'')!=='posts'));
+  foreach($catSlugs as $sl){ $l=$catMap[$sl]; $wartaCatItems[]=['label'=>$l['label']??$sl,'url'=>$l['url']??'#','target'=>$l['target']??'_self','slug'=>$sl,'posts'=>array_slice($postsBySlug[$sl]??[],0,4)]; }
 }
-$megaW = $isMega ? 'w-['.min(960, max(480, count($megaCols)*320)).'px]' : '';
+if($megaStyle==='cards'){
+  $seen=[]; foreach($wartaCatItems as $wc){ foreach($wc['posts'] as $np){ $id=(int)($np['id']??0); if($id && isset($seen[$id])) continue; $seen[$id]=1; $megaCardPosts[]=$np; } }
+  if(!$megaCardPosts){ try{ $megaCardPosts=$db->query("SELECT p.id,p.title,p.slug,p.featured_image,p.published_at,p.created_at FROM posts p WHERE p.status='published' AND p.deleted_at IS NULL ORDER BY COALESCE(p.published_at,p.created_at) DESC LIMIT 4")->fetchAll(); }catch(Throwable){} }
+  $megaCardPosts=array_slice($megaCardPosts,0,4);
+}
+$megaRender='columns';
+if($megaStyle==='category-thumb') $megaRender = $wartaCatItems ? 'category-thumb' : 'columns';
+elseif($megaStyle==='cards') $megaRender='cards';
+elseif($megaStyle==='columns') $megaRender='columns';
+else $megaRender = ($isWartaMega && $wartaCatItems) ? 'category-thumb' : 'columns';
+if($megaRender==='category-thumb') $megaCols = array_values(array_filter($megaCols, fn($col)=>($col['type']??'')!=='posts'));
 ?>
 <?php if($isMega): ?>
 <div class="relative group"><a <?= menuLink($m['url'],$m['target']??null) ?> class="px-3 py-2 rounded-lg relative nav-link inline-flex items-center gap-1<?= $mAct ? ' font-semibold active' : '' ?>"><?= Helper::e($m['label']) ?><i class="fa fa-chevron-down text-[10px]"></i></a>
 <div class="mega-panel-wrap absolute left-1/2 -translate-x-1/2 top-full pt-2 opacity-0 invisible group-hover:opacity-100 group-hover:visible transition">
-<?php if($isWartaMega && $wartaCatItems): $wid='wm'.$m['id']; ?>
+<?php if($megaRender==='category-thumb' && $wartaCatItems): $wid='wm'.$m['id']; ?>
   <div class="bg-white dark:bg-slate-800 rounded-2xl shadow-xl border overflow-hidden" style="width:min(calc(100vw - 3rem),860px);max-width:calc(100vw - 3rem)">
     <div class="grid" style="grid-template-columns:260px minmax(0,1fr)">
       <div class="border-r dark:border-slate-700 p-3 bg-slate-50/60 dark:bg-slate-800/60">
@@ -118,6 +129,12 @@ $megaW = $isMega ? 'w-['.min(960, max(480, count($megaCols)*320)).'px]' : '';
     </div>
   </div>
   <script>(function(){var r=document.currentScript.previousElementSibling;if(!r)return;var btns=r.querySelectorAll('.wcat-btn'),panels=r.querySelectorAll('.wcat-panel');btns.forEach(function(b){b.addEventListener('mouseenter',function(){var id=b.getAttribute('data-wcat');btns.forEach(function(x){var on=x===b;x.classList.toggle('bg-emerald-600',on);x.classList.toggle('text-white',on);x.classList.toggle('text-slate-700',!on);x.classList.toggle('dark:text-slate-200',!on);});panels.forEach(function(p){p.classList.toggle('hidden',p.getAttribute('data-wpanel')!==id);});});});})();</script>
+<?php elseif($megaRender==='cards'): ?>
+  <div class="bg-white dark:bg-slate-800 rounded-2xl shadow-xl border p-5" style="width:min(calc(100vw - 3rem),920px);max-width:calc(100vw - 3rem)">
+    <div class="flex items-center justify-between mb-4"><p class="font-bold text-xs uppercase text-emerald-700"><?= Helper::e($m['label']) ?></p><a <?= menuLink($m['url'],$m['target']??null) ?> class="text-xs font-bold text-emerald-600 hover:text-emerald-700">Lihat semua <i class="fa fa-arrow-right text-[10px]"></i></a></div>
+    <?php if($megaCardPosts): ?><div class="grid sm:grid-cols-2 lg:grid-cols-4 gap-4"><?php foreach($megaCardPosts as $np): $img=Helper::cover($np['featured_image']??'','warta-'.$np['slug'],480,270); ?><a href="<?= Helper::e(Helper::url('warta/'.$np['slug'])) ?>" class="group/post rounded-xl border overflow-hidden hover:shadow-md transition bg-white dark:bg-slate-800"><img src="<?= Helper::e($img) ?>" alt="<?= Helper::e($np['title']) ?>" class="w-full h-32 object-cover" loading="lazy"><span class="block p-3"><span class="block text-sm font-semibold leading-snug text-slate-700 dark:text-slate-200 group-hover/post:text-emerald-600 line-clamp-2"><?= Helper::e($np['title']) ?></span><span class="block text-[11px] text-slate-400 mt-1"><?= Helper::e(Helper::tgl($np['published_at']??$np['created_at'])) ?></span></span></a><?php endforeach; ?></div>
+    <?php else: ?><div class="text-sm text-slate-400 py-8 text-center">Belum ada warta.</div><?php endif; ?>
+  </div>
 <?php else: ?>
   <div class="bg-white dark:bg-slate-800 rounded-2xl shadow-xl border p-6 grid gap-6" style="grid-template-columns:repeat(<?= max(1,count($megaCols)) ?>,minmax(0,1fr));width:min(calc(100vw - 3rem),<?= min(1040, max(520, count($megaCols)*320)) ?>px);max-width:calc(100vw - 3rem)">
   <?php foreach($megaCols as $col): ?><div><?php if(($col['type']??'')==='posts'): ?><p class="font-bold text-xs uppercase text-emerald-700 mb-3"><?= Helper::e($col['title']??'Warta Terbaru') ?></p><div class="grid gap-3"><?php foreach(($col['posts']??[]) as $np): $img=Helper::cover($np['featured_image']??'','warta-'.$np['slug'],320,180); ?><a href="<?= Helper::e(Helper::url('warta/'.$np['slug'])) ?>" class="flex gap-3 items-start group/post"><img src="<?= Helper::e($img) ?>" alt="<?= Helper::e($np['title']) ?>" class="w-20 h-14 object-cover rounded-lg border shrink-0" loading="lazy"><span class="min-w-0"><span class="block text-sm font-semibold leading-snug text-slate-700 dark:text-slate-200 group-hover/post:text-emerald-600 line-clamp-2"><?= Helper::e($np['title']) ?></span><span class="block text-[11px] text-slate-400 mt-0.5"><?= Helper::e(Helper::tgl($np['published_at']??$np['created_at'])) ?></span></span></a><?php endforeach; ?><a href="<?= Helper::e(Helper::url('warta')) ?>" class="text-xs font-bold text-emerald-600 hover:text-emerald-700 mt-1 inline-flex items-center gap-1">Lihat semua warta <i class="fa fa-arrow-right text-[10px]"></i></a></div><?php else: ?><p class="font-bold text-xs uppercase text-emerald-700 mb-2"><?= Helper::e($col['title']??'') ?></p><?php foreach($col['links']??[] as $l): $tgt=$l['target']??'_self'; ?><a <?= menuLink($l['url']??'#',$tgt) ?> class="block py-1.5 text-sm nav-link <?= menuIsActive($l,$cur) ? 'font-semibold active' : 'text-slate-600 dark:text-slate-300 hover:text-emerald-600' ?>"><?= Helper::e($l['label']??'') ?></a><?php endforeach; ?><?php endif; ?></div><?php endforeach; ?>
@@ -137,25 +154,40 @@ if(!$hasMega && ($m['kind']??'link')!=='mega'){ foreach($mega as $g){ if(($g['la
 $megaCols=[]; $isMega=false;
 if($hasMega){ $megaCols=json_decode($hasMega['columns_json']??'[]',true)?:[]; $isMega=!empty($megaCols); }
 if(!$isMega && ($m['kind']??'link')==='mega'){ $flat=[]; foreach($ch as $c){ $gc=menuTree($items,$c['id']); if($gc){ $megaCols[]=['title'=>$c['label'],'links'=>array_map(fn($x)=>['label'=>$x['label'],'url'=>$x['url'],'target'=>$x['target']??'_self'],$gc)]; } else { $flat[]=['label'=>$c['label'],'url'=>$c['url'],'target'=>$c['target']??'_self']; } } if(!empty($flat)) $megaCols[]=['title'=>$m['label'],'links'=>$flat]; $isMega=!empty($megaCols); }
+$megaStyle = in_array($m['mega_style']??'auto',['auto','category-thumb','columns','cards'],true) ? ($m['mega_style']??'auto') : 'auto';
 $isWartaMega = ($m['kind']??'')==='mega' && (stripos((string)($m['url']??''),'warta')!==false || stripos((string)($m['label']??''),'warta')!==false);
-$wartaCatItems=[];
-if($isMega && $isWartaMega){
+$wartaCatItems=[]; $megaCardPosts=[];
+$needCat = $isMega && ($megaStyle==='category-thumb' || $megaStyle==='cards' || ($megaStyle==='auto' && $isWartaMega));
+if($needCat){
   $catSlugs=[]; $catMap=[];
   foreach($megaCols as $col){ foreach(($col['links']??[]) as $l){ $u=(string)($l['url']??''); if(preg_match('/[?&]kategori=([^&#]+)/',$u,$mmx)){ $sl=urldecode($mmx[1]); $catSlugs[]=$sl; $catMap[$sl]=$l; } } }
   $postsBySlug=[];
   if($catSlugs){ $ph=implode(',',array_fill(0,count($catSlugs),'?')); try{ $st=$db->prepare("SELECT p.id,p.title,p.slug,p.featured_image,p.published_at,p.created_at,c.slug cat_slug FROM posts p LEFT JOIN categories c ON c.id=p.category_id WHERE p.status='published' AND p.deleted_at IS NULL AND c.slug IN ($ph) ORDER BY COALESCE(p.published_at,p.created_at) DESC"); $st->execute($catSlugs); foreach($st->fetchAll() as $np){ $postsBySlug[$np['cat_slug']][]=$np; } }catch(Throwable){} }
-  foreach($catSlugs as $sl){ $l=$catMap[$sl]; $wartaCatItems[]=['label'=>$l['label']??$sl,'url'=>$l['url']??'#','target'=>$l['target']??'_self','slug'=>$sl,'posts'=>array_slice($postsBySlug[$sl]??[],0,2)]; }
+  foreach($catSlugs as $sl){ $l=$catMap[$sl]; $wartaCatItems[]=['label'=>$l['label']??$sl,'url'=>$l['url']??'#','target'=>$l['target']??'_self','slug'=>$sl,'posts'=>array_slice($postsBySlug[$sl]??[],0,4)]; }
 }
+if($megaStyle==='cards'){
+  $seen=[]; foreach($wartaCatItems as $wc){ foreach($wc['posts'] as $np){ $id=(int)($np['id']??0); if($id && isset($seen[$id])) continue; $seen[$id]=1; $megaCardPosts[]=$np; } }
+  if(!$megaCardPosts){ try{ $megaCardPosts=$db->query("SELECT p.id,p.title,p.slug,p.featured_image,p.published_at,p.created_at FROM posts p WHERE p.status='published' AND p.deleted_at IS NULL ORDER BY COALESCE(p.published_at,p.created_at) DESC LIMIT 4")->fetchAll(); }catch(Throwable){} }
+  $megaCardPosts=array_slice($megaCardPosts,0,4);
+}
+$megaRender='columns';
+if($megaStyle==='category-thumb') $megaRender = $wartaCatItems ? 'category-thumb' : 'columns';
+elseif($megaStyle==='cards') $megaRender='cards';
+elseif($megaStyle==='columns') $megaRender='columns';
+else $megaRender = ($isWartaMega && $wartaCatItems) ? 'category-thumb' : 'columns';
+if($megaRender==='category-thumb') $megaCols = array_values(array_filter($megaCols, fn($col)=>($col['type']??'')!=='posts'));
 ?>
 <?php if($isMega): ?><details class="border rounded-lg"><summary class="p-2 cursor-pointer font-medium<?= $mActM ? ' font-semibold' : '' ?>"><?= Helper::e($m['label']) ?></summary><div class="pl-3 pb-2 pr-2 grid gap-2"><a <?= menuLink($m['url'],$m['target']??null) ?> class="block p-2 text-sm font-semibold text-emerald-700">Buka <?= Helper::e($m['label']) ?></a>
-<?php if($isWartaMega && $wartaCatItems): foreach($wartaCatItems as $wc): ?>
+<?php if($megaRender==='category-thumb' && $wartaCatItems): foreach($wartaCatItems as $wc): ?>
   <div class="border-t pt-2">
     <a <?= menuLink($wc['url'],$wc['target']) ?> class="block px-2 py-1 text-[11px] font-bold uppercase text-emerald-700"><?= Helper::e($wc['label']) ?></a>
     <?php if(!empty($wc['posts'])): foreach($wc['posts'] as $np): $img=Helper::cover($np['featured_image']??'','warta-'.$np['slug'],320,180); ?>
       <a href="<?= Helper::e(Helper::url('warta/'.$np['slug'])) ?>" class="flex gap-2.5 items-start p-2"><img src="<?= Helper::e($img) ?>" alt="<?= Helper::e($np['title']) ?>" class="w-16 h-12 object-cover rounded-md border shrink-0" loading="lazy"><span class="min-w-0"><span class="block text-sm font-semibold leading-snug line-clamp-2"><?= Helper::e($np['title']) ?></span><span class="block text-[11px] text-slate-400"><?= Helper::e(Helper::tgl($np['published_at']??$np['created_at'])) ?></span></span></a>
     <?php endforeach; else: ?><div class="px-2 py-2 text-xs text-slate-400">Belum ada warta.</div><?php endif; ?>
   </div>
-<?php endforeach; else: foreach($megaCols as $col): ?><div><?php if(($col['type']??'')==='posts'): ?><p class="text-[11px] font-bold uppercase text-emerald-700 px-2 pt-1"><?= Helper::e($col['title']??'Warta Terbaru') ?></p><?php foreach(($col['posts']??[]) as $np): $img=Helper::cover($np['featured_image']??'','warta-'.$np['slug'],320,180); ?><a href="<?= Helper::e(Helper::url('warta/'.$np['slug'])) ?>" class="flex gap-2.5 items-start p-2"><img src="<?= Helper::e($img) ?>" alt="<?= Helper::e($np['title']) ?>" class="w-16 h-12 object-cover rounded-md border shrink-0" loading="lazy"><span class="min-w-0"><span class="block text-sm font-semibold leading-snug line-clamp-2"><?= Helper::e($np['title']) ?></span><span class="block text-[11px] text-slate-400"><?= Helper::e(Helper::tgl($np['published_at']??$np['created_at'])) ?></span></span></a><?php endforeach; ?><?php else: ?><p class="text-[11px] font-bold uppercase text-emerald-700 px-2 pt-1"><?= Helper::e($col['title']??'') ?></p><?php foreach($col['links']??[] as $l): $tgt=$l['target']??'_self'; ?><a <?= menuLink($l['url']??'#',$tgt) ?> class="block p-2 nav-link<?= menuIsActive($l,$cur) ? ' font-semibold active' : '' ?>"><?= Helper::e($l['label']??'') ?></a><?php endforeach; ?><?php endif; ?></div><?php endforeach; endif; ?>
+<?php endforeach; elseif($megaRender==='cards'): if($megaCardPosts): foreach($megaCardPosts as $np): $img=Helper::cover($np['featured_image']??'','warta-'.$np['slug'],320,180); ?>
+  <a href="<?= Helper::e(Helper::url('warta/'.$np['slug'])) ?>" class="flex gap-2.5 items-start p-2 border-t"><img src="<?= Helper::e($img) ?>" alt="<?= Helper::e($np['title']) ?>" class="w-16 h-12 object-cover rounded-md border shrink-0" loading="lazy"><span class="min-w-0"><span class="block text-sm font-semibold leading-snug line-clamp-2"><?= Helper::e($np['title']) ?></span><span class="block text-[11px] text-slate-400"><?= Helper::e(Helper::tgl($np['published_at']??$np['created_at'])) ?></span></span></a>
+<?php endforeach; else: ?><div class="px-2 py-2 text-xs text-slate-400">Belum ada warta.</div><?php endif; else: foreach($megaCols as $col): ?><div><?php if(($col['type']??'')==='posts'): ?><p class="text-[11px] font-bold uppercase text-emerald-700 px-2 pt-1"><?= Helper::e($col['title']??'Warta Terbaru') ?></p><?php foreach(($col['posts']??[]) as $np): $img=Helper::cover($np['featured_image']??'','warta-'.$np['slug'],320,180); ?><a href="<?= Helper::e(Helper::url('warta/'.$np['slug'])) ?>" class="flex gap-2.5 items-start p-2"><img src="<?= Helper::e($img) ?>" alt="<?= Helper::e($np['title']) ?>" class="w-16 h-12 object-cover rounded-md border shrink-0" loading="lazy"><span class="min-w-0"><span class="block text-sm font-semibold leading-snug line-clamp-2"><?= Helper::e($np['title']) ?></span><span class="block text-[11px] text-slate-400"><?= Helper::e(Helper::tgl($np['published_at']??$np['created_at'])) ?></span></span></a><?php endforeach; ?><?php else: ?><p class="text-[11px] font-bold uppercase text-emerald-700 px-2 pt-1"><?= Helper::e($col['title']??'') ?></p><?php foreach($col['links']??[] as $l): $tgt=$l['target']??'_self'; ?><a <?= menuLink($l['url']??'#',$tgt) ?> class="block p-2 nav-link<?= menuIsActive($l,$cur) ? ' font-semibold active' : '' ?>"><?= Helper::e($l['label']??'') ?></a><?php endforeach; ?><?php endif; ?></div><?php endforeach; endif; ?>
 </div></details>
 <?php elseif($ch): ?><details class="border rounded-lg"><summary class="p-2 cursor-pointer<?= $mActM ? ' font-semibold' : '' ?>"><?= Helper::e($m['label']) ?></summary><div class="pl-4 pb-2"><?php renderMobileChildren($items,$ch,$cur,2); ?></div></details>
 <?php else: ?><a <?= menuLink($m['url'],$m['target']??null) ?> class="p-2 nav-link<?= $mActM ? ' font-semibold active' : '' ?>"><?= Helper::e($m['label']) ?></a><?php endif; ?><?php endforeach; ?>
