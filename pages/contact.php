@@ -1,4 +1,4 @@
-<?php
+﻿<?php
 $metaTitle = 'Kontak - ' . Database::setting('school_name','Kwarcab Jepara');
 try{$DB->exec("CREATE TABLE IF NOT EXISTS contact_messages(id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,name VARCHAR(150) NOT NULL,email VARCHAR(190) NOT NULL,subject VARCHAR(190) NOT NULL DEFAULT '',message MEDIUMTEXT NOT NULL,is_read TINYINT(1) NOT NULL DEFAULT 0,created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,KEY idx_read_created (is_read,created_at)) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4");}catch(Throwable $e){ error_log('inbox-migrate: '.$e->getMessage()); }
 $contactOk=''; $contactErr='';
@@ -25,7 +25,11 @@ $open = Database::setting("service_open","07:00");
 $close = Database::setting("service_close","15:30");
 $fmt = fn($t) => str_replace(':', '.', substr(trim($t), 0, 5));
 $hours = trim($days) !== '' ? $days . ', ' . $fmt($open) . ' - ' . $fmt($close) . ' WIB' : Database::setting("service_hours","Senin - Jumat, 07.00 - 15.30 WIB");
-$wa = preg_replace('/\D+/', '', $phone);
+$waSetting = Database::setting("whatsapp","");
+$wa = preg_replace('/\D+/', '', $waSetting !== '' ? $waSetting : $phone);
+if (str_starts_with($wa, '0')) $wa = '62' . substr($wa, 1);
+elseif (str_starts_with($wa, '8')) $wa = '62' . $wa;
+$waText = rawurlencode('Salam Pramuka, saya ingin menghubungi '.Database::setting('school_name','Kwarcab Jepara').'.');
 ?>
 <div class="max-w-7xl mx-auto px-4 py-10">
 <div class="relative overflow-hidden rounded-[2rem] bg-gradient-to-br from-emerald-700 via-emerald-600 to-teal-500 text-white p-7 md:p-12 shadow-xl" style="background:linear-gradient(135deg,var(--school-primary),color-mix(in srgb,var(--school-primary),#0f172a 18%),color-mix(in srgb,var(--school-primary),var(--school-accent) 35%))">
@@ -38,7 +42,7 @@ $wa = preg_replace('/\D+/', '', $phone);
 <h1 class="text-3xl md:text-5xl font-extrabold leading-tight mt-4 <?= $haC ?>">Kontak <?= Helper::e(Database::setting('school_name','Kwarcab Jepara')) ?></h1>
 <div class="mt-5 flex flex-wrap gap-2 <?= $hjC ?> <?= $haC ?>">
 <?php if($phone): ?><a href="tel:<?= Helper::e($phone) ?>" class="inline-flex items-center gap-2 bg-white text-emerald-700 px-4 py-2.5 rounded-xl font-bold text-sm"><i class="fa fa-phone"></i><?= Helper::e($phone) ?></a><?php endif; ?>
-<?php if($wa): ?><a href="https://wa.me/<?= Helper::e($wa) ?>" target="_blank" rel="noopener" class="inline-flex items-center gap-2 border border-white/40 px-4 py-2.5 rounded-xl font-bold text-sm hover:bg-white/10"><i class="fab fa-whatsapp"></i>WhatsApp</a><?php endif; ?>
+<?php if($wa): ?><a href="https://wa.me/<?= Helper::e($wa) ?>?text=<?= $waText ?>" target="_blank" rel="noopener" class="inline-flex items-center gap-2 border border-white/40 px-4 py-2.5 rounded-xl font-bold text-sm hover:bg-white/10"><i class="fab fa-whatsapp"></i>WhatsApp</a><?php endif; ?>
 <?php if($email): ?><a href="mailto:<?= Helper::e($email) ?>" class="inline-flex items-center gap-2 border border-white/40 px-4 py-2.5 rounded-xl font-bold text-sm hover:bg-white/10"><i class="fa fa-envelope"></i>Email</a><?php endif; ?>
 </div>
 </div>
@@ -47,7 +51,7 @@ $wa = preg_replace('/\D+/', '', $phone);
 <div class="lg:col-span-2 grid gap-4">
 <div class="grid sm:grid-cols-2 lg:grid-cols-1 xl:grid-cols-2 gap-4">
 <div class="rounded-2xl border bg-white dark:bg-slate-800 p-5 card-hover group transition-all duration-300 hover:-translate-y-1.5 hover:shadow-xl hover:border-emerald-300 hover:bg-emerald-50/50 dark:hover:bg-slate-700"><span class="w-10 h-10 rounded-xl bg-emerald-100 dark:bg-emerald-900 text-emerald-700 dark:text-emerald-200 grid place-items-center transition-transform duration-300 group-hover:scale-110 group-hover:-rotate-6"><i class="fa fa-location-dot"></i></span><p class="font-bold mt-3 text-sm">Alamat</p><p class="text-sm text-slate-500 mt-1"><?= $addr ? Helper::e($addr) : '-' ?></p><?php if($addr): ?><a href="https://www.google.com/maps/search/<?= urlencode($addr) ?>" target="_blank" rel="noopener" class="text-emerald-600 text-sm font-bold mt-2 inline-block transition-transform duration-300 group-hover:translate-x-1">Lihat peta &rarr;</a><?php endif; ?></div>
-<div class="rounded-2xl border bg-white dark:bg-slate-800 p-5 card-hover group transition-all duration-300 hover:-translate-y-1.5 hover:shadow-xl hover:border-sky-300 hover:bg-sky-50/50 dark:hover:bg-slate-700"><span class="w-10 h-10 rounded-xl bg-sky-100 dark:bg-sky-900 text-sky-700 dark:text-sky-200 grid place-items-center transition-transform duration-300 group-hover:scale-110 group-hover:-rotate-6"><i class="fa fa-phone"></i></span><p class="font-bold mt-3 text-sm">Telepon / WA</p><p class="text-sm text-slate-500 mt-1"><?= $phone ? Helper::e($phone) : '-' ?></p><?php if($wa): ?><a href="https://wa.me/<?= Helper::e($wa) ?>" target="_blank" rel="noopener" class="text-emerald-600 text-sm font-bold mt-2 inline-block transition-transform duration-300 group-hover:translate-x-1">Chat sekarang &rarr;</a><?php endif; ?></div>
+<div class="rounded-2xl border bg-white dark:bg-slate-800 p-5 card-hover group transition-all duration-300 hover:-translate-y-1.5 hover:shadow-xl hover:border-sky-300 hover:bg-sky-50/50 dark:hover:bg-slate-700"><span class="w-10 h-10 rounded-xl bg-sky-100 dark:bg-sky-900 text-sky-700 dark:text-sky-200 grid place-items-center transition-transform duration-300 group-hover:scale-110 group-hover:-rotate-6"><i class="fa fa-phone"></i></span><p class="font-bold mt-3 text-sm">Telepon / WA</p><p class="text-sm text-slate-500 mt-1"><?= $phone ? Helper::e($phone) : '-' ?><?= ($waSetting && $waSetting!==$phone) ? '<br><span class="text-emerald-600 font-semibold"><i class="fab fa-whatsapp mr-1"></i>'.Helper::e($waSetting).'</span>' : '' ?></p><?php if($wa): ?><a href="https://wa.me/<?= Helper::e($wa) ?>?text=<?= $waText ?>" target="_blank" rel="noopener" class="text-emerald-600 text-sm font-bold mt-2 inline-block transition-transform duration-300 group-hover:translate-x-1">Chat sekarang &rarr;</a><?php endif; ?></div>
 <div class="rounded-2xl border bg-white dark:bg-slate-800 p-5 card-hover group transition-all duration-300 hover:-translate-y-1.5 hover:shadow-xl hover:border-amber-300 hover:bg-amber-50/50 dark:hover:bg-slate-700"><span class="w-10 h-10 rounded-xl bg-amber-100 dark:bg-amber-900 text-amber-700 dark:text-amber-200 grid place-items-center transition-transform duration-300 group-hover:scale-110 group-hover:-rotate-6"><i class="fa fa-envelope"></i></span><p class="font-bold mt-3 text-sm">Email</p><p class="text-sm text-slate-500 mt-1 break-all"><?= $email ? Helper::e($email) : '-' ?></p><?php if($email): ?><a href="mailto:<?= Helper::e($email) ?>" class="text-emerald-600 text-sm font-bold mt-2 inline-block transition-transform duration-300 group-hover:translate-x-1">Kirim email &rarr;</a><?php endif; ?></div>
 <div class="rounded-2xl border bg-white dark:bg-slate-800 p-5 card-hover group transition-all duration-300 hover:-translate-y-1.5 hover:shadow-xl hover:border-violet-300 hover:bg-violet-50/50 dark:hover:bg-slate-700"><span class="w-10 h-10 rounded-xl bg-violet-100 dark:bg-violet-900 text-violet-700 dark:text-violet-200 grid place-items-center transition-transform duration-300 group-hover:scale-110 group-hover:-rotate-6"><i class="fa fa-clock"></i></span><p class="font-bold mt-3 text-sm">Jam Layanan</p><p class="text-sm text-slate-500 mt-1"><?= nl2br(Helper::e($hours)) ?></p></div>
 </div>
@@ -65,4 +69,5 @@ $wa = preg_replace('/\D+/', '', $phone);
 </div>
 </div>
 <?php require ROOT."/templates/frontend/footer.php"; ?>
+
 

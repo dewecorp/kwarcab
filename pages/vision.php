@@ -20,7 +20,7 @@ require ROOT.'/templates/frontend/page-hero.php'; ?>
 <span class="absolute inset-0 pointer-events-none opacity-15" style="background-image:linear-gradient(rgba(255,255,255,.14) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.14) 1px,transparent 1px);background-size:36px 36px;mask-image:radial-gradient(ellipse at center,black 40%,transparent 75%)"></span>
 <div class="relative max-w-3xl">
 <span class="inline-flex items-center gap-2 rounded-full bg-white/15 border border-white/20 px-3 py-1 text-[11px] font-bold uppercase tracking-[.16em]"><i class="fa fa-quote-left text-white"></i>Visi</span>
-<blockquote class="text-2xl md:text-3xl font-extrabold leading-tight mt-4 text-white"><?= $vision!==''?strip_tags($vision,'<br><strong><em>'):'Visi belum diisi - kelola via admin > Visi, Misi & Tujuan.</blockquote>
+<blockquote class="text-2xl md:text-3xl font-extrabold leading-tight mt-4 text-white"><?= $vision!==''?strip_tags($vision,'<br><strong><em>'):'Visi belum diisi - kelola via admin &gt; Visi, Misi &amp; Tujuan.' ?></blockquote>
 </div>
 </div>
 <div class="grid md:grid-cols-2 gap-4 mt-4 items-start">

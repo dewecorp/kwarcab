@@ -28,6 +28,7 @@
 <?= $link('admin/prestasi', 'fa-trophy', 'Prestasi') ?>
 <?= $link('admin/structure', 'fa-sitemap', 'Pengurus Kwarcab') ?>
 <?= $link('admin/pusdiklat', 'fa-users-gear', 'Pengurus Pusdiklat') ?>
+<?= $link('admin/web-managers', 'fa-globe', 'Pengelola Website') ?>
 <?= $link('admin/vision', 'fa-bullseye', 'Visi, Misi & Tujuan') ?>
 <?= $link('admin/statistics', 'fa-chart-simple', 'Data Pramuka') ?>
 <p class="px-3 mt-3 text-[11px] font-bold uppercase tracking-wide text-emerald-200/70">Tampilan</p>

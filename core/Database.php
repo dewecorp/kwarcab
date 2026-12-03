@@ -17,7 +17,8 @@ final class Database {
         try {
             $s = self::conn()->prepare('SELECT `value` FROM settings WHERE `key`=?');
             $s->execute([$key]);
-            return (string)($s->fetchColumn() ?? $def);
+            $v = $s->fetchColumn();
+            return ($v === false || $v === null) ? $def : (string)$v;
         } catch (Throwable) { return $def; }
     }
 }

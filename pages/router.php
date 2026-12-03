@@ -4,7 +4,7 @@ $uri = Router::uri();
 $db = $DB;
 try {
 if ($uri === '/' ) { require ROOT.'/pages/home.php'; exit; }
-if ($uri === '/profil' || $uri === '/sejarah') { $_GET['slug']=$uri; require ROOT.'/pages/profile.php'; exit; }
+if ($uri === '/sejarah') { header('Location: '.Helper::url('profil'), true, 301); exit; }
 if ($uri === '/visi-misi') { require ROOT.'/pages/vision.php'; exit; }
 if ($uri === '/warta') { require ROOT.'/pages/warta.php'; exit; }
 if ($uri === '/indeks-warta' || $uri === '/warta/indeks') { require ROOT.'/pages/warta-index.php'; exit; }
@@ -15,6 +15,7 @@ if ($uri === '/media-unduh/preview') { require ROOT.'/pages/download-preview.php
 
 if ($uri === '/prestasi') { require ROOT.'/pages/prestasi.php'; exit; }
 if ($uri === '/struktur-organisasi') { require ROOT.'/pages/struktur.php'; exit; }
+if ($uri === '/pengelola-website') { require ROOT.'/pages/web-managers.php'; exit; }
 if ($uri === '/agenda') { require ROOT.'/pages/agenda.php'; exit; }
 if ($uri === '/pengumuman') { require ROOT.'/pages/announcements.php'; exit; }
 if ($uri === '/kontak') { require ROOT.'/pages/contact.php'; exit; }
