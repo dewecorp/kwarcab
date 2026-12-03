@@ -66,8 +66,30 @@ $heroStats=[['icon'=>'fa-user','label'=>$p['author']??'Redaksi','solid'=>true],[
 require ROOT.'/templates/frontend/page-hero.php'; ?>
 <div class="mt-4 grid lg:grid-cols-3 gap-4 items-start">
 <article class="lg:col-span-2 bg-white dark:bg-slate-800 border dark:border-slate-700 rounded-2xl p-6 md:p-8 reveal">
-<img src="<?= Helper::e(Helper::cover($p['featured_image']??'', 'warta-'.$p['slug'], 1200, 630)) ?>" alt="<?= Helper::e($p['title']) ?>" class="rounded-2xl w-full aspect-[16/9] object-cover" loading="lazy">
-<div class="prose max-w-none mt-4 text-slate-700 dark:text-slate-200 text-justify leading-relaxed news-body"><?= $p['content'] ?></div>
+<?php
+$featImg = trim((string)($p['featured_image'] ?? ''));
+$mainSrc = $featImg !== '' ? Helper::cover($featImg, 'warta-'.$p['slug'], 1200, 630) : '';
+if (trim($mainSrc) === '') {
+    preg_match('/<img[^>]+src=["\']([^"\']+)["\']/i', (string)($p['content'] ?? ''), $mm);
+    $mainSrc = trim((string)($mm[1] ?? ''));
+}
+if (trim($mainSrc) === '') $mainSrc = Helper::cover('', 'warta-'.$p['slug'], 1200, 630);
+?>
+<img src="<?= $mainSrc ?>" alt="<?= Helper::e($p['title']) ?>" class="rounded-2xl w-full aspect-[16/9] object-cover" loading="lazy">
+<?php
+$webName = Database::setting('school_name', 'Kwarcab Jepara');
+$body = (string)($p['content'] ?? '');
+if (preg_match('/^<p[^>]*>/', $body, $m, PREG_OFFSET_CAPTURE)) {
+    $pos = (int)$m[0][1] + strlen($m[0][0]);
+    $body = substr($body, 0, $pos) . '<strong>' . Helper::e($webName) . '</strong> - ' . substr($body, $pos);
+} else {
+    $body = '<p><strong>' . Helper::e($webName) . '</strong> - ' . $body . '</p>';
+}
+$editorName = trim((string)($p['author'] ?? ''));
+if ($editorName === '') $editorName = 'Redaksi';
+$body .= '<p class="mt-4"><span class="inline-flex items-center gap-1.5 text-xs font-bold px-3 py-1.5 rounded-full bg-emerald-50 dark:bg-emerald-900/40 text-emerald-700 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800"><i class="fa fa-user-edit"></i>Editor: '.Helper::e($editorName).'</span></p>';
+?>
+<div class="prose max-w-none mt-4 text-slate-700 dark:text-slate-200 text-justify leading-relaxed news-body"><?= $body ?></div>
 <style>.news-body a{color:#059669;font-weight:700;text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:3px}.news-body a::after{content:"\f08e";font-family:"Font Awesome 6 Free";font-weight:900;font-size:.7em;margin-left:.35em;opacity:.7}.news-body a:hover{color:#047857;background:#ecfdf5;border-radius:.3rem}</style>
 <section class="mt-8" id="komentar">
 <h2 class="font-extrabold text-lg"><i class="fa fa-comments text-emerald-600 mr-1"></i><?= $cmCount ?> Komentar</h2>

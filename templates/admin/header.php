@@ -98,10 +98,10 @@ window.RichEditorCreate=function(el,options){
   const csrf=<?= json_encode(Security::csrfToken()) ?>;
   return window.tinymce.init(Object.assign({
     target:el,base_url:'https://cdn.jsdelivr.net/npm/tinymce@7.6.1',suffix:'.min',license_key:'gpl',height:460,menubar:'file edit view insert format tools table help',toolbar_mode:'wrap',
-    plugins:'advlist autolink lists link image charmap preview anchor searchreplace visualblocks code fullscreen insertdatetime media table help wordcount codesample directionality emoticons',
+    plugins:'advlist autolink autoresize lists link image charmap preview anchor searchreplace visualblocks code fullscreen insertdatetime media table help wordcount codesample directionality emoticons',
     toolbar:['undo redo | blocks fontfamily fontsize | bold italic underline strikethrough | forecolor backcolor removeformat','alignleft aligncenter alignright alignjustify | bullist numlist outdent indent | link insertbutton image imageleft imagecenter imageright media table | blockquote hr charmap emoticons codesample | searchreplace visualblocks code preview fullscreen help'],
      branding:false,promotion:false,convert_urls:false,automatic_uploads:true,file_picker_types:'image',media_live_embeds:true,extended_valid_elements:'iframe[src|width|height|style|frameborder|allowfullscreen|loading|referrerpolicy|title|allow|scrolling],table[class|style|border|cellpadding|cellspacing|width],tr[class|style],td[class|style|colspan|rowspan|width|align|valign],th[class|style|colspan|rowspan|width|scope]',invalid_elements:'',sandbox_iframes:false,table_default_styles:{},table_default_attributes:{},table_class_list:[{title:'Default',value:''},{title:'Garis',value:'tbl-line'}],
-    image_advtab:true,
+    image_advtab:true,autoresize_min_height:320,autoresize_bottom_margin:16,autoresize_overflow_padding:8,
     content_style:'body{font-family:"Plus Jakarta Sans",sans-serif;font-size:14px;line-height:1.65;padding:12px 16px}ul,ol{padding-left:2rem;margin:.75rem 0;list-style-position:outside}ul{list-style-type:disc}ol{list-style-type:decimal}img{max-width:100%;height:auto}figure.image{display:table;margin:1rem 0;clear:both}figure.image.align-center{margin-left:auto;margin-right:auto}figure.image.align-left{margin-left:0;margin-right:auto}figure.image.align-right{margin-left:auto;margin-right:0}figure.image img{display:block;max-width:100%;height:auto}table{width:100%;border-collapse:collapse}th,td{border:1px solid #cbd5e1;padding:6px}',
     setup:function(editor){
       const alignImage=position=>{
