@@ -22,12 +22,15 @@ if($hasDaily){ $st=$db->prepare("SELECT visit_date d, pageviews c, uniques u FRO
 $labels=[]; $vals=[]; $uvals=[];
 for($i=$days-1;$i>=0;$i--){ $d=date('Y-m-d',strtotime("-$i days")); $labels[]=date('d/m',strtotime($d)); $vals[]=(int)($map[$d]['c']??0); $uvals[]=(int)($map[$d]['u']??0); }
 
-$st=$db->prepare("SELECT page, COUNT(*) c FROM visitors WHERE visit_date>=? GROUP BY page ORDER BY c DESC LIMIT 10"); $st->execute([$since]); $topPages=$st->fetchAll();
-$st=$db->prepare("SELECT v.page, COUNT(*) c, p.title FROM visitors v LEFT JOIN posts p ON p.slug COLLATE utf8mb4_unicode_ci = SUBSTRING_INDEX(v.page,'/',-1) COLLATE utf8mb4_unicode_ci WHERE v.visit_date>=? AND v.page LIKE '/warta/%' AND v.page NOT IN ('/warta','/warta/indeks') GROUP BY v.page, p.title ORDER BY c DESC LIMIT 10"); $st->execute([$since]); $topWarta=$st->fetchAll();
+$basePath=rtrim(parse_url(BASE_URL, PHP_URL_PATH) ?: '','/');
+$wartaLike=$basePath.'/warta/%'; $wartaIdx=$basePath.'/warta'; $wartaIndeks=$basePath.'/warta/indeks';
+$st=$db->prepare("SELECT page, COUNT(*) c FROM visitors WHERE visit_date>=? AND page NOT LIKE ? AND page<>? AND page<>? GROUP BY page ORDER BY c DESC LIMIT 10"); $st->execute([$since,$wartaLike,$wartaIdx,$wartaIndeks]); $topPages=$st->fetchAll();
+$st=$db->prepare("SELECT v.page, COUNT(*) c, p.title FROM visitors v LEFT JOIN posts p ON p.slug COLLATE utf8mb4_unicode_ci = SUBSTRING_INDEX(SUBSTRING_INDEX(v.page,'?',1),'/',-1) COLLATE utf8mb4_unicode_ci WHERE v.visit_date>=? AND v.page LIKE ? AND v.page<>? AND v.page<>? GROUP BY v.page, p.title ORDER BY c DESC LIMIT 10"); $st->execute([$since,$wartaLike,$wartaIdx,$wartaIndeks]); $topWarta=$st->fetchAll();
 $st=$db->prepare("SELECT browser, COUNT(*) c FROM visitors WHERE visit_date>=? GROUP BY browser ORDER BY c DESC LIMIT 8"); $st->execute([$since]); $browsers=$st->fetchAll();
 $st=$db->prepare("SELECT device, COUNT(*) c FROM visitors WHERE visit_date>=? GROUP BY device ORDER BY c DESC LIMIT 8"); $st->execute([$since]); $devices=$st->fetchAll();
 $st=$db->prepare("SELECT os, COUNT(*) c FROM visitors WHERE visit_date>=? GROUP BY os ORDER BY c DESC LIMIT 8"); $st->execute([$since]); $oses=$st->fetchAll();
 $recent=$db->query("SELECT visit_date, ip, page, referrer, browser, os, device, created_at FROM visitors ORDER BY id DESC LIMIT 25")->fetchAll();
+$onlineList=$db->query("SELECT ip, page, browser, os, device, MAX(created_at) last_seen, COUNT(*) hits FROM visitors WHERE created_at >= (NOW() - INTERVAL 5 MINUTE) GROUP BY ip, page, browser, os, device ORDER BY last_seen DESC LIMIT 30")->fetchAll();
 
 require ROOT.'/templates/admin/header.php'; ?>
 <div class="flex flex-wrap items-center gap-2 mb-4">
@@ -87,6 +90,24 @@ require ROOT.'/templates/admin/header.php'; ?>
       </div>
     </div>
   </div>
+</div>
+
+<div class="bg-white rounded-2xl border overflow-hidden mb-4">
+  <div class="px-4 py-3 font-bold border-b text-sm flex items-center gap-2"><i class="fa fa-signal text-emerald-500"></i>Pengunjung Online <span class="text-[11px] bg-emerald-100 text-emerald-700 px-2 py-0.5 rounded-full font-bold"><span class="inline-block w-2 h-2 rounded-full bg-emerald-500 mr-1 animate-pulse"></span><?= (int)$online ?> aktif</span><span class="text-xs font-normal text-slate-400">(5 menit terakhir)</span></div>
+  <div class="overflow-x-auto"><table class="w-full text-sm min-w-[760px]">
+    <tr class="text-left text-slate-500 text-xs uppercase bg-slate-50"><th class="p-3">Terakhir Aktif</th><th class="p-3">IP</th><th class="p-3">Halaman</th><th class="p-3">Perangkat</th><th class="p-3">Browser</th><th class="p-3">OS</th><th class="p-3">Hits</th></tr>
+    <?php if(!$onlineList): ?><tr><td colspan="7" class="p-8 text-center text-slate-500">Tidak ada pengunjung online saat ini.</td></tr><?php endif; ?>
+    <?php foreach($onlineList as $o): ?>
+    <tr class="border-t hover:bg-slate-50">
+      <td class="p-3 text-xs whitespace-nowrap"><?= Helper::e(date('H:i:s',strtotime($o['last_seen']))) ?></td>
+      <td class="p-3 text-xs font-mono"><?= Helper::e($o['ip']??'-') ?></td>
+      <td class="p-3 text-xs max-w-[260px] truncate" title="<?= Helper::e($o['page']??'') ?>"><?= Helper::e($o['page']?:'/') ?></td>
+      <td class="p-3 text-xs"><?= Helper::e($o['device']?:'-') ?></td>
+      <td class="p-3 text-xs"><?= Helper::e($o['browser']?:'-') ?></td>
+      <td class="p-3 text-xs"><?= Helper::e($o['os']?:'-') ?></td>
+      <td class="p-3 text-xs font-bold"><?= (int)$o['hits'] ?></td>
+    </tr><?php endforeach; ?>
+  </table></div>
 </div>
 
 <div class="bg-white rounded-2xl border overflow-hidden">

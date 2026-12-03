@@ -23,9 +23,6 @@ if($_SERVER['REQUEST_METHOD']==='POST'){
     // ensure unique slug
     $base=$slug; $n=1; while(true){ $ck=$db->prepare("SELECT id FROM posts WHERE slug=? LIMIT 1"); $ck->execute([$slug]); if(!$ck->fetch()) break; $slug=$base.'-'.$n++; }
     $content=(string)$row['content'];
-    // embed photos into content if present
-    $imgTags=''; foreach(['photo1','photo2'] as $pf){ $fn=$row[$pf]??''; if($fn){ $imgTags.='<p><img src="'.Helper::e(Helper::upload($fn)).'" alt="'.Helper::e($t).'"></p>'; } }
-    if($imgTags && stripos($content,'<img')===false){ $content.=$imgTags; }
     $excerpt=Helper::excerpt(strip_tags($content),180);
     $img=$row['photo1']?:null;
     $catId=!empty($row['category_id'])?(int)$row['category_id']:null;
@@ -33,6 +30,16 @@ if($_SERVER['REQUEST_METHOD']==='POST'){
     $authorName=trim((string)$row['name']);
     $pub=date('Y-m-d H:i:s');
     try{
+      foreach(['photo1','photo2'] as $pf){
+        $fn=trim((string)($row[$pf]??'')); if($fn==='') continue;
+        $abs=ROOT.'/assets/uploads/'.$fn; if(!is_file($abs)) continue;
+        $ck=$db->prepare("SELECT id FROM media WHERE filename=? OR filepath=? LIMIT 1"); $ck->execute([$fn,'assets/uploads/'.$fn]);
+        if(!$ck->fetch()){
+          $fi=new finfo(FILEINFO_MIME_TYPE); $mime=(string)($fi->file($abs)?:'image/jpeg');
+          $db->prepare("INSERT INTO media(filename,filepath,mime,extension,size_bytes,alt,uploaded_by) VALUES(?,?,?,?,?,?,?)")
+            ->execute([$fn,'assets/uploads/'.$fn,$mime,strtolower(pathinfo($fn,PATHINFO_EXTENSION)),(int)@filesize($abs),$t,$authorId]);
+        }
+      }
       $db->prepare("INSERT INTO posts(title,slug,category_id,excerpt,content,featured_image,status,author_id,author_name,published_at) VALUES(?,?,?,?,?,?,?,?,?,?)")
         ->execute([$t,$slug,$catId,$excerpt,$content,$img,$postStatus,$authorId,$authorName,$pub]);
       $postId=(int)$db->lastInsertId();
@@ -68,7 +75,7 @@ require ROOT.'/templates/admin/header.php';
     <?php foreach(['all'=>'Semua','pending'=>'Pending','approved'=>'Disetujui','rejected'=>'Ditolak','unread'=>'Belum dibaca'] as $k=>$lb): ?>
       <a href="?f=<?= $k ?>" class="text-xs font-bold px-3 py-2 rounded-xl border <?= $f===$k?'bg-slate-800 text-white':'bg-white' ?>"><?= $lb ?></a>
     <?php endforeach; ?>
-    <form method="post" data-confirm><?= Security::csrfField() ?><input type="hidden" name="act" value="read_all"><button class="text-xs font-bold px-3 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white"><i class="fa fa-check-double mr-1"></i>Semua dibaca</button></form>
+    <form method="post" data-confirm data-confirm-title="Tandai semua dibaca?" data-confirm-text="Semua kiriman warta akan ditandai sudah dibaca." data-confirm-icon="question" data-confirm-btn="Ya, Tandai" data-confirm-color="#059669"><?= Security::csrfField() ?><input type="hidden" name="act" value="read_all"><button class="text-xs font-bold px-3 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white"><i class="fa fa-check-double mr-1"></i>Semua dibaca</button></form>
   </div>
 </div>
 <div class="bg-white rounded-2xl border overflow-hidden">
@@ -85,11 +92,11 @@ require ROOT.'/templates/admin/header.php';
   <td class="p-3"><span class="flex gap-1 justify-end flex-wrap">
     <button type="button" class="kw-view w-8 h-8 border rounded-lg grid place-items-center bg-white hover:text-emerald-600" title="Lihat" data-row='<?= htmlspecialchars(json_encode(['id'=>(int)$r['id'],'name'=>$r['name'],'email'=>$r['email'],'phone'=>$r['phone'],'title'=>$r['title'],'tags'=>$r['tags'],'cat'=>$r['cat_name'],'content'=>$r['content'],'photo1'=>$r['photo1']?Helper::upload($r['photo1']):'','photo2'=>$r['photo2']?Helper::upload($r['photo2']):'','status'=>$r['status'],'admin_note'=>$r['admin_note'],'post_id'=>$r['post_id'],'created'=>$r['created_at']],JSON_UNESCAPED_UNICODE),ENT_QUOTES,'UTF-8') ?>'><i class="fa fa-eye text-xs"></i></button>
     <?php if($st!=='approved'): ?>
-    <form method="post" data-confirm class="inline"><?= Security::csrfField() ?><input type="hidden" name="act" value="make_post"><input type="hidden" name="id" value="<?= (int)$r['id'] ?>"><input type="hidden" name="post_status" value="draft"><button class="w-8 h-8 border rounded-lg grid place-items-center bg-white hover:text-sky-600" title="Jadikan Draft Warta"><i class="fa fa-file-circle-plus text-xs"></i></button></form>
-    <form method="post" data-confirm class="inline"><?= Security::csrfField() ?><input type="hidden" name="act" value="make_post"><input type="hidden" name="id" value="<?= (int)$r['id'] ?>"><input type="hidden" name="post_status" value="published"><button class="w-8 h-8 border rounded-lg grid place-items-center bg-white hover:text-emerald-600" title="Terbitkan Jadi Warta"><i class="fa fa-check text-xs"></i></button></form>
-    <form method="post" data-confirm class="inline"><?= Security::csrfField() ?><input type="hidden" name="act" value="reject"><input type="hidden" name="id" value="<?= (int)$r['id'] ?>"><button class="w-8 h-8 border rounded-lg grid place-items-center bg-white hover:text-amber-600" title="Tolak"><i class="fa fa-ban text-xs"></i></button></form>
+    <form method="post" data-confirm data-confirm-title="Jadikan draft warta?" data-confirm-text="Kiriman ini akan dikonversi menjadi warta berstatus draft." data-confirm-icon="question" data-confirm-btn="Ya, Jadikan Draft" data-confirm-color="#0284c7" class="inline"><?= Security::csrfField() ?><input type="hidden" name="act" value="make_post"><input type="hidden" name="id" value="<?= (int)$r['id'] ?>"><input type="hidden" name="post_status" value="draft"><button class="w-8 h-8 border rounded-lg grid place-items-center bg-white hover:text-sky-600" title="Jadikan Draft Warta"><i class="fa fa-file-circle-plus text-xs"></i></button></form>
+    <form method="post" data-confirm data-confirm-title="Terbitkan jadi warta?" data-confirm-text="Kiriman ini akan dikonversi dan langsung diterbitkan sebagai warta." data-confirm-icon="question" data-confirm-btn="Ya, Terbitkan" data-confirm-color="#059669" class="inline"><?= Security::csrfField() ?><input type="hidden" name="act" value="make_post"><input type="hidden" name="id" value="<?= (int)$r['id'] ?>"><input type="hidden" name="post_status" value="published"><button class="w-8 h-8 border rounded-lg grid place-items-center bg-white hover:text-emerald-600" title="Terbitkan Jadi Warta"><i class="fa fa-check text-xs"></i></button></form>
+    <form method="post" data-confirm data-confirm-title="Tolak kiriman ini?" data-confirm-text="Kiriman akan ditandai ditolak dan tidak dipublikasikan." data-confirm-icon="warning" data-confirm-btn="Ya, Tolak" data-confirm-color="#d97706" class="inline"><?= Security::csrfField() ?><input type="hidden" name="act" value="reject"><input type="hidden" name="id" value="<?= (int)$r['id'] ?>"><button class="w-8 h-8 border rounded-lg grid place-items-center bg-white hover:text-amber-600" title="Tolak"><i class="fa fa-ban text-xs"></i></button></form>
     <?php endif; ?>
-    <form method="post" data-confirm class="inline"><?= Security::csrfField() ?><input type="hidden" name="act" value="delete"><input type="hidden" name="id" value="<?= (int)$r['id'] ?>"><button class="w-8 h-8 border rounded-lg grid place-items-center bg-white text-red-600" title="Hapus"><i class="fa fa-trash text-xs"></i></button></form>
+    <form method="post" data-confirm data-confirm-title="Hapus kiriman ini?" data-confirm-text="Kiriman dan foto terlampir akan dihapus permanen." data-confirm-icon="warning" data-confirm-btn="Ya, Hapus" data-confirm-color="#dc2626" class="inline"><?= Security::csrfField() ?><input type="hidden" name="act" value="delete"><input type="hidden" name="id" value="<?= (int)$r['id'] ?>"><button class="w-8 h-8 border rounded-lg grid place-items-center bg-white text-red-600" title="Hapus"><i class="fa fa-trash text-xs"></i></button></form>
   </span></td>
 </tr><?php endforeach; ?></table></div></div>
 <script>

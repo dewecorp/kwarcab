@@ -1,5 +1,5 @@
 <?php declare(strict_types=1); Auth::requireRole(['administrator','editor']); $title='Section Builder';
-$types = ['hero'=>['Hero','fa-panorama'],'carousel'=>['Carousel','fa-clone'],'carousel-warta'=>['Carousel Warta','fa-clone'],'kategori-warta'=>['Kategori Warta','fa-tags'],'countdown'=>['Countdown Timer','fa-clock'],'image'=>['Image','fa-image'],'video'=>['Video','fa-video'],'audio'=>['Audio','fa-music'],'html'=>['Custom HTML','fa-code'],'sambutan'=>['Sambutan','fa-user-tie'],'statistik'=>['Data Pramuka','fa-chart-simple'],'warta'=>['Warta','fa-newspaper'],'agenda'=>['Agenda','fa-calendar-days'],'pengumuman'=>['Pengumuman','fa-bullhorn'],'galeri'=>['Galeri','fa-images'],'struktur'=>['Struktur','fa-sitemap'],'prestasi'=>['Prestasi','fa-trophy'],'proker'=>['Program Kerja','fa-clipboard-list'],'cta'=>['CTA','fa-bullhorn']];
+$types = ['hero'=>['Hero','fa-panorama'],'carousel'=>['Carousel','fa-clone'],'carousel-warta'=>['Carousel Warta','fa-clone'],'kategori-warta'=>['Kategori Warta','fa-tags'],'countdown'=>['Countdown Timer','fa-clock'],'image'=>['Image','fa-image'],'video'=>['Video','fa-video'],'audio'=>['Audio','fa-music'],'html'=>['Custom HTML','fa-code'],'sambutan'=>['Sambutan','fa-user-tie'],'statistik'=>['Data Pramuka','fa-chart-simple'],'warta'=>['Warta','fa-newspaper'],'agenda'=>['Agenda','fa-calendar-days'],'galeri'=>['Galeri','fa-images'],'struktur'=>['Struktur','fa-sitemap'],'prestasi'=>['Prestasi','fa-trophy'],'proker'=>['Program Kerja','fa-clipboard-list'],'cta'=>['CTA','fa-bullhorn']];
 $styles = [
   'default' => 'Default (Polos)',
   'card' => 'Card (Kartu)',
@@ -422,15 +422,15 @@ $useSlides = $isCarousel;
 $curType = $edit['type'] ?? '';
 // Field per fungsi section (tak semua section butuh semua field)
 $showTitle = !in_array($curType, [], true);
-$showSubtitle = in_array($curType, ['hero', 'carousel', 'carousel-warta', 'kategori-warta', 'countdown', 'image', 'video', 'audio', 'warta', 'galeri', 'struktur', 'prestasi', 'cta', 'custom', 'html', 'agenda', 'pengumuman', 'sambutan', 'statistik', ''], true);
+$showSubtitle = in_array($curType, ['hero', 'carousel', 'carousel-warta', 'kategori-warta', 'countdown', 'image', 'video', 'audio', 'warta', 'galeri', 'struktur', 'prestasi', 'cta', 'custom', 'html', 'agenda', 'sambutan', 'statistik', ''], true);
 $showContent = in_array($curType, ['custom', 'countdown', 'audio', 'html', 'cta', ''], true);
 $showImage = in_array($curType, ['hero', 'image', 'custom', 'html', ''], true); // hero/image 1 gambar; carousel via tab Slide; video via field khusus
 $showBtns = in_array($curType, ['hero', 'image', 'cta', 'custom', 'html', ''], true); // default 1 tombol + tambah
 $showVideo = ($curType === 'video');
-$showLimit = in_array($curType, ['carousel', 'warta', 'carousel-warta', 'kategori-warta', 'galeri', 'struktur', 'prestasi', 'agenda', 'pengumuman', ''], true);
+$showLimit = in_array($curType, ['carousel', 'warta', 'carousel-warta', 'kategori-warta', 'galeri', 'struktur', 'prestasi', 'agenda', ''], true);
 $showGrid = in_array($curType, ['warta','kategori-warta','struktur','prestasi','galeri','statistik'], true) || $curType === '';
 $showSlide = ($curType === 'carousel');
-$limitLabel = ['carousel' => 'Jumlah slide', 'warta' => 'Jumlah warta', 'carousel-warta' => 'Jumlah warta (default)', 'kategori-warta' => 'Warta per kategori', 'galeri' => 'Jumlah foto', 'struktur' => 'Jumlah orang', 'prestasi' => 'Jumlah prestasi', 'agenda' => 'Jumlah agenda', 'pengumuman' => 'Jumlah pengumuman'];
+$limitLabel = ['carousel' => 'Jumlah slide', 'warta' => 'Jumlah warta', 'carousel-warta' => 'Jumlah warta (default)', 'kategori-warta' => 'Warta per kategori', 'galeri' => 'Jumlah foto', 'struktur' => 'Jumlah orang', 'prestasi' => 'Jumlah prestasi', 'agenda' => 'Jumlah agenda'];
 ?>
 <div data-pane="konten" class="grid gap-2">
 <input type="hidden" name="type" id="f_type" value="<?= Helper::e($edit['type'] ?? ($_GET['new_type'] ?? 'custom')) ?>">
@@ -719,8 +719,8 @@ $presColorOpts = [
 <?php endif; ?>
 </div></div></div>
 <script>
-const TYPEHINT={hero:'Hero: 1 gambar + judul + subjudul + tombol. Tanpa slide, tanpa limit item.',carousel:'Carousel: multi-gambar lewat tab Slide. Tanpa tombol section, input tombol disembunyikan.',countdown:'Countdown: judul + subjudul + target waktu di Konten (cth: 2026-12-31 23:59).',image:'Image: 1 gambar + judul + subjudul overlay + tombol.',video:'Video: tempel link YouTube biasa (watch?v= / youtu.be / shorts) ATAU embed. Auto jadi embed. Tinggi proporsional max 420px.',audio:'Audio: URL file MP3 di Konten + judul. Auto render audio player.',html:'Custom HTML: tulis HTML bebas di Konten + tombol (tambah bila perlu).',sambutan:'Sambutan: otomatis dari Profil. Atur posisi gambar + style foto + style teks di tab Gaya.',statistik:'Data Pramuka: otomatis dari Kwarcab > Data Pramuka. Judul + gaya grid.',warta:'Warta: judul + limit + gaya grid. Tanpa tombol section.',agenda:'Agenda: judul + limit agenda mendatang.',pengumuman:'Pengumuman: judul + limit info terbaru.',galeri:'Galeri: judul + limit foto.',struktur:'Struktur: pilih sumber (Kwarcab/Pusdiklat) + judul + limit + gaya grid.',prestasi:'Prestasi: judul + limit.',proker:'Program Kerja: otomatis dari Kwarcab > Program Kerja, dikelompokkan per bidang (accordion).',cta:'CTA: judul + subjudul + tombol (tambah bila perlu). Tanpa limit item.',custom:'Custom: konten HTML + gambar + tombol.'};
-const TYPELIMIT={carousel:'Jumlah slide',warta:'Jumlah warta','carousel-warta':'Jumlah warta (default)','kategori-warta':'Warta per kategori',galeri:'Jumlah foto',struktur:'Jumlah orang',prestasi:'Jumlah prestasi',agenda:'Jumlah agenda',pengumuman:'Jumlah pengumuman'};
+const TYPEHINT={hero:'Hero: 1 gambar + judul + subjudul + tombol. Tanpa slide, tanpa limit item.',carousel:'Carousel: multi-gambar lewat tab Slide. Tanpa tombol section, input tombol disembunyikan.',countdown:'Countdown: judul + subjudul + target waktu di Konten (cth: 2026-12-31 23:59).',image:'Image: 1 gambar + judul + subjudul overlay + tombol.',video:'Video: tempel link YouTube biasa (watch?v= / youtu.be / shorts) ATAU embed. Auto jadi embed. Tinggi proporsional max 420px.',audio:'Audio: URL file MP3 di Konten + judul. Auto render audio player.',html:'Custom HTML: tulis HTML bebas di Konten + tombol (tambah bila perlu).',sambutan:'Sambutan: otomatis dari Profil. Atur posisi gambar + style foto + style teks di tab Gaya.',statistik:'Data Pramuka: otomatis dari Kwarcab > Data Pramuka. Judul + gaya grid.',warta:'Warta: judul + limit + gaya grid. Tanpa tombol section.',agenda:'Agenda: judul + limit agenda mendatang.',galeri:'Galeri: judul + limit foto.',struktur:'Struktur: pilih sumber (Kwarcab/Pusdiklat) + judul + limit + gaya grid.',prestasi:'Prestasi: judul + limit.',proker:'Program Kerja: otomatis dari Kwarcab > Program Kerja, dikelompokkan per bidang (accordion).',cta:'CTA: judul + subjudul + tombol (tambah bila perlu). Tanpa limit item.',custom:'Custom: konten HTML + gambar + tombol.'};
+const TYPELIMIT={carousel:'Jumlah slide',warta:'Jumlah warta','carousel-warta':'Jumlah warta (default)','kategori-warta':'Warta per kategori',galeri:'Jumlah foto',struktur:'Jumlah orang',prestasi:'Jumlah prestasi',agenda:'Jumlah agenda'};
 function applyType(){
   // Tipe terkunci (hidden input) — field sudah dirender server per fungsi. Jangan paksa tampil.
   if(!document.getElementById('f_type'))return;
@@ -741,7 +741,7 @@ function applyType(){
   if(t==='audio'){hide('image');hide('btns');hide('limit')}
   if(t==='html'){hide('image');hide('limit')}
   if(['sambutan','statistik','proker'].includes(t)){hide('subtitle');hide('content');hide('image');hide('btns');hide('limit')}
-  if(['warta','carousel-warta','kategori-warta','galeri','struktur','prestasi','agenda','pengumuman'].includes(t)){hide('content');hide('image');hide('btns')}
+  if(['warta','carousel-warta','kategori-warta','galeri','struktur','prestasi','agenda'].includes(t)){hide('content');hide('image');hide('btns')}
   if(t==='struktur'){show('struktur_src')}
   if(t==='cta'){hide('content');hide('image');hide('limit')}
   if(t==='custom'){hide('limit')}

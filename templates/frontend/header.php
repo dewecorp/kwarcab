@@ -26,7 +26,10 @@ try {
   $_up = parse_url($_SERVER['REQUEST_URI'] ?? '/', PHP_URL_PATH) ?: '/';
   $_ua = substr((string)($_SERVER['HTTP_USER_AGENT'] ?? ''), 0, 500);
   $_isBot = preg_match('/bot|crawl|spider|slurp|bingpreview|facebookexternalhit|headless|lighthouse/i', $_ua);
-  if (!$_isBot && !preg_match('#^/(admin|assets|api)(/|$)#', $_up)) {
+  $_base = rtrim(parse_url(BASE_URL, PHP_URL_PATH) ?: '', '/');
+  $_upRel = $_up;
+  if ($_base !== '' && str_starts_with($_up, $_base)) { $_upRel = substr($_up, strlen($_base)); if ($_upRel === '') $_upRel = '/'; }
+  if (!$_isBot && !preg_match('#^/(admin|assets|api)(/|$)#', $_upRel)) {
     $_ip = $_SERVER['REMOTE_ADDR'] ?? null;
     $_ref = substr((string)($_SERVER['HTTP_REFERER'] ?? ''), 0, 500);
     $_dev = preg_match('/mobile|android|iphone|ipad|ipod/i', $_ua) ? (preg_match('/ipad|tablet/i', $_ua) ? 'Tablet' : 'Mobile') : 'Desktop';

@@ -70,7 +70,7 @@ $heroTheme='theme';
         <li><strong>Kategori Giat Pramuka</strong> = untuk Warta seputar kegiatan yang sudah diagendakan Kwarcab Jepara.</li>
         <li><strong>Kategori Warta Pramuka</strong> = untuk Warta seputar kegiatan kepramukaan di wilayah Kwarcab Jepara.</li>
         <li><strong>Kategori Artikel</strong> = untuk semua artikel terkait kepramukaan.</li>
-        <li><strong>Kategori Publikasi</strong> = untuk edaran dan pengumuman kegiatan kepramukaan.</li>
+        <li><strong>Kategori Publikasi</strong> = untuk edaran kegiatan kepramukaan.</li>
       </ul>
       <p>Tulisan Kakak akan diperiksa terlebih dahulu oleh <strong>PUSDATIN Kwarcab Jepara</strong> sebelum kemudian dapat dipublikasikan.<br><strong>Salam Pramuka!</strong></p>
     </div>

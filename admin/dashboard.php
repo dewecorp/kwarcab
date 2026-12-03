@@ -2,7 +2,7 @@
 declare(strict_types=1);
 $title = 'Dashboard';
 $c = [];
-foreach (['warta'=>"SELECT COUNT(*) FROM posts WHERE deleted_at IS NULL",'pages'=>"SELECT COUNT(*) FROM pages WHERE deleted_at IS NULL",'structure'=>"SELECT COUNT(*) FROM structures",'galleries'=>"SELECT COUNT(*) FROM galleries",'announcements'=>"SELECT COUNT(*) FROM announcements"] as $k=>$q) {
+foreach (['warta'=>"SELECT COUNT(*) FROM posts WHERE deleted_at IS NULL",'pages'=>"SELECT COUNT(*) FROM pages WHERE deleted_at IS NULL",'structure'=>"SELECT COUNT(*) FROM structures",'galleries'=>"SELECT COUNT(*) FROM galleries"] as $k=>$q) {
   try { $c[$k] = (int)$db->query($q)->fetchColumn(); } catch (Throwable) { $c[$k] = 0; }
 }
 // Retensi: aktivitas >24 jam hapus otomatis
@@ -11,9 +11,6 @@ try { $recent = $db->query("SELECT a.*, u.name uname FROM activity_logs a LEFT J
 try { $total24 = (int)$db->query("SELECT COUNT(*) FROM activity_logs")->fetchColumn(); } catch (Throwable) { $total24 = count($recent); }
 try { $drafts = []; } catch (Throwable) { $drafts = []; }
 try { $nDraft = 0; } catch (Throwable) { $nDraft = 0; }
-try { $anns = $db->query("SELECT id,title,content,attachment,published_at,created_at FROM announcements WHERE status='published' ORDER BY published_at DESC, id DESC LIMIT 5")->fetchAll(); } catch (Throwable) { $anns = []; }
-try { $nAnn = (int)$db->query("SELECT COUNT(*) FROM announcements WHERE status='published'")->fetchColumn(); } catch (Throwable) { $nAnn = count($anns); }
-try { $nAnnFile = (int)$db->query("SELECT COUNT(*) FROM announcements WHERE status='published' AND attachment IS NOT NULL AND attachment<>''")->fetchColumn(); } catch (Throwable) { $nAnnFile = 0; }
 try { $upcoming = $db->query("SELECT id,title,event_date,end_date,start_time,end_time,location,description FROM agenda WHERE COALESCE(end_date,event_date)>=CURDATE() ORDER BY event_date LIMIT 5")->fetchAll(); } catch (Throwable) { $upcoming = []; }
 try { $nAgenda = (int)$db->query("SELECT COUNT(*) FROM agenda WHERE event_date>=CURDATE()")->fetchColumn(); } catch (Throwable) { $nAgenda = count($upcoming); }
 // Grafik warta 6 bulan terakhir
@@ -26,8 +23,8 @@ try {
   foreach ($rows as $r) $map[$r['ym']][$r['status']] = (int)$r['n'];
   for ($i = 5; $i >= 0; $i--) { $m = date('Y-m', strtotime("-$i month")); $dataPub[] = $map[$m]['published'] ?? 0; $dataDraft[] = $map[$m]['draft'] ?? 0; }
 } catch (Throwable) { $dataPub = array_fill(0,6,0); $dataDraft = array_fill(0,6,0); }
-$modIcon = ['warta'=>'fa-newspaper','pages'=>'fa-file-lines','categories'=>'fa-tags','media'=>'fa-photo-film','gallery'=>'fa-images','announcements'=>'fa-bullhorn','agenda'=>'fa-calendar-days','structure'=>'fa-sitemap','menus'=>'fa-list-ul','megamenu'=>'fa-layer-group','sliders'=>'fa-clone','widgets'=>'fa-puzzle-piece','footer'=>'fa-shoe-prints','sections'=>'fa-table-columns','settings'=>'fa-gear','users'=>'fa-users','logs'=>'fa-database','db'=>'fa-database','auth'=>'fa-key','extras'=>'fa-trophy'];
-$modLabel = ['warta'=>'Warta','pages'=>'Halaman','categories'=>'Kategori','media'=>'Media','gallery'=>'Galeri','announcements'=>'Pengumuman','agenda'=>'Agenda','structure'=>'Pengurus Kwarcab','menus'=>'Menu','megamenu'=>'Mega Menu','sliders'=>'Slider','widgets'=>'Widget Sidebar','footer'=>'Footer','sections'=>'Section','settings'=>'Pengaturan','users'=>'User','logs'=>'Log','db'=>'Database','auth'=>'Autentikasi','extras'=>'Ekskul & Prestasi'];
+$modIcon = ['warta'=>'fa-newspaper','pages'=>'fa-file-lines','categories'=>'fa-tags','media'=>'fa-photo-film','gallery'=>'fa-images','agenda'=>'fa-calendar-days','structure'=>'fa-sitemap','menus'=>'fa-list-ul','megamenu'=>'fa-layer-group','sliders'=>'fa-clone','widgets'=>'fa-puzzle-piece','footer'=>'fa-shoe-prints','sections'=>'fa-table-columns','settings'=>'fa-gear','users'=>'fa-users','logs'=>'fa-database','db'=>'fa-database','auth'=>'fa-key','extras'=>'fa-trophy'];
+$modLabel = ['warta'=>'Warta','pages'=>'Halaman','categories'=>'Kategori','media'=>'Media','gallery'=>'Galeri','agenda'=>'Agenda','structure'=>'Pengurus Kwarcab','menus'=>'Menu','megamenu'=>'Mega Menu','sliders'=>'Slider','widgets'=>'Widget Sidebar','footer'=>'Footer','sections'=>'Section','settings'=>'Pengaturan','users'=>'User','logs'=>'Log','db'=>'Database','auth'=>'Autentikasi','extras'=>'Ekskul & Prestasi'];
 $actLabel = ['create'=>'Menambah','update'=>'Mengubah','save'=>'Menyimpan','delete'=>'Menghapus','login'=>'Masuk','logout'=>'Keluar','backup'=>'Backup'];
 $actColor = ['create'=>'bg-emerald-500','update'=>'bg-sky-500','save'=>'bg-sky-500','delete'=>'bg-red-500','login'=>'bg-emerald-500','logout'=>'bg-slate-400','backup'=>'bg-violet-500'];
 $actBadge = ['create'=>'bg-emerald-100 text-emerald-700','update'=>'bg-sky-100 text-sky-700','save'=>'bg-sky-100 text-sky-700','delete'=>'bg-red-100 text-red-700','login'=>'bg-emerald-100 text-emerald-700','logout'=>'bg-slate-200 text-slate-600','backup'=>'bg-violet-100 text-violet-700'];
@@ -35,6 +32,7 @@ $totalAct = count($recent);
 $uniqUser = $recent ? count(array_unique(array_map(fn($x)=>$x['uname']??'Sistem',$recent))) : 0;
 $nAdd = 0; $nEdit = 0; $nDel = 0; $nLogin = 0;
 foreach ($recent as $x) { $a = $x['action'] ?? ''; if ($a==='create') $nAdd++; elseif ($a==='update'||$a==='save') $nEdit++; elseif ($a==='delete') $nDel++; elseif ($a==='login') $nLogin++; }
+try{ $onlineNow=(int)$db->query("SELECT COUNT(DISTINCT ip) FROM visitors WHERE created_at >= (NOW() - INTERVAL 5 MINUTE)")->fetchColumn(); $onlineList=$db->query("SELECT ip,page,browser,os,device,MAX(created_at) last_seen,COUNT(*) hits FROM visitors WHERE created_at >= (NOW() - INTERVAL 5 MINUTE) GROUP BY ip,page,browser,os,device ORDER BY last_seen DESC LIMIT 15")->fetchAll(); }catch(Throwable){ $onlineNow=0; $onlineList=[]; }
 require ROOT.'/templates/admin/header.php';
 ?>
 <h1 class="text-xl font-extrabold mb-4">Dashboard</h1>
@@ -44,49 +42,21 @@ require ROOT.'/templates/admin/header.php';
   ['Halaman',$c['pages'],'fa-file-lines','from-sky-500 to-indigo-600','admin/pages'],
   ['Pengurus Kwarcab',$c['structure'],'fa-sitemap','from-amber-500 to-orange-600','admin/structure'],
   ['Galeri',$c['galleries'],'fa-images','from-violet-500 to-purple-600','admin/gallery'],
-  ['Pengumuman',$c['announcements'],'fa-bullhorn','from-rose-500 to-pink-600','admin/announcements'],
+  ['Online Sekarang',$onlineNow,'fa-signal','from-lime-500 to-green-600','admin/pengunjung'],
 ] as $s): ?>
 <a href="<?= Helper::url($s[4]) ?>" class="bg-gradient-to-br <?= $s[3] ?> text-white rounded-2xl p-4 shadow hover:scale-[1.02] hover:shadow-lg transition">
 <span class="w-9 h-9 rounded-xl bg-white/20 grid place-items-center"><i class="fa <?= $s[2] ?>"></i></span>
 <p class="text-2xl font-extrabold mt-2"><?= $s[1] ?></p><p class="text-xs text-white/85"><?= $s[0] ?></p></a>
 <?php endforeach; ?>
 </div>
-<!-- Baris 1: Grafik Warta berdampingan dengan Pengumuman -->
-<div class="grid lg:grid-cols-2 gap-3 mt-3">
-  <div class="bg-white rounded-2xl border p-4 flex flex-col">
+<!-- Grafik Warta -->
+  <div class="bg-white rounded-2xl border p-4 flex flex-col mt-3">
     <div class="flex items-center justify-between mb-2">
       <h2 class="font-bold text-sm"><i class="fa fa-chart-column text-emerald-600 mr-1"></i>Grafik Warta (6 bulan)</h2>
       <span class="text-[11px] text-slate-500">Published vs Draft</span>
     </div>
-    <div class="h-64 sm:h-72 flex-1"><canvas id="newsChart"></canvas></div>
+    <div class="h-64 sm:h-72"><canvas id="newsChart"></canvas></div>
   </div>
-
-  <div class="relative overflow-hidden rounded-2xl border p-4 bg-gradient-to-br from-rose-600 via-pink-600 to-fuchsia-600 text-white flex flex-col">
-    <span class="absolute -right-10 -top-12 w-44 h-44 rounded-full border-[18px] border-white/10 pointer-events-none"></span>
-    <span class="absolute -left-14 -bottom-16 w-52 h-52 rounded-full border-[22px] border-white/10 pointer-events-none"></span>
-    <div class="relative flex flex-wrap items-center gap-2 mb-2">
-      <h2 class="font-bold text-sm"><i class="fa fa-bullhorn mr-1"></i>Pengumuman Terbaru</h2>
-      <span class="text-[11px] bg-white text-rose-700 px-2 py-0.5 rounded-full font-bold"><?= $nAnn ?> info</span>
-      <?php if($nAnnFile): ?><span class="text-[11px] bg-white/20 border border-white/30 px-2 py-0.5 rounded-full font-bold"><i class="fa fa-paperclip mr-1"></i><?= $nAnnFile ?> lampiran</span><?php endif; ?>
-      <a href="<?= Helper::url('admin/announcements') ?>" class="ml-auto text-[11px] bg-white/20 border border-white/30 px-2.5 py-1 rounded-lg font-bold hover:bg-white/30">Kelola →</a>
-    </div>
-    <div class="relative flex-1 overflow-y-auto max-h-[300px] pr-1">
-      <?php if(!$anns): ?>
-        <div class="py-10 text-center"><span class="w-11 h-11 rounded-2xl bg-white/20 grid place-items-center mx-auto"><i class="fa fa-bell-slash"></i></span><p class="text-sm text-white/90 mt-2 font-semibold">Belum ada pengumuman</p></div>
-      <?php else: foreach($anns as $i=>$an): $dt=$an['published_at']??$an['created_at']; $hasFile=!empty($an['attachment']); ?>
-        <a href="<?= Helper::url('admin/announcements') ?>" class="flex gap-2.5 items-start bg-white text-slate-800 rounded-xl px-3 py-2.5 mb-2 hover:-translate-y-0.5 hover:shadow-lg transition">
-          <span class="w-9 h-9 rounded-xl text-white grid place-items-center shrink-0 <?= $i===0?'bg-gradient-to-b from-amber-400 to-orange-500':'bg-gradient-to-b from-rose-500 to-pink-600' ?>"><i class="fa <?= $i===0?'fa-star':'fa-bullhorn' ?> text-xs"></i></span>
-          <span class="min-w-0 flex-1">
-            <span class="flex flex-wrap items-center gap-1.5"><b class="text-sm truncate flex-1 min-w-[120px]"><?= Helper::e($an['title']) ?></b><?php if($i===0): ?><span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-amber-100 text-amber-700">TERBARU</span><?php endif; ?><?php if($hasFile): ?><span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-sky-100 text-sky-700"><i class="fa fa-paperclip mr-0.5"></i>Lampiran</span><?php endif; ?></span>
-            <span class="text-[11px] text-slate-400 block mt-0.5"><i class="fa fa-clock mr-1"></i><?= Helper::e(Helper::ago($dt)) ?> • <?= Helper::e(Helper::tgl($dt)) ?></span>
-            <span class="text-xs text-slate-500 block truncate mt-0.5"><?= Helper::e(Helper::excerpt($an['content']??'',90)) ?></span>
-          </span>
-          <span class="self-center text-rose-500 font-bold text-sm shrink-0">→</span>
-        </a>
-      <?php endforeach; endif; ?>
-    </div>
-  </div>
-</div>
 
 <!-- Baris 2: Agenda berdampingan dengan Aktivitas -->
 <div class="grid lg:grid-cols-2 gap-3 mt-3">
@@ -144,6 +114,23 @@ require ROOT.'/templates/admin/header.php';
       <?php endif; ?>
     </div>
   </div>
+</div>
+<div class="bg-white rounded-2xl border overflow-hidden mt-3">
+  <div class="px-4 py-3 font-bold border-b text-sm flex items-center gap-2"><i class="fa fa-signal text-emerald-500"></i>Pengunjung Online <span class="text-[11px] bg-emerald-100 text-emerald-700 px-2 py-0.5 rounded-full font-bold"><span class="inline-block w-2 h-2 rounded-full bg-emerald-500 mr-1 animate-pulse"></span><?= (int)$onlineNow ?> aktif</span><span class="text-xs font-normal text-slate-400">(5 menit terakhir)</span><a href="<?= Helper::url('admin/pengunjung') ?>" class="ml-auto text-[11px] text-emerald-600 font-bold">Detail ��'</a></div>
+  <div class="overflow-x-auto"><table class="w-full text-sm min-w-[760px]">
+    <tr class="text-left text-slate-500 text-xs uppercase bg-slate-50"><th class="p-3">Terakhir Aktif</th><th class="p-3">IP</th><th class="p-3">Halaman</th><th class="p-3">Perangkat</th><th class="p-3">Browser</th><th class="p-3">OS</th><th class="p-3">Hits</th></tr>
+    <?php if(empty($onlineList)): ?><tr><td colspan="7" class="p-8 text-center text-slate-500">Tidak ada pengunjung online saat ini.</td></tr><?php endif; ?>
+    <?php foreach(($onlineList??[]) as $o): ?>
+    <tr class="border-t hover:bg-slate-50">
+      <td class="p-3 text-xs whitespace-nowrap"><?= Helper::e(date('H:i:s',strtotime($o['last_seen']))) ?></td>
+      <td class="p-3 text-xs font-mono"><?= Helper::e($o['ip']??'-') ?></td>
+      <td class="p-3 text-xs max-w-[260px] truncate" title="<?= Helper::e($o['page']??'') ?>"><?= Helper::e($o['page']?:'/') ?></td>
+      <td class="p-3 text-xs"><?= Helper::e($o['device']?:'-') ?></td>
+      <td class="p-3 text-xs"><?= Helper::e($o['browser']?:'-') ?></td>
+      <td class="p-3 text-xs"><?= Helper::e($o['os']?:'-') ?></td>
+      <td class="p-3 text-xs font-bold"><?= (int)$o['hits'] ?></td>
+    </tr><?php endforeach; ?>
+  </table></div>
 </div>
 <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
 <script>

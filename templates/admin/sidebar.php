@@ -24,7 +24,6 @@
 <?= $link('admin/comments', 'fa-comments', 'Komentar'.($cPending>0?' <span class="ml-auto text-[10px] font-extrabold px-2 py-0.5 rounded-full bg-red-500 text-white">'.$cPending.'</span>':'')) ?>
 <?php endif; ?>
 <?php if($role!=='author'): ?>
-<?= $link('admin/announcements', 'fa-bullhorn', 'Pengumuman') ?>
 <p class="px-3 mt-3 text-[11px] font-bold uppercase tracking-wide text-emerald-200/70">Kwarcab</p>
 <?= $link('admin/agenda', 'fa-calendar-days', 'Agenda') ?>
 <?= $link('admin/bidang', 'fa-layer-group', 'Data Bidang') ?>
