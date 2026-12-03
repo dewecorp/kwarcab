@@ -14,7 +14,6 @@ if($_SERVER['REQUEST_METHOD']==='POST'){
     $mid=(int)$_POST['menu_id']; $lb=trim($_POST['label']??''); $url=trim($_POST['url']??'#'); $tgt=!empty($_POST['new_tab'])?'_blank':'_self';
     $kind=in_array($_POST['kind']??'link',['link','mega'],true)?$_POST['kind']:'link';
     $megaId=$kind==='mega'?(int)($_POST['mega_id']??0):null;
-    if($kind==='mega'&&!$megaId){ Session::flash('err','Pilih konten mega menu.'); header('Location: '.Helper::url('admin/menus?menu='.$mid)); exit; }
     if($lb===''||$mid<=0){
       if($ajax){ header('Content-Type: application/json'); echo json_encode(['ok'=>false,'msg'=>'Label wajib diisi.']); exit; }
       Session::flash('err','Menu + label wajib.'); header('Location: '.Helper::url('admin/menus')); exit;
@@ -51,7 +50,6 @@ if($_SERVER['REQUEST_METHOD']==='POST'){
     $lb=trim($_POST['label']??$old['label']); $url=trim($_POST['url']??$old['url']); $tgt=!empty($_POST['new_tab'])?'_blank':'_self';
     $kind=in_array($_POST['kind']??($old['kind']??'link'),['link','mega'],true)?$_POST['kind']:$old['kind'];
     $megaId=$kind==='mega'?(int)($_POST['mega_id']??$old['mega_id']??0):null;
-    if($kind==='mega'&&!$megaId){ Session::flash('err','Pilih konten mega menu.'); header('Location: '.Helper::url('admin/menus?menu='.(int)$_POST['menu_id'])); exit; }
     $db->prepare("UPDATE menu_items SET label=?,url=?,target=?,is_active=?,kind=?,mega_id=? WHERE id=?")->execute([$lb,$url===''?'#':$url,$tgt,!empty($_POST['is_active'])?1:0,$kind,$megaId?:null,(int)$_POST['id']]);
     Auth::log($db,'update','menus',"Ubah $lb ($kind)"); $done='Item diubah.';
   }
@@ -88,8 +86,8 @@ $build=function($items,$parent=null) use (&$build){
 $tree=$build($items);
 // Render nested: <ul class=mkids><li class=mnode data-id>card + editor + <ul class=mkids>anak</ul></li></ul>
 $megaOpts=function($sel) use ($megas){
-  $h='<option value="">-- Pilih konten mega --</option>';
-  foreach($megas as $g)$h.='<option value="'.$g['id'].'"'.((int)($sel??0)==(int)$g['id']?' selected':'').'>'.Helper::e($g['title']).'</option>';
+  $h='<option value="0">Otomatis dari sub-menu (disarankan)</option>';
+  foreach($megas as $g)$h.='<option value="'.$g['id'].'"'.((int)($sel??0)==(int)$g['id']?' selected':'').'>'.Helper::e($g['title']).' (konten kustom)</option>';
   return $h;
 };
 $node=function($n,$depth=0) use (&$node,$megaOpts,$megas){
@@ -109,9 +107,9 @@ $node=function($n,$depth=0) use (&$node,$megaOpts,$megas){
   echo '<div class="m-body hidden border border-t-0 p-2.5 grid gap-1.5 text-xs bg-slate-50 rounded-b-xl mb-1.5">';
   echo '<form method="post" class="grid gap-1.5">'.Security::csrfField().'<input type="hidden" name="act" value="item_update"><input type="hidden" name="id" value="'.$n['id'].'"><input type="hidden" name="menu_id" value="'.$n['menu_id'].'">';
   echo '<label class="grid gap-0.5">Label navigasi<input name="label" value="'.Helper::e($n['label']).'" class="border rounded-lg p-1.5"></label>';
-  echo '<label class="grid gap-0.5">Jenis Menu<select name="kind" class="border rounded-lg p-1.5 m-kind"><option value="link"'.($isMega?'':' selected').'>Tautan (link biasa)</option><option value="mega"'.($isMega?' selected':'').'>Mega Menu</option></select></label>';
-  echo '<label class="grid gap-0.5 m-urlwrap"'.($isMega?' style="display:none"':'').'>URL <span class="text-slate-400">relatif (/profil) atau penuh (https://...)</span><input name="url" value="'.Helper::e($n['url']).'" class="border rounded-lg p-1.5 font-mono"></label>';
-  echo '<label class="grid gap-0.5 m-megawrap"'.($isMega?'':' style="display:none"').'>Konten Mega Menu <a href="'.Helper::url('admin/megamenu').'" target="_blank" rel="noopener noreferrer" class="text-emerald-600">kelola →</a><select name="mega_id" class="border rounded-lg p-1.5">'.$megaOpts($n['mega_id']??null).'</select></label>';
+  echo '<label class="grid gap-0.5">Jenis Menu<select name="kind" class="border rounded-lg p-1.5 m-kind"><option value="link"'.($isMega?'':' selected').'>Tautan biasa</option><option value="mega"'.($isMega?' selected':'').'>Mega Menu</option></select></label>';
+  echo '<label class="grid gap-0.5 m-urlwrap">URL <span class="text-slate-400">relatif (/profil) atau penuh (https://...)</span><input name="url" value="'.Helper::e($n['url']).'" class="border rounded-lg p-1.5 font-mono"></label>';
+  echo '<label class="grid gap-0.5 m-megawrap"'.($isMega?'':' style="display:none"').'>Sumber Mega Menu <span class="text-slate-400 font-normal">Otomatis = pakai sub-menu di bawah item ini</span><select name="mega_id" class="border rounded-lg p-1.5">'.$megaOpts($n['mega_id']??null).'</select></label>';
   echo '<label class="flex gap-1.5 items-center"><input type="checkbox" name="new_tab" value="1" '.($n['target']==='_blank'?'checked':'').'> Buka tab baru</label>';
   echo '<label class="flex gap-1.5 items-center"><input type="checkbox" name="is_active" value="1" '.($n['is_active']?'checked':'').'> Aktif</label>';
   echo '<span class="flex gap-1.5"><button class="flex-1 bg-emerald-600 text-white rounded-lg py-1.5 font-bold"><i class="fa fa-floppy-disk mr-1"></i>Simpan Perubahan</button>';
@@ -147,10 +145,10 @@ require ROOT.'/templates/admin/header.php'; ?>
 <p class="text-xs font-bold uppercase text-slate-400 mb-2"><i class="fa fa-link mr-1"></i>Tautan Khusus</p>
 <form method="post" data-loading class="grid gap-1.5"><?= Security::csrfField() ?><input type="hidden" name="act" value="item"><input type="hidden" name="menu_id" value="<?= $mid ?>">
 <input name="label" required placeholder="Label (mis. PPDB / Akademik)" class="border rounded-lg p-2">
-<label class="grid gap-0.5 text-xs font-bold">Jenis Menu<select name="kind" id="addKind" class="border rounded-lg p-2 font-normal"><option value="link">Tautan (link biasa)</option><option value="mega">Mega Menu</option></select></label>
+<label class="grid gap-0.5 text-xs font-bold">Jenis Menu<select name="kind" id="addKind" class="border rounded-lg p-2 font-normal"><option value="link">Tautan biasa</option><option value="mega">Mega Menu</option></select></label>
 <span id="addUrlWrap" class="grid gap-1.5"><input name="url" placeholder="/pendaftaran atau https://contoh.or.id" class="border rounded-lg p-2 font-mono text-xs">
 <label class="flex gap-1.5 items-center text-xs"><input type="checkbox" name="new_tab" value="1"> Buka tab baru (web luar)</label></span>
-<span id="addMegaWrap" class="grid gap-1.5" style="display:none"><select name="mega_id" class="border rounded-lg p-2 text-xs"><?php foreach($megas as $g): ?><option value="<?= $g['id'] ?>"><?= Helper::e($g['title']) ?></option><?php endforeach; ?></select><a href="<?= Helper::url('admin/megamenu') ?>" target="_blank" rel="noopener noreferrer" class="text-xs text-emerald-600">Kelola konten mega →</a><?php if(!$megas): ?><span class="text-xs text-amber-600">Belum ada mega. Buat dulu di Mega Menu.</span><?php endif; ?></span>
+<span id="addMegaWrap" class="grid gap-1.5" style="display:none"><span class="text-xs text-slate-500">Sumber mega: otomatis pakai sub-menu di bawah item ini. Atau pilih konten kustom.</span><select name="mega_id" class="border rounded-lg p-2 text-xs"><option value="0">Otomatis dari sub-menu (disarankan)</option><?php foreach($megas as $g): ?><option value="<?= $g['id'] ?>"><?= Helper::e($g['title']) ?> (konten kustom)</option><?php endforeach; ?></select></span>
 <button class="bg-emerald-600 text-white rounded-lg py-1.5 font-bold">+ Tambah ke Menu</button></form>
 <div class="grid grid-cols-3 gap-1 mt-2 text-[11px]">
 <?php foreach([['Beranda','/'],['Warta','/warta'],['Galeri','/galeri'],['Pengurus Kwarcab','/struktur-organisasi'],['Agenda','/agenda'],['Kontak','/kontak']] as $q): ?>
@@ -197,13 +195,11 @@ const CSRF='<?= Security::csrfToken() ?>',MID=<?= (int)$mid ?>;
 // toggle Jenis di form tambah: link <-> mega
 document.getElementById('addKind')?.addEventListener('change',e=>{
   const mega=e.target.value==='mega';
-  document.getElementById('addUrlWrap').style.display=mega?'none':'';
   document.getElementById('addMegaWrap').style.display=mega?'':'none';
 });
 // toggle Jenis di tiap editor item
 document.querySelectorAll('.m-kind').forEach(s=>s.addEventListener('change',()=>{
   const mega=s.value==='mega',box=s.closest('form');
-  box.querySelector('.m-urlwrap').style.display=mega?'none':'';
   box.querySelector('.m-megawrap').style.display=mega?'':'none';
 }));
 // buka/tutup editor + tombol Edit & Hapus yang jelas
