@@ -21,6 +21,7 @@ Auth::log($db,'update','settings','Ubah identitas'); Session::flash('ok','Identi
 header('Location: '.Helper::url('admin/settings')); exit; }
 $sets=[]; foreach($db->query("SELECT * FROM settings") as $r) $sets[$r['key']]=$r['value'];
 $prof=$db->query("SELECT * FROM school_profile LIMIT 1")->fetch()?:[];
+$wartaIntroDefault = require ROOT.'/config/warta-intro-default.php';
 require ROOT.'/templates/admin/header.php'; ?>
 <h1 class="text-xl font-extrabold mb-4"><i class="fa fa-building text-emerald-600 mr-1"></i>Identitas</h1>
 <form method="post" enctype="multipart/form-data" data-loading id="identityForm" class="grid lg:grid-cols-2 gap-3 text-sm items-start"><?= Security::csrfField() ?>
@@ -40,17 +41,29 @@ require ROOT.'/templates/admin/header.php'; ?>
 <label class="grid gap-1">Sambutan<textarea name="principal_greeting" id="principalGreeting" rows="6"><?= Helper::e($prof['principal_greeting']??'') ?></textarea><span id="editorWarn" class="hidden text-xs font-normal text-red-600">Editor gagal dimuat (CDN diblokir). Textarea biasa tetap bisa disimpan.</span></label>
 <label class="grid gap-1">Foto<?php if(!empty($prof['principal_photo'])): ?><img id="ppPreview" src="<?= Helper::upload($prof['principal_photo']) ?>" alt="Foto" class="h-32 w-28 object-cover rounded-xl border shadow-sm"><?php else: ?><img id="ppPreview" class="hidden h-32 w-28 object-cover rounded-xl border shadow-sm" alt="Preview"><?php endif; ?><input type="file" name="principal_photo" id="ppInput" accept="image/*" class="border rounded-lg p-2"></label></div>
 </div>
+<div class="lg:col-span-2 bg-white rounded-2xl border p-4 grid gap-2"><h2 class="font-bold"><i class="fa fa-paper-plane text-emerald-600 mr-1"></i>Narasi Halaman Kirim Warta</h2>
+<p class="text-xs text-slate-500">Teks pengantar yang tampil di atas formulir halaman <b>Kirim Warta</b>. Boleh memakai format tebal, daftar, dan tautan.</p>
+<label class="grid gap-1">Narasi<textarea name="s[warta_intro]" id="wartaIntro" rows="10"><?= Helper::e(($sets['warta_intro'] ?? '') !== '' ? $sets['warta_intro'] : $wartaIntroDefault) ?></textarea><span id="wartaIntroWarn" class="hidden text-xs font-normal text-red-600">Editor gagal dimuat (CDN diblokir). Textarea biasa tetap bisa disimpan.</span></label></div>
 <div class="lg:col-span-2 flex justify-center"><button class="bg-emerald-600 hover:bg-emerald-500 text-white rounded-xl px-10 py-2.5 font-bold w-full sm:w-auto sm:min-w-[220px]"><i class="fa fa-floppy-disk mr-1"></i>Simpan Identitas</button></div></form>
 <script src="https://cdn.jsdelivr.net/npm/tinymce@7.6.1/tinymce.min.js"></script>
 <script>
-let greetEditor=null;
+let greetEditor=null,wartaIntroEditor=null;
 (function(){
   const el=document.getElementById('principalGreeting'),warn=document.getElementById('editorWarn');
   if(!el)return;
   if(!window.tinymce||!window.RichEditorCreate){ warn&&warn.classList.remove('hidden'); return; }
   window.RichEditorCreate(el,{height:460}).then(e=>{greetEditor=e}).catch(()=>warn&&warn.classList.remove('hidden'));
 })();
-document.getElementById('identityForm').addEventListener('submit',()=>{ if(greetEditor){ try{document.getElementById('principalGreeting').value=greetEditor.getData()}catch(_){} } });
+(function(){
+  const el=document.getElementById('wartaIntro'),warn=document.getElementById('wartaIntroWarn');
+  if(!el)return;
+  if(!window.tinymce||!window.RichEditorCreate){ warn&&warn.classList.remove('hidden'); return; }
+  window.RichEditorCreate(el,{height:360}).then(e=>{wartaIntroEditor=e}).catch(()=>warn&&warn.classList.remove('hidden'));
+})();
+document.getElementById('identityForm').addEventListener('submit',()=>{
+  if(greetEditor){ try{document.getElementById('principalGreeting').value=greetEditor.getData()}catch(_){} }
+  if(wartaIntroEditor){ try{document.getElementById('wartaIntro').value=wartaIntroEditor.getData()}catch(_){} }
+});
 document.getElementById('ppInput')?.addEventListener('change',e=>{
   const f=e.target.files?.[0],img=document.getElementById('ppPreview');
   if(!f||!img)return;

@@ -57,22 +57,8 @@ $heroTheme='theme';
 <div class="mt-4 grid lg:grid-cols-3 gap-4 items-start">
   <div class="lg:col-span-2 bg-white dark:bg-slate-800 border dark:border-slate-700 rounded-2xl p-6 md:p-8">
     <div class="prose max-w-none text-slate-700 dark:text-slate-200">
-      <p>Silakan digunakan untuk mengirimkan Warta terkait aktivitas Pramuka di tempat Kakak. <strong>PASTIKAN</strong> telah memenuhi kaidah-kaidah atau unsur dasar dalam jurnalistik yaitu <strong>5W+1H</strong>.</p>
-      <p>Isi dengan lengkap formulir di bawah ini, gunakan kata-kata yang baik dan layak untuk dikonsumsi publik:</p>
-      <ol>
-        <li>Tidak perlu menulis inisial pewarta atau menambahkan “ditulis oleh”, karena isian form Nama Lengkap sudah otomatis akan menjadi nama Pewarta.</li>
-        <li>Buatlah narasi yang jelas serta informatif.</li>
-        <li>Semua tulisan yang dikirimkan akan dimoderasi oleh Admin Pramuka Jepara.</li>
-        <li>Tulisan yang tidak memenuhi ketentuan <strong>TIDAK AKAN DIPUBLIKASIKAN</strong>.</li>
-      </ol>
-      <p><strong>Catatan:</strong></p>
-      <ul>
-        <li><strong>Kategori Giat Pramuka</strong> = untuk Warta seputar kegiatan yang sudah diagendakan Kwarcab Jepara.</li>
-        <li><strong>Kategori Warta Pramuka</strong> = untuk Warta seputar kegiatan kepramukaan di wilayah Kwarcab Jepara.</li>
-        <li><strong>Kategori Artikel</strong> = untuk semua artikel terkait kepramukaan.</li>
-        <li><strong>Kategori Publikasi</strong> = untuk edaran kegiatan kepramukaan.</li>
-      </ul>
-      <p>Tulisan Kakak akan diperiksa terlebih dahulu oleh <strong>PUSDATIN Kwarcab Jepara</strong> sebelum kemudian dapat dipublikasikan.<br><strong>Salam Pramuka!</strong></p>
+      <?php $wartaIntroDefault = require ROOT.'/config/warta-intro-default.php'; $wartaIntro = trim(Database::setting('warta_intro', $wartaIntroDefault)); ?>
+      <?= $wartaIntro !== '' ? $wartaIntro : $wartaIntroDefault ?>
     </div>
 
     <?php if($ok): ?><script>document.addEventListener('DOMContentLoaded',()=>{ if(window.Swal)Swal.fire({title:'Berhasil!',text:<?= json_encode($ok,JSON_UNESCAPED_UNICODE) ?>,icon:'success',confirmButtonColor:'#059669'}); });</script><?php endif; ?>
