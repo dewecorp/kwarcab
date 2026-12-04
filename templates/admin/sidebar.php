@@ -52,7 +52,7 @@
 <?php endif; ?>
 </nav>
 <div class="p-3 border-t border-white/15 bg-emerald-900/40">
-<div class="flex items-center gap-2 px-1 mb-2 min-w-0"><span class="w-8 h-8 rounded-full bg-white text-emerald-800 grid place-items-center shrink-0 font-bold"><?= Helper::e(mb_substr($u['name'] ?? 'A', 0, 1)) ?></span><span class="min-w-0 flex-1"><b class="text-xs block truncate text-white"><?= Helper::e($u['name'] ?? '') ?></b><span class="text-[11px] text-emerald-200/70"><?= Helper::e($u['role'] ?? '') ?></span></span></div>
+<div class="flex items-center gap-2 px-1 mb-2 min-w-0"><?php if(!empty($u['avatar'])): ?><img src="<?= Helper::upload($u['avatar']) ?>" alt="" class="w-8 h-8 rounded-full object-cover border border-white/40 shrink-0"><?php else: ?><span class="w-8 h-8 rounded-full bg-white text-emerald-800 grid place-items-center shrink-0 font-bold"><?= Helper::e(mb_substr($u['name'] ?? 'A', 0, 1)) ?></span><?php endif; ?><span class="min-w-0 flex-1"><b class="text-xs block truncate text-white"><?= Helper::e($u['name'] ?? '') ?></b><span class="text-[11px] text-emerald-200/70"><?= Helper::e($u['role'] ?? '') ?></span></span></div>
 <form method="post" action="<?= Helper::url('admin/logout') ?>" data-confirm-logout><?= Security::csrfField() ?><button class="w-full flex items-center justify-center gap-2 px-3 py-2 rounded-lg bg-red-600 hover:bg-red-500 text-white text-sm font-bold"><i class="fa fa-right-from-bracket"></i>Logout</button></form>
 </div>
 </aside>
