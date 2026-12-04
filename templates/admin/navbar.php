@@ -23,11 +23,9 @@
   const foundHtml='Ditemukan <b>'+(n>0?n+' commit baru':'versi baru')+'</b>'+(nf>0?' ('+nf+' file berubah)':'')+'.<br>Backup otomatis dibuat dulu.<br>Data & database hosting <b>tidak ditimpa</b>.<br><span class="text-xs text-slate-500">Versi: '+((c.local||'?')+'').slice(0,7)+' → '+((c.remote||'?')+'').slice(0,7)+'</span>';
   const confirm=await Swal.fire({title:same?'Sistem sudah terbaru':'Terapkan update?',html:same?'Tidak ada perubahan baru di GitHub.<br>Anda tetap bisa menjalankan pemeriksaan update.<br><span class="text-xs text-slate-500">Versi: '+((c.local||'?')+'').slice(0,7)+' • '+((c.remote||'?')+'').slice(0,7)+'</span>':foundHtml,icon:'question',showCancelButton:true,confirmButtonText:same?'Tetap Proses':'Ya, Update',cancelButtonText:'Batal',confirmButtonColor:'#059669'});
   if(!confirm.isConfirmed)return;
-  const pw=await Swal.fire({title:'Konfirmasi Password',text:'Masukkan password admin untuk menerapkan update.',input:'password',inputAttributes:{autocomplete:'current-password'},showCancelButton:true,confirmButtonText:'Lanjut',cancelButtonText:'Batal',confirmButtonColor:'#059669'});
-  if(!pw.isConfirmed||!pw.value)return;
   Swal.fire({title:'Memproses...',html:'Mengambil & menerapkan update.<br>Backup otomatis dibuat.<br>Jangan tutup halaman.',icon:'info',allowOutsideClick:false,allowEscapeKey:false,showCancelButton:false,didOpen:()=>{Swal.showLoading()}});
   const t0=Date.now();
-  const a=await post({sub:'apply',password:pw.value});
+  const a=await post({sub:'apply'});
   const wait=Math.max(0,1200-(Date.now()-t0));
   if(wait)await new Promise(r=>setTimeout(r,wait));
   Swal.close();

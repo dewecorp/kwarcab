@@ -1,7 +1,7 @@
 <?php
 declare(strict_types=1);
 
-const UPDATE_VER = '2026-12-04-upd4';
+const UPDATE_VER = '2026-12-04-upd5';
 
 Auth::requireRole(['administrator']);
 
@@ -340,21 +340,6 @@ if ($action === 'check') {
 }
 
 if ($action === 'apply') {
-    // Konfirmasi ulang password admin sebelum menimpa file sistem.
-    $pw = (string) ($_POST['password'] ?? '');
-    $adminHash = null;
-    try {
-        $su = $db->prepare("SELECT password FROM users WHERE id=? AND is_active=1 AND deleted_at IS NULL LIMIT 1");
-        $su->execute([(int) ($_SESSION['user']['id'] ?? 0)]);
-        $adminHash = $su->fetchColumn();
-    } catch (Throwable $e) {
-        $adminHash = null;
-    }
-    if (!is_string($adminHash) || $pw === '' || !password_verify($pw, $adminHash)) {
-        usleep(300000);
-        $out(['ok' => false, 'msg' => 'Konfirmasi password admin salah. Update dibatalkan.', 'ver' => UPDATE_VER]);
-    }
-
     $branch = $branchSafe($gitBranch());
     if ($branch === '') {
         $out(['ok' => false, 'msg' => 'Cabang Git tidak didukung. Gunakan main atau master.', 'ver' => UPDATE_VER]);

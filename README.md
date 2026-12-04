@@ -49,7 +49,7 @@
 - Jangan upload `.git`, `.env`, `*.zip`, atau `database/backups/*.sql` ke hosting. `.htaccess` sudah memblokir akses web, tapi menghapus `.git` di hosting lebih aman.
 - `install/lock.php` wajib ada di hosting.
 - `chmod 755 assets/uploads`, backup rutin via menu Backup.
-- Update Sistem (admin) tetap tersedia: cek GitHub -> konfirmasi password admin -> backup DB -> terapkan update. Mode zip dipakai bila `git`/`proc_open` tidak tersedia.
+- Update Sistem (admin) tetap tersedia: cek GitHub -> backup DB -> terapkan update. Mode zip dipakai bila `git`/`proc_open` tidak tersedia.
 
 ## Demo
 - `database/seed.sql` isi settings, profil, kategori, sections, menu, berita, guru, agenda, pengumuman, slider, ekskul, prestasi. Akun admin seed nonaktif.
