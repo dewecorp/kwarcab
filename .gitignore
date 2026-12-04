@@ -1,3 +1,6 @@
 .env
 *.bat
 *.zip
+
+database/backups/*.sql
+!database/backups/.gitkeep

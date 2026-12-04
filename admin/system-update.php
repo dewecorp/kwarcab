@@ -1,7 +1,7 @@
 <?php
 declare(strict_types=1);
 
-const UPDATE_VER = '2026-12-04-upd2';
+const UPDATE_VER = '2026-12-04-upd3';
 
 Auth::requireRole(['administrator']);
 
@@ -292,10 +292,26 @@ if ($action === 'check') {
     $same = ($local !== '' && $local === $remote);
     if ($same) $behind = 0;
 
+    $changes = 0;
+    if (!$same && $remote !== '') {
+        if (!$hasGit) {
+            // Mode zip: hitung commit & file yang berubah lewat GitHub Compare API.
+            $cmp = $httpGet('https://api.github.com/repos/' . $repo . '/compare/' . rawurlencode($local !== '' ? $local : $remote) . '...' . rawurlencode($remote), true);
+            if ($cmp['ok'] && is_array($cmp['json'])) {
+                $behind = max(1, (int) ($cmp['json']['total_commits'] ?? 0));
+                $changes = is_array($cmp['json']['files'] ?? null) ? count($cmp['json']['files']) : 0;
+            } else {
+                $behind = 1;
+            }
+        }
+        if ($behind < 1) $behind = 1;
+    }
+
     $out([
         'ok' => true,
         'uptodate' => $same,
         'behind' => $behind,
+        'changes' => $changes,
         'local' => $local,
         'remote' => $remote,
         'mode' => $hasGit ? 'git' : 'zip',
@@ -517,6 +533,7 @@ if ($action === 'apply') {
         };
 
         $fail = 0;
+        $copied = 0;
         $it = new RecursiveIteratorIterator(new RecursiveDirectoryIterator($src, RecursiveDirectoryIterator::SKIP_DOTS), RecursiveIteratorIterator::SELF_FIRST);
         foreach ($it as $f) {
             $rel = substr($f->getPathname(), strlen($src) + 1);
@@ -529,7 +546,7 @@ if ($action === 'apply') {
             }
             $dir = dirname($dst);
             if (!is_dir($dir) && !@mkdir($dir, 0755, true)) $fail++;
-            if (!@copy($f->getPathname(), $dst)) $fail++;
+            if (!@copy($f->getPathname(), $dst)) $fail++; else $copied++;
         }
 
         $rit = new RecursiveIteratorIterator(new RecursiveDirectoryIterator($tmpDir, RecursiveDirectoryIterator::SKIP_DOTS), RecursiveIteratorIterator::CHILD_FIRST);
@@ -538,14 +555,18 @@ if ($action === 'apply') {
         }
         @rmdir($tmpDir);
 
-        if ($fail > 0) {
-            $done(['ok' => false, 'msg' => 'Update sebagian gagal (' . $fail . ' file). Periksa izin tulis folder hosting.', 'ver' => UPDATE_VER]);
+        if ($fail > 0 && $copied === 0) {
+            $done(['ok' => false, 'msg' => 'Update gagal: tidak ada file yang bisa ditulis (' . $fail . ' gagal). Periksa izin tulis folder hosting.', 'ver' => UPDATE_VER]);
         }
 
-        if ($remote !== '') @file_put_contents(ROOT . '/storage/deploy-version.txt', $remote);
+        $verWritten = $remote !== '' && @file_put_contents(ROOT . '/storage/deploy-version.txt', $remote) !== false;
+        if (function_exists('opcache_reset')) @opcache_reset();
         if (isset($db)) { try { Auth::log($db, 'update', 'sistem', 'Update sistem ke ' . substr($remote, 0, 7) . ($bk ? ', backup ' . $bk : '')); } catch (Throwable $e) {} }
 
-        $done(['ok' => true, 'msg' => 'Update berhasil ke ' . substr($remote, 0, 7) . '.', 'backup' => $bk, 'ver' => UPDATE_VER]);
+        $msg = 'Update berhasil ke ' . substr($remote, 0, 7) . ' (' . $copied . ' file diperbarui).';
+        if (!$verWritten) $msg .= ' Peringatan: penanda versi lokal gagal ditulis, cek izin folder storage.';
+        if ($fail > 0) $msg .= ' ' . $fail . ' file gagal ditulis.';
+        $done(['ok' => true, 'msg' => $msg, 'files' => $copied, 'backup' => $bk, 'ver' => UPDATE_VER]);
     } catch (Throwable $ex) {
         $done([
             'ok' => false,

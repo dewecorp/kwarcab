@@ -19,7 +19,9 @@
   const c=await post({sub:'check'});
   if(!c.ok){Swal.fire({title:'Gagal',text:(c.msg||'Cek update gagal.')+(c.detail?'\n\n'+c.detail:''),icon:'error'});return}
   const same=c.uptodate===true;
-  const confirm=await Swal.fire({title:same?'Sistem sudah terbaru':'Terapkan update?',html:same?'Tidak ada perubahan baru di GitHub.<br>Anda tetap bisa menjalankan pemeriksaan update.<br><span class="text-xs text-slate-500">Versi: '+((c.local||'?')+'').slice(0,7)+' • '+((c.remote||'?')+'').slice(0,7)+'</span>':'Ditemukan <b>'+(c.behind||0)+' perubahan baru</b>.<br>Backup otomatis dibuat dulu.<br>Data & database hosting <b>tidak ditimpa</b>.<br><span class="text-xs text-slate-500">Versi: '+((c.local||'?')+'').slice(0,7)+' → '+((c.remote||'?')+'').slice(0,7)+'</span>',icon:'question',showCancelButton:true,confirmButtonText:same?'Tetap Proses':'Ya, Update',cancelButtonText:'Batal',confirmButtonColor:'#059669'});
+  const n=Math.max(0,parseInt(c.behind||0,10)), nf=Math.max(0,parseInt(c.changes||0,10));
+  const foundHtml='Ditemukan <b>'+(n>0?n+' commit baru':'versi baru')+'</b>'+(nf>0?' ('+nf+' file berubah)':'')+'.<br>Backup otomatis dibuat dulu.<br>Data & database hosting <b>tidak ditimpa</b>.<br><span class="text-xs text-slate-500">Versi: '+((c.local||'?')+'').slice(0,7)+' → '+((c.remote||'?')+'').slice(0,7)+'</span>';
+  const confirm=await Swal.fire({title:same?'Sistem sudah terbaru':'Terapkan update?',html:same?'Tidak ada perubahan baru di GitHub.<br>Anda tetap bisa menjalankan pemeriksaan update.<br><span class="text-xs text-slate-500">Versi: '+((c.local||'?')+'').slice(0,7)+' • '+((c.remote||'?')+'').slice(0,7)+'</span>':foundHtml,icon:'question',showCancelButton:true,confirmButtonText:same?'Tetap Proses':'Ya, Update',cancelButtonText:'Batal',confirmButtonColor:'#059669'});
   if(!confirm.isConfirmed)return;
   Swal.fire({title:'Memproses...',html:'Mengambil & menerapkan update.<br>Backup otomatis dibuat.<br>Jangan tutup halaman.',icon:'info',allowOutsideClick:false,allowEscapeKey:false,showCancelButton:false,didOpen:()=>{Swal.showLoading()}});
   const t0=Date.now();
