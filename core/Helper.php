@@ -29,6 +29,18 @@ final class Helper {
         return self::url($rel) . $v;
     }
     public static function upload(string $p): string { return self::url('assets/uploads/' . ltrim($p, '/')); }
+    // Normalisasi URL di konten lama: absolut ke domain/hosting lama -> domain aktif.
+    // Fokus file upload; link biasa ke localhost juga diperbaiki.
+    public static function contentHtml(?string $html): string {
+        $html = (string) $html;
+        if ($html === '') return '';
+        $base = rtrim(BASE_URL, '/');
+        $html = preg_replace_callback('~((?:https?:)?//)[^"\'<>\s]+?(/assets/uploads/)~i', function ($m) use ($base) {
+            return $base . $m[2];
+        }, $html) ?? $html;
+        $html = str_replace(['http://localhost/kwarcab', 'https://localhost/kwarcab'], $base, $html);
+        return $html;
+    }
     // Gambar dummy profesional (Unsplash). Stabil via images.unsplash.com photo ID.
     // Kunci agar tak random: seed = id/slug -> foto konsisten per konten.
     public static function dummy(string $seed = '', int $w = 1200, int $h = 700): string {
@@ -52,7 +64,7 @@ final class Helper {
         $file = trim((string)$file);
         if ($file !== '' && !str_starts_with($file, 'http')) {
             if (is_file(ROOT . '/assets/uploads/' . ltrim($file, '/'))) return self::upload($file);
-        } elseif ($file !== '') return $file;
+        } elseif ($file !== '') return self::contentHtml($file);
         return self::dummy($seed ?: 'kwarcab', $w, $h);
     }
     public static function excerpt(string $html, int $len = 140): string {

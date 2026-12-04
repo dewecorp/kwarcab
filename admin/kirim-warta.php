@@ -22,7 +22,7 @@ if($_SERVER['REQUEST_METHOD']==='POST'){
     $t=trim((string)$row['title']); $slug=Security::slug($t); if($slug==='') $slug='warta-'.time();
     // ensure unique slug
     $base=$slug; $n=1; while(true){ $ck=$db->prepare("SELECT id FROM posts WHERE slug=? LIMIT 1"); $ck->execute([$slug]); if(!$ck->fetch()) break; $slug=$base.'-'.$n++; }
-    $content=(string)$row['content'];
+    $content=Helper::contentHtml((string)$row['content']);
     $excerpt=Helper::excerpt(strip_tags($content),180);
     $img=$row['photo1']?:null;
     $catId=!empty($row['category_id'])?(int)$row['category_id']:null;

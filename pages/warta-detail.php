@@ -78,7 +78,7 @@ if (trim($mainSrc) === '') $mainSrc = Helper::cover('', 'warta-'.$p['slug'], 120
 <img src="<?= $mainSrc ?>" alt="<?= Helper::e($p['title']) ?>" class="rounded-2xl w-full aspect-[16/9] object-cover" loading="lazy">
 <?php
 $webName = Database::setting('school_name', 'Kwarcab Jepara');
-$body = (string)($p['content'] ?? '');
+$body = Helper::contentHtml((string)($p['content'] ?? ''));
 $prefix = '<strong style="font-weight:800">' . Helper::e($webName) . '</strong> - ';
 if (preg_match('/^\s*<p\b[^>]*>/i', $body, $m, PREG_OFFSET_CAPTURE)) {
     $pos = (int)$m[0][1] + strlen($m[0][0]);

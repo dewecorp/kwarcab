@@ -13,6 +13,7 @@ $pgContent = strtr($pgContent, [
   '{{whatsapp}}'=>$_waHtml,
   '{{email}}'=>Helper::e(Database::setting('email','-')),
 ]);
+$pgContent = Helper::contentHtml($pgContent);
 ?><div class="w-full px-4 md:px-8 py-10"><?php
 $heroBadge='<i class="fa fa-file-lines text-white"></i>Halaman';
 $heroTitle=$pg["title"];
