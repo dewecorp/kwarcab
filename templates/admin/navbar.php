@@ -11,20 +11,23 @@
 <style>#userDropWrap:hover #userDrop{display:block!important}#userDropWrap #userDrop{transition:opacity .15s ease}#mailDropWrap #mailDrop{transition:opacity .15s ease}</style>
 <script>document.getElementById('sysUpdBtn')?.addEventListener('click',async()=>{
   const url='<?= Helper::url('admin/system-update') ?>',csrf='<?= Security::csrfToken() ?>';
-  const post=async d=>{const f=new FormData();f.append('csrf',csrf);Object.entries(d).forEach(([k,v])=>f.append(k,v));const r=await fetch(url,{method:'POST',body:f});return r.json()};
+  const post=async d=>{try{const f=new FormData();f.append('csrf',csrf);Object.entries(d).forEach(([k,v])=>f.append(k,v));const r=await fetch(url,{method:'POST',body:f,headers:{'X-Requested-With':'XMLHttpRequest'}});const t=await r.text();let j=null;try{j=JSON.parse(t)}catch(_){}if(!j)return{ok:false,msg:'Respon server tidak valid (HTTP '+r.status+').',detail:(t||'').slice(0,300)};if(!r.ok&&j.ok!==false)j.ok=false;return j}catch(e){return{ok:false,msg:'Koneksi gagal: '+e.message}}};
   Swal.close();
-  const st=await post({sub:'status'}).catch(()=>({ok:false}));
-  if(!st.ok){Swal.fire('Gagal','Tidak bisa baca status sistem.','error');return}
-  if(st.lock){Swal.fire('Berjalan','Update sedang berjalan. Tunggu selesai.','info');return}
-  const c=await post({sub:'check'}).catch(()=>({ok:false,msg:'Koneksi gagal.'}));
-  if(!c.ok){Swal.fire('Gagal',c.msg||'Cek update gagal.','error');return}
-  if(c.uptodate){Swal.fire('Terbaru','Sistem sudah versi terbaru.','success');return}
-  const ok=await Swal.fire({title:'Terapkan update?',html:'Ditemukan <b>'+(c.behind??'?')+' perubahan baru</b>.<br>Backup otomatis dibuat dulu.<br>Data & database hosting <b>tidak ditimpa</b>.<br><span class="text-xs text-slate-500">Versi: '+c.local.slice(0,7)+' → '+c.remote.slice(0,7)+'</span>',icon:'question',showCancelButton:true,confirmButtonText:'Ya, Update',cancelButtonText:'Batal',confirmButtonColor:'#059669'}).then(r=>r.isConfirmed).catch(()=>false);
-  if(!ok)return;
-  Swal.fire({title:'Memproses...',html:'Mengambil & menerapkan update.<br>Backup otomatis dibuat.<br>Jangan tutup halaman.',icon:'info',allowOutsideClick:false,allowEscapeKey:false,showCancelButton:false});
-  const a=await post({sub:'apply'}).catch(()=>({ok:false,msg:'Koneksi gagal.'}));
+  const st=await post({sub:'status'});
+  if(!st.ok){Swal.fire({title:'Gagal',text:(st.msg||'Tidak bisa baca status sistem.')+(st.detail?'\n\n'+st.detail:''),icon:'error'});return}
+  if(st.lock){Swal.fire({title:'Berjalan',text:'Update sedang berjalan. Tunggu selesai.',icon:'info'});return}
+  const c=await post({sub:'check'});
+  if(!c.ok){Swal.fire({title:'Gagal',text:(c.msg||'Cek update gagal.')+(c.detail?'\n\n'+c.detail:''),icon:'error'});return}
+  const same=c.uptodate===true;
+  const confirm=await Swal.fire({title:same?'Sistem sudah terbaru':'Terapkan update?',html:same?'Tidak ada perubahan baru di GitHub.<br>Anda tetap bisa menjalankan pemeriksaan update.<br><span class="text-xs text-slate-500">Versi: '+((c.local||'?')+'').slice(0,7)+' • '+((c.remote||'?')+'').slice(0,7)+'</span>':'Ditemukan <b>'+(c.behind||0)+' perubahan baru</b>.<br>Backup otomatis dibuat dulu.<br>Data & database hosting <b>tidak ditimpa</b>.<br><span class="text-xs text-slate-500">Versi: '+((c.local||'?')+'').slice(0,7)+' → '+((c.remote||'?')+'').slice(0,7)+'</span>',icon:'question',showCancelButton:true,confirmButtonText:same?'Tetap Proses':'Ya, Update',cancelButtonText:'Batal',confirmButtonColor:'#059669'});
+  if(!confirm.isConfirmed)return;
+  Swal.fire({title:'Memproses...',html:'Mengambil & menerapkan update.<br>Backup otomatis dibuat.<br>Jangan tutup halaman.',icon:'info',allowOutsideClick:false,allowEscapeKey:false,showCancelButton:false,didOpen:()=>{Swal.showLoading()}});
+  const t0=Date.now();
+  const a=await post({sub:'apply'});
+  const wait=Math.max(0,1200-(Date.now()-t0));
+  if(wait)await new Promise(r=>setTimeout(r,wait));
   Swal.close();
-  if(a.ok){Swal.fire({title:'Berhasil',text:a.msg||'Update selesai.',icon:'success',confirmButtonText:'OK',timer:6000,timerProgressBar:true})}else{Swal.fire({title:'Gagal',text:a.msg||'Update gagal.',icon:'error',confirmButtonText:'OK',timer:8000})}
+  if(a.ok){Swal.fire({title:'Berhasil',text:a.msg||'Update selesai.',icon:'success',confirmButtonText:'OK',timer:6000,timerProgressBar:true})}else{Swal.fire({title:'Gagal',text:(a.msg||'Update gagal.')+(a.detail?'\n\n'+a.detail:''),icon:'error',confirmButtonText:'OK'})}
 });
 document.getElementById('sideBtn')?.addEventListener('click',()=>{const s=document.getElementById('sidebar'); if(!s)return; s.classList.toggle('hidden'); s.classList.toggle('open')});(function(){const w=document.getElementById('userDropWrap'),b=document.getElementById('userBtn'),d=document.getElementById('userDrop');if(!w||!b||!d)return;let t=null;const show=()=>{clearTimeout(t);d.classList.remove('hidden')};const hide=()=>{clearTimeout(t);t=setTimeout(()=>d.classList.add('hidden'),180)};w.addEventListener('mouseenter',show);w.addEventListener('mouseleave',hide);b.addEventListener('click',e=>{e.stopPropagation();d.classList.toggle('hidden')});document.addEventListener('click',e=>{if(!w.contains(e.target))d.classList.add('hidden')});document.addEventListener('keydown',e=>{if(e.key==='Escape')d.classList.add('hidden')})})();
 (function(){const w=document.getElementById('mailDropWrap'),b=document.getElementById('mailBtn'),d=document.getElementById('mailDrop');if(!w||!b||!d)return;let t=null;const show=()=>{clearTimeout(t);d.classList.remove('hidden')};const hide=()=>{clearTimeout(t);t=setTimeout(()=>d.classList.add('hidden'),220)};w.addEventListener('mouseenter',show);w.addEventListener('mouseleave',hide);b.addEventListener('click',e=>{e.stopPropagation();d.classList.toggle('hidden')});d.addEventListener('click',e=>{const a=e.target.closest('a[href]');if(!a)return;d.classList.add('hidden')});document.addEventListener('click',e=>{if(!w.contains(e.target))d.classList.add('hidden')});document.addEventListener('keydown',e=>{if(e.key==='Escape')d.classList.add('hidden')})})();</script>
