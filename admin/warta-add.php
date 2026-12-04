@@ -77,7 +77,7 @@ function ensureEditor(){
   if(postEditor)return;
   if(!window.tinymce||!window.RichEditorCreate){ if(warn)warn.classList.remove('hidden'); return; }
   const el=document.querySelector('#postContent');
-  const done=e=>{postEditor=e;const d=pendingData||'';try{e.setData(d)}catch(_){}pendingData='';setTimeout(()=>{try{e.execCommand('mceAutoResize')}catch(_){}},50)};
+  const done=e=>{postEditor=e;const d=pendingData||'';try{e.setData(d)}catch(_){}pendingData='';setTimeout(()=>{try{e.execCommand('mceAutoResize')}catch(_){} const t=document.getElementById('f_title'); if(t){t.focus({preventScroll:true}); try{t.setSelectionRange(t.value.length,t.value.length)}catch(_){}} window.scrollTo({top:0,behavior:'instant'});},50)};
   const fail=()=>{ const w=document.getElementById('editorWarn'); if(w)w.classList.remove('hidden') };
   try{ window.RichEditorCreate(el,{min_height:320,height:320,autoresize_min_height:320,autoresize_bottom_margin:16}).then(done).catch(fail); }catch(_){ fail(); }}
 if(document.readyState==='loading'){document.addEventListener('DOMContentLoaded',()=>ensureEditor());}else{ensureEditor();}
