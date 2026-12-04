@@ -312,14 +312,16 @@ if ($action === 'apply') {
     }
 
     $lf = @fopen($lockF, 'c+');
-    if (!$lf || !flock($lf, LOCK_EX | LOCK_NB)) {
-        if ($lf) @fclose($lf);
+    if ($lf && function_exists('flock') && !flock($lf, LOCK_EX | LOCK_NB)) {
+        @fclose($lf);
         $out(['ok' => false, 'msg' => 'Update sedang berjalan. Tunggu selesai.', 'ver' => UPDATE_VER]);
     }
 
     $done = function (array $d) use (&$lf, $lockF, $out): void {
-        @flock($lf, LOCK_UN);
-        @fclose($lf);
+        if ($lf) {
+            if (function_exists('flock')) @flock($lf, LOCK_UN);
+            @fclose($lf);
+        }
         @unlink($lockF);
         $out($d);
     };
