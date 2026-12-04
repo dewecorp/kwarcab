@@ -328,29 +328,42 @@ if ($action === 'apply') {
 
     try {
         $branch = $gitBranch();
-        $bk = 'pre-update-' . date('Ymd-His');
         $bdir = ROOT . '/database/backups';
+        $bk = '';
 
-        if (is_dir($bdir) && isset($db)) {
-            $tables = [];
-            try { $tables = $db->query('SHOW TABLES')->fetchAll(PDO::FETCH_COLUMN); } catch (Throwable $e) {}
-            if ($tables) {
-                $sql = "-- backup otomatis sebelum update $bk\n";
+        $backupDb = function () use ($db, $bdir): string {
+            if (!isset($db) || !is_dir($bdir)) return '';
+            $name = 'pre-update-' . date('Ymd-His');
+            $path = $bdir . '/' . $name . '.sql';
+
+            $existing = glob($bdir . '/pre-update-*.sql') ?: [];
+            if ($existing) {
+                usort($existing, fn($a, $b) => @filemtime($b) <=> @filemtime($a));
+                foreach (array_slice($existing, 4) as $old) @unlink($old);
+            }
+
+            $fh = @fopen($path, 'wb');
+            if (!$fh) return '';
+            @fwrite($fh, "-- backup otomatis sebelum update $name\n");
+            try {
+                $tables = $db->query('SHOW TABLES')->fetchAll(PDO::FETCH_COLUMN);
                 foreach ($tables as $tb) {
                     if (!preg_match('/^[A-Za-z0-9_]+$/', (string) $tb)) continue;
                     $cr = $db->query("SHOW CREATE TABLE `$tb`")->fetch();
-                    $sql .= "DROP TABLE IF EXISTS `$tb`;\n" . ($cr['Create Table'] ?? '') . ";\n";
+                    @fwrite($fh, "DROP TABLE IF EXISTS `$tb`;\n" . ($cr['Create Table'] ?? '') . ";\n");
                     $cnt = (int) $db->query("SELECT COUNT(*) FROM `$tb`")->fetchColumn();
                     if ($cnt > 0 && $cnt <= 20000) {
                         foreach ($db->query("SELECT * FROM `$tb`") as $row) {
                             $vs = array_map(fn($v) => $v === null ? 'NULL' : $db->quote((string) $v), $row);
-                            $sql .= "INSERT INTO `$tb` VALUES(" . implode(',', $vs) . ");\n";
+                            @fwrite($fh, "INSERT INTO `$tb` VALUES(" . implode(',', $vs) . ");\n");
                         }
                     }
                 }
-                @file_put_contents($bdir . '/' . $bk . '.sql', $sql);
+            } catch (Throwable $e) {
             }
-        }
+            @fclose($fh);
+            return $name;
+        };
 
         if ($hasGit) {
             $b = $run($git . ' rev-parse --abbrev-ref HEAD 2>&1', 10);
@@ -386,6 +399,10 @@ if ($action === 'apply') {
                     }
                 }
             }
+            if (!$files) {
+                $done(['ok' => true, 'msg' => 'Sistem sudah versi terbaru.', 'backup' => '', 'ver' => UPDATE_VER]);
+            }
+            $bk = $backupDb();
             $m = $run($git . ' merge --ff-only origin/' . escapeshellarg($branch) . ' 2>&1', 120);
             if ($m['code'] !== 0) {
                 $done([
@@ -411,6 +428,11 @@ if ($action === 'apply') {
             ]);
         }
         $remote = $rh['sha'];
+
+        $localNow = $gitHead();
+        if ($localNow === '' || $localNow !== $remote) {
+            $bk = $backupDb();
+        }
 
         // Mode zip selalu menimpa file (sekaligus memperbaiki file yang rusak/tertinggal),
         // karena hosting tanpa proc_open/git tidak bisa memakai merge fast-forward.
