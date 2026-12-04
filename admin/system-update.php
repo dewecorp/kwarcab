@@ -182,10 +182,10 @@ $remoteHead = function (string $branch) use ($repo, $httpGet, $cut): array {
     return ['ok' => false, 'detail' => $cut(($api['body'] ?? '') . ' ' . ($refs['body'] ?? ''), 300)];
 };
 
-$git = 'git -C ' . escapeshellarg(ROOT) . ' -c safe.directory=' . escapeshellarg(ROOT);
-
+$git = '';
 $hasGit = false;
-if ($hasProc && is_dir(ROOT . '/.git')) {
+if ($hasProc && is_dir(ROOT . '/.git') && function_exists('escapeshellarg')) {
+    $git = 'git -C ' . escapeshellarg(ROOT) . ' -c safe.directory=' . escapeshellarg(ROOT);
     $gv = $run($git . ' --version 2>&1', 5);
     $hasGit = $gv['code'] === 0;
 }
