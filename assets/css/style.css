@@ -106,6 +106,28 @@ table{max-width:100%}
 .prose figure.image.align-right,article figure.image.align-right,.welcome-message figure.image.align-right{margin-left:auto!important;margin-right:0!important}
 .prose figure.image img,article figure.image img,.welcome-message figure.image img{display:block;max-width:100%;height:auto}
 .prose,.prose p,.prose li,article p,article li,.text-justify{overflow-wrap:anywhere;word-break:break-word}
+/* Tailwind preflight me-reset heading & margin. Kembalikan tipografi konten editor. */
+.prose h1,.prose h2,.prose h3,.prose h4,.prose h5,.prose h6,.news-body h1,.news-body h2,.news-body h3,.news-body h4,.news-body h5,.news-body h6{font-weight:800!important;line-height:1.25!important;letter-spacing:-.02em!important;color:#0f172a!important;margin:1.5em 0 .55em!important;scroll-margin-top:6rem}
+.prose h1:first-child,.prose h2:first-child,.prose h3:first-child,.prose h4:first-child,.prose h5:first-child,.prose h6:first-child{margin-top:0!important}
+.prose h1{font-size:2rem!important}.prose h2{font-size:1.6rem!important}.prose h3{font-size:1.32rem!important}.prose h4{font-size:1.15rem!important}.prose h5{font-size:1rem!important}.prose h6{font-size:.85rem!important;text-transform:uppercase;letter-spacing:.06em!important}
+.prose p,.prose ul,.prose ol,.prose blockquote,.prose pre,.prose figure,.prose table{margin:1em 0!important}
+.prose p:first-child,.prose ul:first-child,.prose ol:first-child,.prose blockquote:first-child,.prose figure:first-child{margin-top:0!important}
+.prose p:last-child,.prose ul:last-child,.prose ol:last-child,.prose blockquote:last-child,.prose figure:last-child{margin-bottom:0!important}
+.prose ul{list-style:disc outside!important;padding-left:1.5rem!important}
+.prose ol{list-style:decimal outside!important;padding-left:1.5rem!important}
+.prose li{margin:.35em 0!important}
+.prose li>ul,.prose li>ol{margin:.35em 0!important}
+.prose ul ul{list-style:circle!important}.prose ol ol{list-style:lower-alpha!important}
+.prose blockquote{border-left:4px solid var(--school-primary,#059669)!important;background:#f8fafc!important;color:#334155!important;padding:.7rem 1rem!important;border-radius:.5rem!important;font-style:italic}
+.prose hr{border:0!important;border-top:1px solid #e2e8f0!important;margin:2rem 0!important}
+.prose code{background:#f1f5f9!important;padding:.15em .35em!important;border-radius:.3em!important;font-size:.9em!important}
+.prose pre{background:#0f172a!important;color:#e2e8f0!important;padding:1rem!important;border-radius:.75rem!important;overflow:auto!important}
+.prose pre code{background:transparent!important;padding:0!important;color:inherit!important}
+.prose strong,.prose b{font-weight:800!important}
+.prose img{border-radius:.75rem!important;height:auto!important;margin:1rem auto!important}
+.dark .prose h1,.dark .prose h2,.dark .prose h3,.dark .prose h4,.dark .prose h5,.dark .prose h6,.dark .news-body h1,.dark .news-body h2,.dark .news-body h3,.dark .news-body h4,.dark .news-body h5,.dark .news-body h6{color:#f1f5f9!important}
+.dark .prose blockquote{background:#1e293b!important;color:#cbd5e1!important;border-color:#34d399!important}
+.dark .prose code{background:#334155!important;color:#f1f5f9!important}
 .ann-content ul{list-style:disc!important;padding-left:1.4rem!important;margin:.5rem 0!important;display:grid;gap:.3rem}
 .ann-content ol{list-style:decimal!important;padding-left:1.4rem!important;margin:.5rem 0!important;display:grid;gap:.3rem}
 .ann-content li{display:list-item!important}
