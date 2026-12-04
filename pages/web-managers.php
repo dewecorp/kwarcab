@@ -6,17 +6,17 @@ $metaTitle=$title.' - '.Database::setting('school_name','Kwarcab Jepara'); requi
 $total=count($srows);
 ?>
 <div class="w-full px-4 md:px-8 py-10">
-<div class="relative overflow-hidden rounded-[2rem] bg-gradient-to-br from-emerald-700 via-emerald-600 to-teal-500 text-white p-7 md:p-12 shadow-xl reveal" style="background:linear-gradient(135deg,var(--school-primary),color-mix(in srgb,var(--school-primary),#0f172a 18%),color-mix(in srgb,var(--school-primary),var(--school-accent) 35%))">
+<div class="relative overflow-hidden rounded-[2rem] bg-gradient-to-br from-emerald-700 via-emerald-600 to-teal-500 text-white px-5 py-4 md:px-9 md:py-6 shadow-xl reveal" style="background:linear-gradient(135deg,var(--school-primary),color-mix(in srgb,var(--school-primary),#0f172a 18%),color-mix(in srgb,var(--school-primary),var(--school-accent) 35%))">
 <?php $_lp=Database::setting('logo_pramuka',''); if($_lp): $_lpUrl=str_starts_with($_lp,'http')?$_lp:Helper::upload($_lp); ?><span class="absolute inset-[-60%] pointer-events-none opacity-[0.07]" style="background-image:url('<?= Helper::e($_lpUrl) ?>');background-repeat:repeat;background-size:72px 72px;transform:rotate(-18deg);"></span><?php endif; ?>
 <span class="absolute -right-16 -top-20 w-64 h-64 rounded-full border-[28px] border-white/10"></span>
 <span class="absolute -left-20 -bottom-24 w-72 h-72 rounded-full border-[36px] border-white/10"></span>
 <?php $hal=Database::setting('hero_align','center'); $haC=$hal==='left'?'text-left':($hal==='right'?'text-right':'text-center'); $hjC=$hal==='left'?'justify-start':($hal==='right'?'justify-end':'justify-center'); $hmC=$hal==='left'?'mr-auto':($hal==='right'?'ml-auto':'mx-auto'); ?>
 <div class="relative max-w-3xl <?= $hmC ?> <?= $haC ?>">
-<nav class="text-xs text-white/70 mb-3 <?= $haC ?>"><a href="<?= Helper::url() ?>" class="hover:text-white">Beranda</a> / Pengelola Website</nav>
-<h1 class="text-3xl md:text-5xl font-extrabold leading-tight mt-4 <?= $haC ?>"><?= Helper::e($title) ?></h1>
-<?php if($desc!==''): ?><p class="mt-3 text-white/85 <?= $haC ?>"><?= Helper::e($desc) ?></p><?php endif; ?>
-<div class="mt-5 flex flex-wrap gap-2 text-sm <?= $hjC ?> <?= $haC ?>">
-<span class="inline-flex items-center gap-2 border border-white/40 px-4 py-2 rounded-xl font-bold"><i class="fa fa-users"></i><?= $total ?> orang</span>
+<nav class="text-[11px] md:text-xs text-white/70 mb-1.5 <?= $haC ?>"><a href="<?= Helper::url() ?>" class="hover:text-white">Beranda</a> / Pengelola Website</nav>
+<h1 class="text-xl sm:text-2xl md:text-[2rem] font-extrabold leading-tight mt-2 <?= $haC ?>"><?= Helper::e($title) ?></h1>
+<?php if($desc!==''): ?><p class="mt-2 text-sm text-white/85 <?= $haC ?>"><?= Helper::e($desc) ?></p><?php endif; ?>
+<div class="mt-2.5 flex flex-wrap gap-2 text-xs md:text-sm <?= $hjC ?> <?= $haC ?>">
+<span class="inline-flex items-center gap-1.5 border border-white/40 px-2.5 py-1 rounded-lg font-bold"><i class="fa fa-users"></i><?= $total ?> orang</span>
 </div>
 </div>
 </div>

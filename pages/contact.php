@@ -32,18 +32,18 @@ elseif (str_starts_with($wa, '8')) $wa = '62' . $wa;
 $waText = rawurlencode('Salam Pramuka, saya ingin menghubungi '.Database::setting('school_name','Kwarcab Jepara').'.');
 ?>
 <div class="max-w-7xl mx-auto px-4 py-10">
-<div class="relative overflow-hidden rounded-[2rem] bg-gradient-to-br from-emerald-700 via-emerald-600 to-teal-500 text-white p-7 md:p-12 shadow-xl" style="background:linear-gradient(135deg,var(--school-primary),color-mix(in srgb,var(--school-primary),#0f172a 18%),color-mix(in srgb,var(--school-primary),var(--school-accent) 35%))">
+<div class="relative overflow-hidden rounded-[2rem] bg-gradient-to-br from-emerald-700 via-emerald-600 to-teal-500 text-white px-5 py-4 md:px-9 md:py-6 shadow-xl" style="background:linear-gradient(135deg,var(--school-primary),color-mix(in srgb,var(--school-primary),#0f172a 18%),color-mix(in srgb,var(--school-primary),var(--school-accent) 35%))">
 <?php $_lp=Database::setting('logo_pramuka',''); if($_lp): $_lpUrl=str_starts_with($_lp,'http')?$_lp:Helper::upload($_lp); ?><span class="absolute inset-[-60%] pointer-events-none opacity-[0.07]" style="background-image:url('<?= Helper::e($_lpUrl) ?>');background-repeat:repeat;background-size:72px 72px;transform:rotate(-18deg);"></span><?php endif; ?>
 <span class="absolute -right-16 -top-20 w-64 h-64 rounded-full border-[28px] border-white/10"></span>
 <span class="absolute -left-20 -bottom-24 w-72 h-72 rounded-full border-[36px] border-white/10"></span>
 <?php $hal=Database::setting('hero_align','center'); $haC=$hal==='left'?'text-left':($hal==='right'?'text-right':'text-center'); $hjC=$hal==='left'?'justify-start':($hal==='right'?'justify-end':'justify-center'); $hmC=$hal==='left'?'mr-auto':($hal==='right'?'ml-auto':'mx-auto'); ?>
 <div class="relative max-w-3xl <?= $hmC ?> <?= $haC ?>">
 
-<h1 class="text-3xl md:text-5xl font-extrabold leading-tight mt-4 <?= $haC ?>">Kontak <?= Helper::e(Database::setting('school_name','Kwarcab Jepara')) ?></h1>
-<div class="mt-5 flex flex-wrap gap-2 <?= $hjC ?> <?= $haC ?>">
-<?php if($phone): ?><a href="tel:<?= Helper::e($phone) ?>" class="inline-flex items-center gap-2 bg-white text-emerald-700 px-4 py-2.5 rounded-xl font-bold text-sm"><i class="fa fa-phone"></i><?= Helper::e($phone) ?></a><?php endif; ?>
-<?php if($wa): ?><a href="https://wa.me/<?= Helper::e($wa) ?>?text=<?= $waText ?>" target="_blank" rel="noopener" class="inline-flex items-center gap-2 border border-white/40 px-4 py-2.5 rounded-xl font-bold text-sm hover:bg-white/10"><i class="fab fa-whatsapp"></i>WhatsApp</a><?php endif; ?>
-<?php if($email): ?><a href="mailto:<?= Helper::e($email) ?>" class="inline-flex items-center gap-2 border border-white/40 px-4 py-2.5 rounded-xl font-bold text-sm hover:bg-white/10"><i class="fa fa-envelope"></i>Email</a><?php endif; ?>
+<h1 class="text-xl sm:text-2xl md:text-[2rem] font-extrabold leading-tight mt-2 <?= $haC ?>">Kontak <?= Helper::e(Database::setting('school_name','Kwarcab Jepara')) ?></h1>
+<div class="mt-2.5 flex flex-wrap gap-2 <?= $hjC ?> <?= $haC ?>">
+<?php if($phone): ?><a href="tel:<?= Helper::e($phone) ?>" class="inline-flex items-center gap-1.5 bg-white text-emerald-700 px-3 py-1.5 rounded-lg font-bold text-xs md:text-sm"><i class="fa fa-phone"></i><?= Helper::e($phone) ?></a><?php endif; ?>
+<?php if($wa): ?><a href="https://wa.me/<?= Helper::e($wa) ?>?text=<?= $waText ?>" target="_blank" rel="noopener" class="inline-flex items-center gap-1.5 border border-white/40 px-3 py-1.5 rounded-lg font-bold text-xs md:text-sm hover:bg-white/10"><i class="fab fa-whatsapp"></i>WhatsApp</a><?php endif; ?>
+<?php if($email): ?><a href="mailto:<?= Helper::e($email) ?>" class="inline-flex items-center gap-1.5 border border-white/40 px-3 py-1.5 rounded-lg font-bold text-xs md:text-sm hover:bg-white/10"><i class="fa fa-envelope"></i>Email</a><?php endif; ?>
 </div>
 </div>
 </div>
