@@ -22,6 +22,7 @@ header('Location: '.Helper::url('admin/settings')); exit; }
 $sets=[]; foreach($db->query("SELECT * FROM settings") as $r) $sets[$r['key']]=$r['value'];
 $prof=$db->query("SELECT * FROM school_profile LIMIT 1")->fetch()?:[];
 $wartaIntroDefault = require ROOT.'/config/warta-intro-default.php';
+$wartaSide = require ROOT.'/config/warta-sidebar-default.php';
 require ROOT.'/templates/admin/header.php'; ?>
 <h1 class="text-xl font-extrabold mb-4"><i class="fa fa-building text-emerald-600 mr-1"></i>Identitas</h1>
 <form method="post" enctype="multipart/form-data" data-loading id="identityForm" class="grid lg:grid-cols-2 gap-3 text-sm items-start"><?= Security::csrfField() ?>
@@ -44,10 +45,22 @@ require ROOT.'/templates/admin/header.php'; ?>
 <div class="lg:col-span-2 bg-white rounded-2xl border p-4 grid gap-2"><h2 class="font-bold"><i class="fa fa-paper-plane text-emerald-600 mr-1"></i>Narasi Halaman Kirim Warta</h2>
 <p class="text-xs text-slate-500">Teks pengantar yang tampil di atas formulir halaman <b>Kirim Warta</b>. Boleh memakai format tebal, daftar, dan tautan.</p>
 <label class="grid gap-1">Narasi<textarea name="s[warta_intro]" id="wartaIntro" rows="10"><?= Helper::e(($sets['warta_intro'] ?? '') !== '' ? $sets['warta_intro'] : $wartaIntroDefault) ?></textarea><span id="wartaIntroWarn" class="hidden text-xs font-normal text-red-600">Editor gagal dimuat (CDN diblokir). Textarea biasa tetap bisa disimpan.</span></label></div>
+<div class="lg:col-span-2 bg-white rounded-2xl border p-4 grid gap-3"><h2 class="font-bold"><i class="fa fa-shield-halved text-emerald-600 mr-1"></i>Sidebar Halaman Kirim Warta</h2>
+<p class="text-xs text-slate-500">Teks kotak <b>Ketentuan</b> dan kotak catatan di samping formulir Kirim Warta.</p>
+<div class="grid md:grid-cols-2 gap-4">
+<div class="grid gap-2">
+<label class="grid gap-1">Judul kotak ketentuan<input name="s[warta_side_title]" value="<?= Helper::e(($sets['warta_side_title'] ?? '') !== '' ? $sets['warta_side_title'] : $wartaSide['title']) ?>" class="border rounded-lg p-2"></label>
+<label class="grid gap-1">Isi ketentuan<textarea name="s[warta_side_rules]" id="wartaSideRules" rows="6"><?= Helper::e(($sets['warta_side_rules'] ?? '') !== '' ? $sets['warta_side_rules'] : $wartaSide['rules']) ?></textarea><span id="wartaSideRulesWarn" class="hidden text-xs font-normal text-red-600">Editor gagal dimuat (CDN diblokir). Textarea biasa tetap bisa disimpan.</span></label>
+</div>
+<div class="grid gap-2">
+<label class="grid gap-1">Judul kotak catatan<input name="s[warta_side_note_title]" value="<?= Helper::e(($sets['warta_side_note_title'] ?? '') !== '' ? $sets['warta_side_note_title'] : $wartaSide['note_title']) ?>" class="border rounded-lg p-2"></label>
+<label class="grid gap-1">Isi catatan<textarea name="s[warta_side_note]" id="wartaSideNote" rows="6"><?= Helper::e(($sets['warta_side_note'] ?? '') !== '' ? $sets['warta_side_note'] : $wartaSide['note']) ?></textarea><span id="wartaSideNoteWarn" class="hidden text-xs font-normal text-red-600">Editor gagal dimuat (CDN diblokir). Textarea biasa tetap bisa disimpan.</span></label>
+</div>
+</div></div>
 <div class="lg:col-span-2 flex justify-center"><button class="bg-emerald-600 hover:bg-emerald-500 text-white rounded-xl px-10 py-2.5 font-bold w-full sm:w-auto sm:min-w-[220px]"><i class="fa fa-floppy-disk mr-1"></i>Simpan Identitas</button></div></form>
 <script src="https://cdn.jsdelivr.net/npm/tinymce@7.6.1/tinymce.min.js"></script>
 <script>
-let greetEditor=null,wartaIntroEditor=null;
+let greetEditor=null,wartaIntroEditor=null,wartaSideRulesEditor=null,wartaSideNoteEditor=null;
 (function(){
   const el=document.getElementById('principalGreeting'),warn=document.getElementById('editorWarn');
   if(!el)return;
@@ -60,9 +73,23 @@ let greetEditor=null,wartaIntroEditor=null;
   if(!window.tinymce||!window.RichEditorCreate){ warn&&warn.classList.remove('hidden'); return; }
   window.RichEditorCreate(el,{height:360}).then(e=>{wartaIntroEditor=e}).catch(()=>warn&&warn.classList.remove('hidden'));
 })();
+(function(){
+  const el=document.getElementById('wartaSideRules'),warn=document.getElementById('wartaSideRulesWarn');
+  if(!el)return;
+  if(!window.tinymce||!window.RichEditorCreate){ warn&&warn.classList.remove('hidden'); return; }
+  window.RichEditorCreate(el,{height:260}).then(e=>{wartaSideRulesEditor=e}).catch(()=>warn&&warn.classList.remove('hidden'));
+})();
+(function(){
+  const el=document.getElementById('wartaSideNote'),warn=document.getElementById('wartaSideNoteWarn');
+  if(!el)return;
+  if(!window.tinymce||!window.RichEditorCreate){ warn&&warn.classList.remove('hidden'); return; }
+  window.RichEditorCreate(el,{height:260}).then(e=>{wartaSideNoteEditor=e}).catch(()=>warn&&warn.classList.remove('hidden'));
+})();
 document.getElementById('identityForm').addEventListener('submit',()=>{
   if(greetEditor){ try{document.getElementById('principalGreeting').value=greetEditor.getData()}catch(_){} }
   if(wartaIntroEditor){ try{document.getElementById('wartaIntro').value=wartaIntroEditor.getData()}catch(_){} }
+  if(wartaSideRulesEditor){ try{document.getElementById('wartaSideRules').value=wartaSideRulesEditor.getData()}catch(_){} }
+  if(wartaSideNoteEditor){ try{document.getElementById('wartaSideNote').value=wartaSideNoteEditor.getData()}catch(_){} }
 });
 document.getElementById('ppInput')?.addEventListener('change',e=>{
   const f=e.target.files?.[0],img=document.getElementById('ppPreview');

@@ -46,6 +46,11 @@ if($_SERVER['REQUEST_METHOD']==='POST' && ($_POST['kirim_warta']??'')==='1'){
   }
 }
 require ROOT.'/templates/frontend/header.php';
+$waSide = require ROOT.'/config/warta-sidebar-default.php';
+$waSideTitle = trim(Database::setting('warta_side_title', $waSide['title'])); if($waSideTitle==='') $waSideTitle=$waSide['title'];
+$waSideRules = trim(Database::setting('warta_side_rules', $waSide['rules'])); if($waSideRules==='') $waSideRules=$waSide['rules'];
+$waSideNoteTitle = trim(Database::setting('warta_side_note_title', $waSide['note_title'])); if($waSideNoteTitle==='') $waSideNoteTitle=$waSide['note_title'];
+$waSideNote = trim(Database::setting('warta_side_note', $waSide['note'])); if($waSideNote==='') $waSideNote=$waSide['note'];
 $heroBadge='<i class="fa fa-paper-plane text-white"></i>Kirim Warta';
 $heroTitle='Kirim Warta';
 $heroDesc='Kirim tulisan/warta terkait aktivitas Pramuka di wilayah Kwarcab Jepara.';
@@ -91,23 +96,19 @@ $heroTheme='theme';
       <button class="bg-emerald-600 hover:bg-emerald-500 text-white rounded-xl py-3 font-bold transition hover:-translate-y-0.5 hover:shadow-xl"><i class="fa fa-paper-plane mr-1"></i>Kirim Tulisan</button>
     </form>
   </div>
-  <aside class="grid gap-4">
+  <aside class="grid gap-4 warta-side">
     <div class="bg-white dark:bg-slate-800 border dark:border-slate-700 rounded-2xl p-5">
-      <h3 class="font-extrabold text-sm mb-2"><i class="fa fa-shield-halved text-emerald-600 mr-1"></i>Ketentuan</h3>
-      <ul class="text-sm text-slate-600 dark:text-slate-300 grid gap-2">
-        <li><i class="fa fa-check text-emerald-600 mr-1"></i>Tulis dengan 5W+1H.</li>
-        <li><i class="fa fa-check text-emerald-600 mr-1"></i>Gunakan bahasa baik & informatif.</li>
-        <li><i class="fa fa-check text-emerald-600 mr-1"></i>Nama Lengkap jadi nama Pewarta.</li>
-        <li><i class="fa fa-check text-emerald-600 mr-1"></i>Kiriman dimoderasi PUSDATIN Kwarcab Jepara.</li>
-      </ul>
+      <h3 class="font-extrabold text-sm mb-2"><i class="fa fa-shield-halved text-emerald-600 mr-1"></i><?= Helper::e($waSideTitle) ?></h3>
+      <div class="text-sm text-slate-600 dark:text-slate-300"><?= $waSideRules ?></div>
     </div>
     <div class="bg-emerald-50 dark:bg-emerald-950/30 border border-emerald-200 dark:border-emerald-800 rounded-2xl p-5 text-sm text-emerald-900 dark:text-emerald-100">
-      <p class="font-bold mb-1">Salam Pramuka!</p>
-      <p>Tulisan yang memenuhi ketentuan akan diproses menjadi warta oleh tim PUSDATIN Kwarcab Jepara.</p>
+      <p class="font-bold mb-1"><?= Helper::e($waSideNoteTitle) ?></p>
+      <div><?= $waSideNote ?></div>
     </div>
   </aside>
 </div>
 </div>
+<style>.warta-side ul{display:grid;gap:.5rem;margin:0;padding:0;list-style:none}.warta-side ul li{display:flex;align-items:flex-start;gap:.35rem}.warta-side p{margin:0 0 .5rem}.warta-side p:last-child{margin-bottom:0}</style>
 <script src="https://cdn.jsdelivr.net/npm/tinymce@7.6.1/tinymce.min.js"></script>
 <script>
 document.addEventListener('DOMContentLoaded', function(){
