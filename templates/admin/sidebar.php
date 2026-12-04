@@ -32,7 +32,7 @@
 <?= $link('admin/structure', 'fa-sitemap', 'Pengurus Kwarcab') ?>
 <?= $link('admin/pusdiklat', 'fa-users-gear', 'Pengurus Pusdiklat') ?>
 <?= $link('admin/web-managers', 'fa-globe', 'Pengelola Website') ?>
-<?= $link('admin/vision', 'fa-bullseye', 'Visi, Misi & Tujuan') ?>
+<?= $link('admin/vision', 'fa-bullseye', 'Visi, Misi & Strategi') ?>
 <?= $link('admin/statistics', 'fa-chart-simple', 'Data Pramuka') ?>
 <p class="px-3 mt-3 text-[11px] font-bold uppercase tracking-wide text-emerald-200/70">Tampilan</p>
 <?= $link('admin/menus', 'fa-list-ul', 'Menu') ?>
