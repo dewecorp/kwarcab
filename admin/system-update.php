@@ -293,7 +293,7 @@ if ($action === 'check') {
         if (!$rh['ok']) {
             $out([
                 'ok' => false,
-                'msg' => 'Gagal cek versi terbaru dari GitHub.',
+                'msg' => 'Gagal memeriksa versi terbaru sistem.',
                 'detail' => $rh['detail'],
                 'ver' => UPDATE_VER,
             ]);
@@ -463,7 +463,7 @@ if ($action === 'apply') {
         if (!$rh['ok']) {
             $done([
                 'ok' => false,
-                'msg' => 'Gagal ambil info versi dari GitHub.',
+                'msg' => 'Gagal mengambil informasi versi sistem.',
                 'detail' => $rh['detail'],
                 'ver' => UPDATE_VER,
             ]);
@@ -527,7 +527,7 @@ if ($action === 'apply') {
 
         if (!$dlOk || !is_file($tmpZip) || @filesize($tmpZip) < 100 || @filesize($tmpZip) > $maxZip) {
             @unlink($tmpZip);
-            $done(['ok' => false, 'msg' => 'Gagal download update dari GitHub atau ukuran paket tidak wajar.', 'ver' => UPDATE_VER]);
+            $done(['ok' => false, 'msg' => 'Gagal mengunduh paket pembaruan atau ukuran paket tidak wajar.', 'ver' => UPDATE_VER]);
         }
         if (!class_exists('ZipArchive')) {
             @unlink($tmpZip);
@@ -654,7 +654,7 @@ if ($action === 'apply') {
         if (function_exists('opcache_reset')) @opcache_reset();
         if (isset($db)) { try { Auth::log($db, 'update', 'sistem', 'Update sistem ke ' . substr($remote, 0, 7) . ($bk ? ', backup ' . $bk : '')); } catch (Throwable $e) {} }
 
-        $msg = 'Update berhasil ke ' . substr($remote, 0, 7) . ' (' . $copied . ' file diperbarui).';
+        $msg = 'Pembaruan sistem berhasil diterapkan. Versi ' . substr($remote, 0, 7) . ', ' . $copied . ' file diperbarui.';
         if (!$verWritten) $msg .= ' Peringatan: penanda versi lokal gagal ditulis, cek izin folder storage.';
         if ($fail > 0) $msg .= ' ' . $fail . ' file gagal ditulis.';
         $done(['ok' => true, 'msg' => $msg, 'files' => $copied, 'backup' => $bk, 'ver' => UPDATE_VER]);
