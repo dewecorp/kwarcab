@@ -32,16 +32,16 @@ $justifyClass = match($heroAlign) {
   default => 'justify-center'
 };
 ?>
-<div class="w-full max-w-7xl mx-auto px-4"><div class="relative overflow-hidden rounded-[2rem] bg-gradient-to-br <?= $g ?> text-white p-7 md:p-12 shadow-xl reveal"<?= $heroStyle ?>>
+<div class="w-full max-w-7xl mx-auto px-4"><div class="relative overflow-hidden rounded-[2rem] bg-gradient-to-br <?= $g ?> text-white px-5 py-5 md:px-10 md:py-8 shadow-xl reveal"<?= $heroStyle ?>>
 <?php if($heroLogoPramukaUrl): ?><span class="absolute inset-[-60%] pointer-events-none opacity-[0.07]" style="background-image:url('<?= Helper::e($heroLogoPramukaUrl) ?>');background-repeat:repeat;background-size:72px 72px;transform:rotate(-18deg);"></span><?php endif; ?>
 <span class="absolute -right-16 -top-20 w-64 h-64 rounded-full border-[28px] border-white/10"></span>
 <span class="absolute -left-20 -bottom-24 w-72 h-72 rounded-full border-[36px] border-white/10"></span>
 <div class="relative max-w-3xl mx-auto <?= $alignClass ?>">
-<?php if($heroCrumb): ?><nav class="text-xs text-white/70 mb-3 <?= $alignClass ?>"><?= $heroCrumb ?></nav><?php endif; ?>
+<?php if($heroCrumb): ?><nav class="text-[11px] md:text-xs text-white/70 mb-2 <?= $alignClass ?>"><?= $heroCrumb ?></nav><?php endif; ?>
 <?php /* badge hero disembunyikan sesuai permintaan */ ?>
-<h1 class="text-3xl md:text-5xl font-extrabold leading-tight mt-4 <?= $alignClass ?>"><?= Helper::e($heroTitle) ?></h1>
+<h1 class="text-2xl sm:text-3xl md:text-4xl font-extrabold leading-tight mt-2 <?= $alignClass ?>"><?= Helper::e($heroTitle) ?></h1>
 <?php /* sub judul hero disembunyikan sesuai permintaan */ ?>
-<?php $_hs=array_values(array_filter($heroStats,fn($st)=>($st['icon']??'')!=='fa-calendar-day')); if($_hs||$heroActions): ?><div class="mt-5 flex flex-wrap items-center gap-2 text-sm <?= $justifyClass ?> <?= $alignClass ?>"><?= $heroActions ?><?php foreach($_hs as $st): ?><span class="inline-flex items-center gap-2 <?= ($st['solid']??false)?'bg-white text-slate-900':'border border-white/40' ?> px-4 py-2 rounded-xl font-bold"><i class="fa <?= Helper::e($st['icon']??'fa-circle') ?>"<?php if($st['solid']??false): ?> style="color:var(--school-primary)"<?php endif; ?>></i><?= Helper::e($st['label']??'') ?></span><?php endforeach; ?></div><?php endif; ?>
+<?php $_hs=array_values(array_filter($heroStats,fn($st)=>($st['icon']??'')!=='fa-calendar-day')); if($_hs||$heroActions): ?><div class="mt-3 flex flex-wrap items-center gap-2 text-xs md:text-sm <?= $justifyClass ?> <?= $alignClass ?>"><?= $heroActions ?><?php foreach($_hs as $st): ?><span class="inline-flex items-center gap-1.5 <?= ($st['solid']??false)?'bg-white text-slate-900':'border border-white/40' ?> px-3 py-1.5 rounded-lg font-bold"><i class="fa <?= Helper::e($st['icon']??'fa-circle') ?>"<?php if($st['solid']??false): ?> style="color:var(--school-primary)"<?php endif; ?>></i><?= Helper::e($st['label']??'') ?></span><?php endforeach; ?></div><?php endif; ?>
 </div>
 </div>
 </div>
