@@ -51,6 +51,7 @@ $waSideTitle = trim(Database::setting('warta_side_title', $waSide['title'])); if
 $waSideRules = trim(Database::setting('warta_side_rules', $waSide['rules'])); if($waSideRules==='') $waSideRules=$waSide['rules'];
 $waSideNoteTitle = trim(Database::setting('warta_side_note_title', $waSide['note_title'])); if($waSideNoteTitle==='') $waSideNoteTitle=$waSide['note_title'];
 $waSideNote = trim(Database::setting('warta_side_note', $waSide['note'])); if($waSideNote==='') $waSideNote=$waSide['note'];
+$waIntroAlign = Database::setting('warta_intro_align', 'justify'); if(!in_array($waIntroAlign, ['left','center','right','justify'], true)) $waIntroAlign='justify';
 $heroBadge='<i class="fa fa-paper-plane text-white"></i>Kirim Warta';
 $heroTitle='Kirim Warta';
 $heroDesc='Kirim tulisan/warta terkait aktivitas Pramuka di wilayah Kwarcab Jepara.';
@@ -61,7 +62,7 @@ $heroTheme='theme';
 <?php require ROOT.'/templates/frontend/page-hero.php'; ?>
 <div class="mt-4 grid lg:grid-cols-3 gap-4 items-start">
   <div class="lg:col-span-2 bg-white dark:bg-slate-800 border dark:border-slate-700 rounded-2xl p-6 md:p-8">
-    <div class="prose max-w-none text-slate-700 dark:text-slate-200">
+    <div class="prose max-w-none text-slate-700 dark:text-slate-200" style="text-align:<?= Helper::e($waIntroAlign) ?>">
       <?php $wartaIntroDefault = require ROOT.'/config/warta-intro-default.php'; $wartaIntro = trim(Database::setting('warta_intro', $wartaIntroDefault)); ?>
       <?= $wartaIntro !== '' ? $wartaIntro : $wartaIntroDefault ?>
     </div>
@@ -122,7 +123,7 @@ document.addEventListener('DOMContentLoaded', function(){
     height:420,
     menubar:false,
     plugins:'lists link table autoresize code fullscreen wordcount',
-    toolbar:'undo redo | blocks | bold italic underline | bullist numlist | alignleft aligncenter alignright | link table | removeformat code fullscreen',
+    toolbar:'undo redo | blocks | bold italic underline | bullist numlist | alignleft aligncenter alignright alignjustify | link table | removeformat code fullscreen',
     branding:false,
     promotion:false,
     convert_urls:false,
