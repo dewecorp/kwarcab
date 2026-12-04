@@ -108,7 +108,8 @@ $heroTheme='theme';
   </aside>
 </div>
 </div>
-<style>.warta-side ul{display:grid;gap:.5rem;margin:0;padding:0;list-style:none}.warta-side ul li{display:flex;align-items:flex-start;gap:.35rem}.warta-side p{margin:0 0 .5rem}.warta-side p:last-child{margin-bottom:0}</style>
+<style>.warta-side ul{display:grid;gap:.5rem;margin:0;padding:0;list-style:none}.warta-side ul li{display:flex;align-items:flex-start;gap:.35rem}.warta-side p{margin:0 0 .5rem}.warta-side p:last-child{margin-bottom:0}
+.prose ul{list-style:disc;padding-left:1.6rem;margin:.5rem 0}.prose ol{list-style:decimal;padding-left:1.6rem;margin:.5rem 0}.prose ul ul{list-style:circle}.prose ol ol{list-style:lower-alpha}.prose ol ol ol{list-style:lower-roman}.prose li{margin:.25rem 0;padding-left:.15rem}.prose li::marker{color:var(--school-primary,#059669);font-weight:700}.prose p{margin:.6rem 0}.prose p:first-child{margin-top:0}.prose p:last-child{margin-bottom:0}</style>
 <script src="https://cdn.jsdelivr.net/npm/tinymce@7.6.1/tinymce.min.js"></script>
 <script>
 document.addEventListener('DOMContentLoaded', function(){
