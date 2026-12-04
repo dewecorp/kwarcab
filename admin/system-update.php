@@ -1,7 +1,7 @@
 <?php
 declare(strict_types=1);
 
-const UPDATE_VER = '2026-12-04-upd3';
+const UPDATE_VER = '2026-12-04-upd4';
 
 Auth::requireRole(['administrator']);
 
@@ -61,6 +61,7 @@ $hasProc = $canFn('proc_open') && $canFn('proc_terminate') && $canFn('proc_get_s
 
 $repo = 'dewecorp/kwarcab';
 $branchDefault = 'master';
+$allowedBranches = ['main', 'master'];
 
 $gitCfg = @file_get_contents(ROOT . '/.git/config');
 if (is_string($gitCfg) && preg_match('/\[remote "origin"\][^\[]*?url\s*=\s*(.+)/mi', $gitCfg, $m)) {
@@ -68,6 +69,10 @@ if (is_string($gitCfg) && preg_match('/\[remote "origin"\][^\[]*?url\s*=\s*(.+)/
     if (preg_match('~github\.com[:/]+([^/]+)/([^/.]+?)(?:\.git)?$~i', $u, $rm)) {
         $repo = $rm[1] . '/' . $rm[2];
     }
+}
+// Repo hanya boleh format owner/name agar tidak bisa diarahkan ke host/repo lain.
+if (!preg_match('~^[A-Za-z0-9_.-]{1,80}/[A-Za-z0-9_.-]{1,80}$~', $repo)) {
+    $repo = 'dewecorp/kwarcab';
 }
 
 $gitHead = function (): string {
@@ -93,7 +98,13 @@ $gitBranch = function () use ($branchDefault): string {
     $h = @file_get_contents(ROOT . '/.git/HEAD');
     if (!is_string($h)) return $branchDefault;
     $h = trim($h);
-    return str_starts_with($h, 'ref: refs/heads/') ? substr($h, 16) : $branchDefault;
+    $b = str_starts_with($h, 'ref: refs/heads/') ? substr($h, 16) : $branchDefault;
+    return (preg_match('~^[A-Za-z0-9._/-]{1,80}$~', $b) && !str_contains($b, '..')) ? $b : $branchDefault;
+};
+
+$branchSafe = function (string $b) use ($allowedBranches): string {
+    $b = trim($b);
+    return in_array($b, $allowedBranches, true) ? $b : '';
 };
 
 $httpGet = function (string $url, bool $json = false) {
@@ -169,6 +180,9 @@ $run = function (string $cmd, int $timeout = 60) use ($hasProc): array {
 };
 
 $remoteHead = function (string $branch) use ($repo, $httpGet, $cut): array {
+    if (!in_array($branch, ['main', 'master'], true)) {
+        return ['ok' => false, 'detail' => 'Cabang tidak didukung.'];
+    }
     $api = $httpGet('https://api.github.com/repos/' . $repo . '/commits/' . rawurlencode($branch), true);
     if ($api['ok']) {
         $sha = (string) ($api['json']['sha'] ?? '');
@@ -246,7 +260,10 @@ if ($action === 'status') {
 }
 
 if ($action === 'check') {
-    $branch = $gitBranch();
+    $branch = $branchSafe($gitBranch());
+    if ($branch === '') {
+        $out(['ok' => false, 'msg' => 'Cabang Git tidak didukung. Gunakan main atau master.', 'ver' => UPDATE_VER]);
+    }
     $local = $gitHead();
     $remote = '';
     $behind = 0;
@@ -256,7 +273,10 @@ if ($action === 'check') {
         if ($f['code'] === 0) {
             $b = $run($git . ' rev-parse --abbrev-ref HEAD 2>&1', 10);
             $br = trim(preg_replace('/[^A-Za-z0-9_.\/-]/', '', explode("\n", $b['out'])[0] ?? $branch)) ?: $branch;
-            $branch = $br;
+            $branch = $branchSafe($br);
+            if ($branch === '') {
+                $out(['ok' => false, 'msg' => 'Cabang Git tidak didukung. Gunakan main atau master.', 'ver' => UPDATE_VER]);
+            }
             $l = $run($git . ' rev-parse HEAD 2>&1', 10);
             $local = trim(explode("\n", $l['out'])[0] ?? $local);
             $rm = $run($git . ' rev-parse origin/' . escapeshellarg($branch) . ' 2>&1', 10);
@@ -320,6 +340,26 @@ if ($action === 'check') {
 }
 
 if ($action === 'apply') {
+    // Konfirmasi ulang password admin sebelum menimpa file sistem.
+    $pw = (string) ($_POST['password'] ?? '');
+    $adminHash = null;
+    try {
+        $su = $db->prepare("SELECT password FROM users WHERE id=? AND is_active=1 AND deleted_at IS NULL LIMIT 1");
+        $su->execute([(int) ($_SESSION['user']['id'] ?? 0)]);
+        $adminHash = $su->fetchColumn();
+    } catch (Throwable $e) {
+        $adminHash = null;
+    }
+    if (!is_string($adminHash) || $pw === '' || !password_verify($pw, $adminHash)) {
+        usleep(300000);
+        $out(['ok' => false, 'msg' => 'Konfirmasi password admin salah. Update dibatalkan.', 'ver' => UPDATE_VER]);
+    }
+
+    $branch = $branchSafe($gitBranch());
+    if ($branch === '') {
+        $out(['ok' => false, 'msg' => 'Cabang Git tidak didukung. Gunakan main atau master.', 'ver' => UPDATE_VER]);
+    }
+
     $lockF = ROOT . '/storage/update.lock';
     if (!is_dir(ROOT . '/storage')) @mkdir(ROOT . '/storage', 0755, true);
 
@@ -343,7 +383,6 @@ if ($action === 'apply') {
     };
 
     try {
-        $branch = $gitBranch();
         $bdir = ROOT . '/database/backups';
         $bk = '';
 
@@ -384,8 +423,9 @@ if ($action === 'apply') {
         if ($hasGit) {
             $b = $run($git . ' rev-parse --abbrev-ref HEAD 2>&1', 10);
             $branch = trim(preg_replace('/[^A-Za-z0-9_.\/-]/', '', explode("\n", $b['out'])[0] ?? $branch)) ?: $branch;
-            if (!in_array($branch, ['main', 'master'], true)) {
-                $done(['ok' => false, 'msg' => 'Cabang tidak didukung (' . $branch . ').', 'ver' => UPDATE_VER]);
+            $branch = $branchSafe($branch);
+            if ($branch === '') {
+                $done(['ok' => false, 'msg' => 'Cabang tidak didukung. Gunakan main atau master.', 'ver' => UPDATE_VER]);
             }
             $r = $run($git . ' status --porcelain=v1 --untracked-files=no 2>&1', 15);
             if (trim($r['out']) !== '') {
@@ -407,7 +447,7 @@ if ($action === 'apply') {
             }
             $diff = $run($git . ' diff --name-only HEAD..origin/' . escapeshellarg($branch) . ' 2>&1', 20);
             $files = array_values(array_filter(array_map('trim', explode("\n", $diff['out'] ?? ''))));
-            $guard = ['.env', '.env.', 'config/database.php', 'config/constants.php', 'assets/uploads/', 'database/backups/', 'database/backups', 'storage/', 'storage'];
+            $guard = ['.git', '.env', '.env.', 'config/database.php', 'config/constants.php', 'assets/uploads/', 'database/backups/', 'database/backups', 'storage/', 'storage'];
             foreach ($files as $fl) {
                 foreach ($guard as $g) {
                     if ($fl === $g || str_starts_with($fl, rtrim($g, '/') . '/')) {
@@ -455,6 +495,7 @@ if ($action === 'apply') {
         $zipUrl = 'https://codeload.github.com/' . $repo . '/zip/refs/heads/' . rawurlencode($branch);
         $tmpZip = ROOT . '/storage/update-' . bin2hex(random_bytes(4)) . '.zip';
         $tmpDir = ROOT . '/storage/update-' . bin2hex(random_bytes(4));
+        $maxZip = 100 * 1024 * 1024;
         $dlOk = false;
 
         if (function_exists('curl_init') && function_exists('curl_exec')) {
@@ -462,7 +503,7 @@ if ($action === 'apply') {
             if ($fp) {
                 try {
                     $ch = curl_init($zipUrl);
-                    curl_setopt_array($ch, [
+                    $opts = [
                         CURLOPT_FILE => $fp,
                         CURLOPT_FOLLOWLOCATION => true,
                         CURLOPT_TIMEOUT => 120,
@@ -470,7 +511,9 @@ if ($action === 'apply') {
                         CURLOPT_HTTPHEADER => ['User-Agent: Kwarcab-Updater'],
                         CURLOPT_SSL_VERIFYPEER => true,
                         CURLOPT_SSL_VERIFYHOST => 2,
-                    ]);
+                    ];
+                    if (defined('CURLOPT_MAXFILESIZE')) $opts[CURLOPT_MAXFILESIZE] = $maxZip;
+                    curl_setopt_array($ch, $opts);
                     $dlOk = curl_exec($ch) !== false
                         && (int) curl_getinfo($ch, CURLINFO_HTTP_CODE) >= 200
                         && (int) curl_getinfo($ch, CURLINFO_HTTP_CODE) < 300;
@@ -491,38 +534,99 @@ if ($action === 'apply') {
                 $bin = @file_get_contents($zipUrl, false, $ctx);
                 $code = 0;
                 if (isset($http_response_header[0]) && preg_match('/\s(\d{3})\s/', $http_response_header[0], $hm)) $code = (int) $hm[1];
-                $dlOk = is_string($bin) && $bin !== '' && $code >= 200 && $code < 300 && @file_put_contents($tmpZip, $bin) !== false;
+                $dlOk = is_string($bin) && $bin !== '' && strlen($bin) <= $maxZip && $code >= 200 && $code < 300 && @file_put_contents($tmpZip, $bin) !== false;
             } catch (Throwable $e) {
                 $dlOk = false;
             }
         }
 
-        if (!$dlOk || !is_file($tmpZip)) {
+        if (!$dlOk || !is_file($tmpZip) || @filesize($tmpZip) < 100 || @filesize($tmpZip) > $maxZip) {
             @unlink($tmpZip);
-            $done(['ok' => false, 'msg' => 'Gagal download update dari GitHub.', 'ver' => UPDATE_VER]);
+            $done(['ok' => false, 'msg' => 'Gagal download update dari GitHub atau ukuran paket tidak wajar.', 'ver' => UPDATE_VER]);
         }
         if (!class_exists('ZipArchive')) {
             @unlink($tmpZip);
             $done(['ok' => false, 'msg' => 'ZipArchive tidak tersedia di hosting. Aktifkan ekstensi zip.', 'ver' => UPDATE_VER]);
         }
 
+        // Ekstrak manual dengan validasi anti path traversal, anti symlink, dan batas ukuran.
         $zip = new ZipArchive();
         if ($zip->open($tmpZip) !== true) {
             @unlink($tmpZip);
             $done(['ok' => false, 'msg' => 'Gagal membuka paket update.', 'ver' => UPDATE_VER]);
         }
-        @mkdir($tmpDir, 0755, true);
-        $zip->extractTo($tmpDir);
+        $zipError = '';
+        if ($zip->numFiles < 1 || $zip->numFiles > 20000) {
+            $zipError = 'Jumlah file dalam paket tidak wajar.';
+        }
+        if ($zipError === '') @mkdir($tmpDir, 0755, true);
+        if ($zipError === '' && !is_dir($tmpDir)) {
+            $zipError = 'Gagal membuat folder sementara update.';
+        }
+        if ($zipError === '') {
+            $total = 0;
+            for ($i = 0; $i < $zip->numFiles; $i++) {
+                $st = $zip->statIndex($i);
+                if (!is_array($st) || !isset($st['name'])) { $zipError = 'Struktur paket tidak valid.'; break; }
+                $entry = str_replace('\\', '/', (string) $st['name']);
+                if ($entry === '' || str_contains($entry, "\0")) { $zipError = 'Nama file tidak valid.'; break; }
+                while (str_starts_with($entry, './')) $entry = substr($entry, 2);
+                $entry = ltrim($entry, '/');
+                if ($entry === '') continue;
+
+                $isDir = str_ends_with($entry, '/');
+                if ($isDir) $entry = rtrim($entry, '/');
+                $parts = explode('/', $entry);
+                foreach ($parts as $seg) {
+                    if ($seg === '' || $seg === '.' || $seg === '..') { $zipError = 'Path file tidak aman.'; break 2; }
+                }
+
+                $mode = ((int) ($st['external_attributes'] ?? 0)) >> 16;
+                $type = $mode & 0170000;
+                if ($type === 0120000) { $zipError = 'Paket berisi symlink.'; break; }
+
+                $dst = $tmpDir . '/' . $entry;
+                if ($isDir || $type === 0040000) {
+                    if (!is_dir($dst) && !@mkdir($dst, 0755, true)) { $zipError = 'Gagal membuat folder dari paket.'; break; }
+                    continue;
+                }
+
+                $size = (int) ($st['size'] ?? 0);
+                if ($size < 0 || $size > 50 * 1024 * 1024) { $zipError = 'File dalam paket terlalu besar.'; break; }
+                $total += $size;
+                if ($total > 200 * 1024 * 1024) { $zipError = 'Ukuran total paket terlalu besar.'; break; }
+
+                $dir = dirname($dst);
+                if (!is_dir($dir) && !@mkdir($dir, 0755, true)) { $zipError = 'Gagal membuat folder dari paket.'; break; }
+                $in = $zip->getStream((string) $st['name']);
+                if (!$in) { $zipError = 'Gagal membaca file dari paket.'; break; }
+                $outF = @fopen($dst, 'wb');
+                if (!$outF) { fclose($in); $zipError = 'Gagal menulis file sementara.'; break; }
+                $copiedBytes = stream_copy_to_stream($in, $outF);
+                fclose($in);
+                fclose($outF);
+                if ($copiedBytes === false) { $zipError = 'Gagal mengekstrak file paket.'; break; }
+            }
+        }
         $zip->close();
         @unlink($tmpZip);
 
+        if ($zipError !== '') {
+            if (is_dir($tmpDir)) {
+                $rit = new RecursiveIteratorIterator(new RecursiveDirectoryIterator($tmpDir, RecursiveDirectoryIterator::SKIP_DOTS), RecursiveIteratorIterator::CHILD_FIRST);
+                foreach ($rit as $f) $f->isDir() ? @rmdir($f->getPathname()) : @unlink($f->getPathname());
+                @rmdir($tmpDir);
+            }
+            $done(['ok' => false, 'msg' => 'Paket update ditolak: ' . $zipError, 'ver' => UPDATE_VER]);
+        }
+
         $top = glob($tmpDir . '/*', GLOB_ONLYDIR);
         $src = $top[0] ?? '';
-        if ($src === '' || !is_dir($src)) {
+        if ($src === '' || !is_dir($src) || count($top) !== 1) {
             $done(['ok' => false, 'msg' => 'Paket update tidak valid.', 'ver' => UPDATE_VER]);
         }
 
-        $guard = ['.env', '.env.', 'config/database.php', 'config/constants.php', 'assets/uploads', 'database/backups', 'storage'];
+        $guard = ['.git', '.env', '.env.', 'config/database.php', 'config/constants.php', 'assets/uploads', 'database/backups', 'storage'];
         $isGuard = function (string $rel) use ($guard): bool {
             $rel = ltrim(str_replace('\\', '/', $rel), '/');
             foreach ($guard as $g) {
@@ -536,8 +640,10 @@ if ($action === 'apply') {
         $copied = 0;
         $it = new RecursiveIteratorIterator(new RecursiveDirectoryIterator($src, RecursiveDirectoryIterator::SKIP_DOTS), RecursiveIteratorIterator::SELF_FIRST);
         foreach ($it as $f) {
+            if ($f->isLink()) { $fail++; continue; }
             $rel = substr($f->getPathname(), strlen($src) + 1);
             $rel = str_replace('\\', '/', $rel);
+            if ($rel === '' || str_contains($rel, '..')) { $fail++; continue; }
             if ($isGuard($rel)) continue;
             $dst = ROOT . '/' . $rel;
             if ($f->isDir()) {

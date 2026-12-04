@@ -3,9 +3,10 @@ INSERT INTO roles(name,description) VALUES
 ('administrator','Akses penuh'),('editor','Kelola konten'),('author','Buat konten sendiri')
 ON DUPLICATE KEY UPDATE name=VALUES(name);
 
--- admin / admin123
+-- Akun admin default SENGAJA dinonaktifkan. Buat admin aktif lewat installer langkah 4.
+-- Hash di bawah adalah password acak yang tidak diketahui siapa pun.
 INSERT INTO users(role_id,name,username,email,password,is_active) VALUES
-(1,'Administrator','admin','admin@sekolah.sch.id','$2y$12$5PziR448WkwizQx4BEavK.KzxvqDn3ZrvPGhWuAuBkWJM700h0qQq',1)
+(1,'Administrator','admin','admin@sekolah.sch.id','$2y$10$u3.D6QVAbdDipkNqbt8UFuBKRyezrm4HmxJ.Nkz5Xu9GSSBzwrb.K',0)
 ON DUPLICATE KEY UPDATE email=VALUES(email);
 
 INSERT INTO settings(`key`,`value`) VALUES

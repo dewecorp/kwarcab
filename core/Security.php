@@ -145,6 +145,120 @@ final class Security {
         if (preg_match('/[A-Z\W]*[A-Z]{15,}/', $comment)) return [true, 'Hindari huruf kapital berlebihan.'];
         return [false, ''];
     }
+    // Sanitasi HTML kiriman pengguna publik. Allowlist tag/atribut, buang script,
+    // event handler, dan URL berbahaya (javascript/data/file). Dipakai saat simpan
+    // dan saat render agar data lama yang sudah terlanjur masuk tetap aman.
+    public static function sanitizeUserHtml(string $html, int $maxBytes = 262144): string {
+        $html = (string) $html;
+        if ($maxBytes > 0 && strlen($html) > $maxBytes) $html = substr($html, 0, $maxBytes);
+        $html = trim($html);
+        if ($html === '') return '';
+        $fallback = static function (string $s): string {
+            return '<p>' . nl2br(htmlspecialchars($s, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8')) . '</p>';
+        };
+        if (!class_exists('DOMDocument')) return $fallback($html);
+
+        $allowed = [
+            'p' => [], 'br' => [], 'div' => [], 'span' => [], 'hr' => [],
+            'h1' => [], 'h2' => [], 'h3' => [], 'h4' => [], 'h5' => [], 'h6' => [],
+            'ul' => [], 'ol' => ['start'], 'li' => [],
+            'blockquote' => [], 'pre' => [], 'code' => [],
+            'strong' => [], 'b' => [], 'em' => [], 'i' => [], 'u' => [], 's' => [], 'del' => [], 'ins' => [],
+            'a' => ['href', 'title', 'target', 'rel'],
+            'img' => ['src', 'alt', 'title', 'width', 'height', 'loading'],
+            'figure' => [], 'figcaption' => [],
+            'table' => [], 'thead' => [], 'tbody' => [], 'tfoot' => [], 'tr' => [],
+            'th' => ['colspan', 'rowspan', 'scope'], 'td' => ['colspan', 'rowspan'],
+        ];
+        $drop = ['script','style','iframe','object','embed','form','input','button','textarea','select','option','svg','math','base','meta','link','template','noscript'];
+        $urlAttrs = ['href', 'src'];
+
+        $old = libxml_use_internal_errors(true);
+        $doc = new DOMDocument('1.0', 'UTF-8');
+        $ok = $doc->loadHTML(
+            '<?xml encoding="UTF-8"><div id="kw-sanitize-root">' . $html . '</div>',
+            LIBXML_HTML_NOIMPLIED | LIBXML_HTML_NODEFDTD | LIBXML_NONET | LIBXML_NOERROR | LIBXML_NOWARNING
+        );
+        libxml_clear_errors();
+        libxml_use_internal_errors($old);
+        if (!$ok || !$doc->documentElement) return $fallback($html);
+
+        $safeUrl = static function (string $v): bool {
+            $v = trim($v);
+            if ($v === '') return false;
+            $probe = strtolower((string) preg_replace('/[\x00-\x20]+/', '', $v));
+            if (str_starts_with($probe, '#')) return true;
+            return !preg_match('/^(javascript|vbscript|data|file|jar|blob):/i', $probe);
+        };
+
+        $clean = function (DOMNode $node) use (&$clean, $allowed, $drop, $urlAttrs, $safeUrl): void {
+            for ($child = $node->firstChild; $child !== null; ) {
+                $next = $child->nextSibling;
+                if ($child->nodeType === XML_COMMENT_NODE) {
+                    $node->removeChild($child);
+                } elseif ($child instanceof DOMElement) {
+                    $tag = strtolower($child->nodeName);
+                    if (in_array($tag, $drop, true)) {
+                        $node->removeChild($child);
+                    } else {
+                        // Bersihkan isi dulu agar unwrap tidak melewatkan anak.
+                        $clean($child);
+                        if (!array_key_exists($tag, $allowed)) {
+                            while ($child->firstChild) $node->insertBefore($child->firstChild, $child);
+                            $node->removeChild($child);
+                        } else {
+                            $keep = [];
+                            foreach ($child->attributes as $attr) {
+                                $an = strtolower($attr->nodeName);
+                                $av = (string) $attr->nodeValue;
+                                if ($an === 'style' && in_array($tag, ['p','div','span','td','th'], true)) {
+                                    if (preg_match('/text-align\s*:\s*(left|right|center|justify)/i', $av, $am)) $keep['style'] = 'text-align:' . strtolower($am[1]);
+                                    continue;
+                                }
+                                if (!in_array($an, $allowed[$tag], true)) continue;
+                                if (in_array($an, $urlAttrs, true) && !$safeUrl($av)) continue;
+                                if ($an === 'target' && !in_array(strtolower($av), ['_blank','_self'], true)) continue;
+                                if (in_array($an, ['width','height','colspan','rowspan','start'], true) && !preg_match('/^\d{1,5}$/', trim($av))) continue;
+                                if ($an === 'loading' && !in_array(strtolower($av), ['lazy','eager'], true)) continue;
+                                $keep[$an] = $av;
+                            }
+                            while ($child->attributes->length > 0) $child->removeAttributeNode($child->attributes->item(0));
+                            foreach ($keep as $an => $av) $child->setAttribute($an, $av);
+                            if ($tag === 'a' && isset($keep['href'])) {
+                                $rel = preg_replace('/\s+/', ' ', trim(($keep['rel'] ?? '') . ' noopener noreferrer'));
+                                $child->setAttribute('rel', (string) $rel);
+                            }
+                        }
+                    }
+                }
+                $child = $next;
+            }
+        };
+        $clean($doc->documentElement);
+
+        $out = '';
+        foreach ($doc->documentElement->childNodes as $child) $out .= $doc->saveHTML($child);
+        return trim($out);
+    }
+
+    // Rate limit form publik (kontak / kirim warta) per IP.
+    public const FORM_MAX_PER_10MIN = 3;
+    public const FORM_FLOOD_SECONDS = 20;
+    public static function formRateAllowed(PDO $db, string $table, string $ip): array {
+        if (!preg_match('/^[A-Za-z0-9_]+$/', $table)) return [false, 'Konfigurasi tidak valid.'];
+        $ip = trim($ip) !== '' ? trim($ip) : '0.0.0.0';
+        try {
+            $s = $db->prepare("SELECT COUNT(*) FROM `$table` WHERE ip=? AND created_at > NOW() - INTERVAL 10 MINUTE");
+            $s->execute([$ip]);
+            if ((int) $s->fetchColumn() >= self::FORM_MAX_PER_10MIN) return [false, 'Terlalu banyak kiriman. Coba lagi dalam 10 menit.'];
+            $s = $db->prepare("SELECT MAX(created_at) FROM `$table` WHERE ip=?");
+            $s->execute([$ip]);
+            $last = $s->fetchColumn();
+            if ($last && time() - strtotime((string) $last) < self::FORM_FLOOD_SECONDS) return [false, 'Tunggu sebentar sebelum mengirim lagi.'];
+        } catch (Throwable) {}
+        return [true, ''];
+    }
+
     // Validasi upload video: MP4/WebM/Ogg + size + block executable
     public static function validVideo(array $f, array $cfg): ?string {
         if (($f['error'] ?? 4) !== 0) return 'Upload gagal.';

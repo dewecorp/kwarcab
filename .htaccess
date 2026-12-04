@@ -3,6 +3,9 @@ DirectorySlash Off
 RewriteEngine On
 RewriteOptions AllowNoSlash
 
+# Blokir akses ke metadata repo dan file dotenv.
+RewriteRule (^|/)\.(git|svn|hg|bzr|env)(/|$) - [F,L,NC]
+
 # hapus trailing slash (kecuali root)
 RewriteCond %{REQUEST_FILENAME} !-d
 RewriteRule ^(.+)/$ $1 [R=301,L,QSA]
@@ -10,12 +13,19 @@ RewriteRule ^(.+)/$ $1 [R=301,L,QSA]
 # root dir tanpa slash
 RewriteRule ^$ index.php [QSA,L]
 
+# File upload publik (zip/rar dokumen) tetap boleh diakses; file berbahaya
+# diblokir oleh assets/uploads/.htaccess.
+RewriteRule ^assets/uploads/ - [L]
+
+# Blokir arsip/backup di luar folder upload.
+RewriteRule \.(zip|tar|gz|tgz|rar|7z)$ - [F,L,NC]
+
 RewriteRule ^admin(/.*)?$ index.php [QSA,L]
 RewriteRule ^install(/.*)?$ index.php [QSA,L]
 RewriteRule ^api(/.*)?$ index.php [QSA,L]
 RewriteCond %{REQUEST_FILENAME} !-f
 RewriteRule ^(.*)$ index.php [QSA,L]
 
-<FilesMatch "\.(env|sql|log)$">
+<FilesMatch "\.(env|sql|log|ini|ya?ml|lock|bak|old|orig)$">
   Require all denied
 </FilesMatch>

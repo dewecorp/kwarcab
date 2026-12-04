@@ -7,6 +7,7 @@ if (!defined('ROOT')) {
     require dirname(__DIR__) . '/config/constants.php';
     foreach (['Database','Session','Security','Validator','Helper','Auth','Router'] as $__c) require_once dirname(__DIR__) . "/core/{$__c}.php";
     $APP = require dirname(__DIR__) . '/config/app.php';
+    if (($APP['env'] ?? 'production') === 'production') { @ini_set('display_errors', '0'); @ini_set('log_errors', '1'); }
     Session::start();
     try { $DB = Database::conn(); } catch (Throwable $e) { http_response_code(500); echo 'DB error. Cek .env / install.'; exit; }
     try { Auth::tryRemember($DB); } catch (Throwable) {}

@@ -75,10 +75,12 @@ if (trim($mainSrc) === '') {
 }
 if (trim($mainSrc) === '') $mainSrc = Helper::cover('', 'warta-'.$p['slug'], 1200, 630);
 ?>
-<img src="<?= $mainSrc ?>" alt="<?= Helper::e($p['title']) ?>" class="rounded-2xl w-full aspect-[16/9] object-cover" loading="lazy">
+<img src="<?= Helper::e($mainSrc) ?>" alt="<?= Helper::e($p['title']) ?>" class="rounded-2xl w-full aspect-[16/9] object-cover" loading="lazy">
 <?php
 $webName = Database::setting('school_name', 'Kwarcab Jepara');
-$body = Helper::contentHtml((string)($p['content'] ?? ''));
+$rawContent = (string)($p['content'] ?? '');
+if (trim((string)($p['author_name'] ?? '')) !== '') $rawContent = Security::sanitizeUserHtml($rawContent);
+$body = Helper::contentHtml($rawContent);
 $prefix = '<strong style="font-weight:800">' . Helper::e($webName) . '</strong> - ';
 if (preg_match('/^\s*<p\b[^>]*>/i', $body, $m, PREG_OFFSET_CAPTURE)) {
     $pos = (int)$m[0][1] + strlen($m[0][0]);

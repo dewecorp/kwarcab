@@ -13,11 +13,15 @@ if($_SERVER['REQUEST_METHOD']==='POST' && ($_POST['kirim_warta']??'')==='1'){
     $catId=(int)($_POST['category_id']??0);
     $content=trim((string)($_POST['content']??''));
     $hp=trim((string)($_POST['website_hp']??''));
+    $ip=(string)($_SERVER['REMOTE_ADDR']??'127.0.0.1');
+    [$okRate,$rateMsg]=Security::formRateAllowed($db,'warta_submissions',$ip);
     if($hp!==''){ $err='Pengiriman ditolak.'; }
+    elseif(!$okRate){ $err=$rateMsg; }
     elseif(mb_strlen($nm)<2 || mb_strlen($nm)>150){ $err='Nama lengkap wajib diisi (2-150 karakter).'; }
     elseif(!filter_var($em,FILTER_VALIDATE_EMAIL) || mb_strlen($em)>190){ $err='Email tidak valid.'; }
     elseif(mb_strlen($ttl)<5 || mb_strlen($ttl)>255){ $err='Judul tulisan minimal 5 karakter.'; }
     elseif($catId<=0){ $err='Pilih kategori.'; }
+    elseif(mb_strlen($content)>150000){ $err='Isi tulisan terlalu panjang (maksimal 150.000 karakter).'; }
     elseif(mb_strlen(trim(strip_tags($content)))<30){ $err='Isi tulisan terlalu singkat (minimal 30 karakter).'; }
     else{
       $photo1=null; $photo2=null; $uploadErr='';
@@ -32,15 +36,21 @@ if($_SERVER['REQUEST_METHOD']==='POST' && ($_POST['kirim_warta']??'')==='1'){
       }
       if($uploadErr){ $err=$uploadErr; }
       else{
-        // konten dari rich editor (HTML) atau plain text
+        // konten dari rich editor (HTML) disanitasi allowlist; plain text di-escape.
         $hasHtml = preg_match('/<(p|br|div|h[1-6]|ul|ol|li|table|strong|em|a|img)\b/i', $content);
-        $safeContent = $hasHtml ? $content : '<p>'.nl2br(Helper::e($content)).'</p>';
+        $safeContent = $hasHtml ? Security::sanitizeUserHtml($content) : '<p>'.nl2br(Helper::e($content)).'</p>';
+        if(trim(strip_tags($safeContent))===''){ $err='Isi tulisan tidak valid setelah pembersihan HTML.'; }
+        else {
         try{
           $db->prepare("INSERT INTO warta_submissions(name,email,title,tags,category_id,content,photo1,photo2,ip,user_agent) VALUES(?,?,?,?,?,?,?,?,?,?)")
-            ->execute([mb_substr($nm,0,150),$em,mb_substr($ttl,0,255),mb_substr($tags,0,255),$catId,$safeContent,$photo1,$photo2,$_SERVER['REMOTE_ADDR']??null,mb_substr($_SERVER['HTTP_USER_AGENT']??'',0,255)]);
+            ->execute([mb_substr($nm,0,150),$em,mb_substr($ttl,0,255),mb_substr($tags,0,255),$catId,$safeContent,$photo1,$photo2,$ip,mb_substr($_SERVER['HTTP_USER_AGENT']??'',0,255)]);
           $ok='Tulisan berhasil dikirim. Tulisan Kakak akan diperiksa terlebih dahulu oleh PUSDATIN Kwarcab Jepara sebelum dipublikasikan. Salam Pramuka!';
           $_POST=[];
-        }catch(Throwable $e){ $err='Gagal mengirim tulisan. Coba lagi.'; }
+        }catch(Throwable $e){
+          foreach([$photo1,$photo2] as $orphan){ if($orphan && is_file(ROOT.'/assets/uploads/'.$orphan)) @unlink(ROOT.'/assets/uploads/'.$orphan); }
+          $err='Gagal mengirim tulisan. Coba lagi.';
+        }
+        }
       }
     }
   }

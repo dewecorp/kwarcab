@@ -4,6 +4,7 @@ require __DIR__ . '/config/database.php'; // load .env + return config array dib
 require __DIR__ . '/config/constants.php';
 foreach (['Database','Session','Security','Validator','Helper','Auth','Router'] as $__c) require_once __DIR__ . "/core/{$__c}.php";
 $APP = require __DIR__ . '/config/app.php';
+if (($APP['env'] ?? 'production') === 'production') { @ini_set('display_errors', '0'); @ini_set('log_errors', '1'); }
 Session::start();
 $__base = rtrim(parse_url(BASE_URL, PHP_URL_PATH) ?: '', '/');
 $__ru = parse_url($_SERVER['REQUEST_URI'] ?? '/', PHP_URL_PATH) ?: '/';

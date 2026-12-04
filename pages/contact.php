@@ -1,17 +1,22 @@
 ﻿<?php
 $metaTitle = 'Kontak - ' . Database::setting('school_name','Kwarcab Jepara');
 try{$DB->exec("CREATE TABLE IF NOT EXISTS contact_messages(id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,name VARCHAR(150) NOT NULL,email VARCHAR(190) NOT NULL,subject VARCHAR(190) NOT NULL DEFAULT '',message MEDIUMTEXT NOT NULL,is_read TINYINT(1) NOT NULL DEFAULT 0,created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,KEY idx_read_created (is_read,created_at)) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4");}catch(Throwable $e){ error_log('inbox-migrate: '.$e->getMessage()); }
+try{$DB->exec("ALTER TABLE contact_messages ADD COLUMN ip VARCHAR(45) DEFAULT NULL");}catch(Throwable){}
 $contactOk=''; $contactErr='';
 if($_SERVER['REQUEST_METHOD']==='POST' && ($_POST['contact_send']??'')==='1'){
   if(!Security::verifyCsrf($_POST['csrf']??null)){ $contactErr='Sesi kedaluwarsa. Muat ulang halaman.'; }
   else{
     $nm=trim((string)($_POST['name']??'')); $em=trim((string)($_POST['email']??'')); $sj=trim((string)($_POST['subject']??'')); $ps=trim((string)($_POST['message']??''));
-    if(mb_strlen($nm)<2){ $contactErr='Nama minimal 2 huruf.'; }
+    $ip=(string)($_SERVER['REMOTE_ADDR']??'127.0.0.1');
+    [$okRate,$rateMsg]=Security::formRateAllowed($DB,'contact_messages',$ip);
+    if(mb_strlen($nm)<2 || mb_strlen($nm)>150){ $contactErr='Nama 2-150 karakter.'; }
     elseif(!filter_var($em,FILTER_VALIDATE_EMAIL)||mb_strlen($em)>190){ $contactErr='Email tidak valid.'; }
-    elseif(mb_strlen($ps)<5){ $contactErr='Pesan minimal 5 huruf.'; }
+    elseif(mb_strlen($sj)>190){ $contactErr='Subjek maksimal 190 karakter.'; }
+    elseif(mb_strlen($ps)<5||mb_strlen($ps)>5000){ $contactErr='Pesan 5-5000 karakter.'; }
+    elseif(!$okRate){ $contactErr=$rateMsg; }
     else{
-      try{ $DB->prepare("INSERT INTO contact_messages(name,email,subject,message) VALUES(?,?,?,?)")->execute([mb_substr($nm,0,150),$em,mb_substr($sj,0,190),$ps]); $contactOk='Pesan terkirim. Terima kasih!'; $_POST=[]; }
-      catch(Throwable $e){ error_log('inbox-insert: '.$e->getMessage()); $contactErr='Gagal menyimpan pesan. '.$e->getMessage(); }
+      try{ $DB->prepare("INSERT INTO contact_messages(name,email,subject,message,ip) VALUES(?,?,?,?,?)")->execute([mb_substr($nm,0,150),$em,mb_substr($sj,0,190),mb_substr($ps,0,5000),$ip]); $contactOk='Pesan terkirim. Terima kasih!'; $_POST=[]; }
+      catch(Throwable $e){ error_log('inbox-insert: '.$e->getMessage()); $contactErr='Gagal menyimpan pesan. Coba lagi.'; }
     }
   }
 }

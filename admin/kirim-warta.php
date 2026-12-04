@@ -22,7 +22,7 @@ if($_SERVER['REQUEST_METHOD']==='POST'){
     $t=trim((string)$row['title']); $slug=Security::slug($t); if($slug==='') $slug='warta-'.time();
     // ensure unique slug
     $base=$slug; $n=1; while(true){ $ck=$db->prepare("SELECT id FROM posts WHERE slug=? LIMIT 1"); $ck->execute([$slug]); if(!$ck->fetch()) break; $slug=$base.'-'.$n++; }
-    $content=Helper::contentHtml((string)$row['content']);
+    $content=Helper::contentHtml(Security::sanitizeUserHtml((string)$row['content']));
     $excerpt=Helper::excerpt(strip_tags($content),180);
     $img=$row['photo1']?:null;
     $catId=!empty($row['category_id'])?(int)$row['category_id']:null;
@@ -90,7 +90,7 @@ require ROOT.'/templates/admin/header.php';
   <td class="p-3 text-xs text-slate-500 whitespace-nowrap"><?= Helper::e(Helper::tgl($r['created_at']).' '.substr((string)$r['created_at'],11,5)) ?></td>
   <td class="p-3"><span class="text-xs font-bold px-2 py-0.5 rounded-full <?= $stCls ?>"><?= $stLb ?></span></td>
   <td class="p-3"><span class="flex gap-1 justify-end flex-wrap">
-    <button type="button" class="kw-view w-8 h-8 border rounded-lg grid place-items-center bg-white hover:text-emerald-600" title="Lihat" data-row='<?= htmlspecialchars(json_encode(['id'=>(int)$r['id'],'name'=>$r['name'],'email'=>$r['email'],'phone'=>$r['phone'],'title'=>$r['title'],'tags'=>$r['tags'],'cat'=>$r['cat_name'],'content'=>$r['content'],'photo1'=>$r['photo1']?Helper::upload($r['photo1']):'','photo2'=>$r['photo2']?Helper::upload($r['photo2']):'','status'=>$r['status'],'admin_note'=>$r['admin_note'],'post_id'=>$r['post_id'],'created'=>$r['created_at']],JSON_UNESCAPED_UNICODE),ENT_QUOTES,'UTF-8') ?>'><i class="fa fa-eye text-xs"></i></button>
+    <button type="button" class="kw-view w-8 h-8 border rounded-lg grid place-items-center bg-white hover:text-emerald-600" title="Lihat" data-row='<?= htmlspecialchars(json_encode(['id'=>(int)$r['id'],'name'=>$r['name'],'email'=>$r['email'],'phone'=>$r['phone'],'title'=>$r['title'],'tags'=>$r['tags'],'cat'=>$r['cat_name'],'content'=>Security::sanitizeUserHtml((string)$r['content']),'photo1'=>$r['photo1']?Helper::upload($r['photo1']):'','photo2'=>$r['photo2']?Helper::upload($r['photo2']):'','status'=>$r['status'],'admin_note'=>$r['admin_note'],'post_id'=>$r['post_id'],'created'=>$r['created_at']],JSON_UNESCAPED_UNICODE),ENT_QUOTES,'UTF-8') ?>'><i class="fa fa-eye text-xs"></i></button>
     <?php if($st!=='approved'): ?>
     <form method="post" data-confirm data-confirm-title="Jadikan draft warta?" data-confirm-text="Kiriman ini akan dikonversi menjadi warta berstatus draft." data-confirm-icon="question" data-confirm-btn="Ya, Jadikan Draft" data-confirm-color="#0284c7" class="inline"><?= Security::csrfField() ?><input type="hidden" name="act" value="make_post"><input type="hidden" name="id" value="<?= (int)$r['id'] ?>"><input type="hidden" name="post_status" value="draft"><button class="w-8 h-8 border rounded-lg grid place-items-center bg-white hover:text-sky-600" title="Jadikan Draft Warta"><i class="fa fa-file-circle-plus text-xs"></i></button></form>
     <form method="post" data-confirm data-confirm-title="Terbitkan jadi warta?" data-confirm-text="Kiriman ini akan dikonversi dan langsung diterbitkan sebagai warta." data-confirm-icon="question" data-confirm-btn="Ya, Terbitkan" data-confirm-color="#059669" class="inline"><?= Security::csrfField() ?><input type="hidden" name="act" value="make_post"><input type="hidden" name="id" value="<?= (int)$r['id'] ?>"><input type="hidden" name="post_status" value="published"><button class="w-8 h-8 border rounded-lg grid place-items-center bg-white hover:text-emerald-600" title="Terbitkan Jadi Warta"><i class="fa fa-check text-xs"></i></button></form>
@@ -102,7 +102,7 @@ require ROOT.'/templates/admin/header.php';
 <script>
 document.querySelectorAll('.kw-view').forEach(b=>b.addEventListener('click',()=>{
   const d=JSON.parse(b.dataset.row);
-  const esc=s=>String(s??'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+  const esc=s=>String(s??'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;');
   const imgs=[d.photo1,d.photo2].filter(Boolean).map(u=>'<a href="'+esc(u)+'" target="_blank"><img src="'+esc(u)+'" class="w-full h-40 object-cover rounded-xl border"></a>').join('');
   const status=d.status==='approved'?'<span class="bg-emerald-100 text-emerald-700 text-[11px] font-bold px-2 py-0.5 rounded-full">Disetujui</span>':d.status==='rejected'?'<span class="bg-red-100 text-red-700 text-[11px] font-bold px-2 py-0.5 rounded-full">Ditolak</span>':'<span class="bg-amber-100 text-amber-700 text-[11px] font-bold px-2 py-0.5 rounded-full">Pending</span>';
   Swal.fire({

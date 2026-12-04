@@ -12,6 +12,14 @@ if (is_file($envFile)) {
     }
 }
 
+if (($_ENV['APP_ENV'] ?? 'production') === 'production') {
+    $dbUser = (string) ($_ENV['DB_USER'] ?? 'root');
+    $dbPass = (string) ($_ENV['DB_PASS'] ?? '');
+    if ($dbUser === 'root' && $dbPass === '') {
+        @error_log('SECURITY WARNING: DB_USER=root dan DB_PASS kosong pada APP_ENV=production. Set kredensial database hosting yang kuat di .env.');
+    }
+}
+
 return [
     'host'    => $_ENV['DB_HOST'] ?? '127.0.0.1',
     'name'    => $_ENV['DB_NAME'] ?? 'kwarcab',
