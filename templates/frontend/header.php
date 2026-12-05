@@ -82,12 +82,16 @@ try {
 <meta property="og:title" content="<?= Helper::e($ogTitle) ?>">
 <meta property="og:description" content="<?= Helper::e($metaDesc) ?>">
 <meta property="og:url" content="<?= Helper::e($canonUrl) ?>">
-<meta property="og:type" content="website">
-<?php if($ogImg): ?><meta property="og:image" content="<?= Helper::e(str_starts_with($ogImg,'http')?$ogImg:Helper::upload($ogImg)) ?>"><meta property="og:image:alt" content="<?= Helper::e($metaTitle) ?>"><?php endif; ?>
+<meta property="og:type" content="<?= Helper::e($ogType ?? 'website') ?>">
+<?php
+$ogImageUrl = trim((string)$ogImg) !== '' ? (str_starts_with($ogImg,'http') ? $ogImg : Helper::ogImage($ogImg, $ogTitle)) : '';
+$ogIsJpeg = $ogImageUrl !== '' && (bool)preg_match('/\.jpe?g($|\?)/i', $ogImageUrl);
+?>
+<?php if($ogImageUrl): ?><meta property="og:image" content="<?= Helper::e($ogImageUrl) ?>"><meta property="og:image:secure_url" content="<?= Helper::e($ogImageUrl) ?>"><?php if($ogIsJpeg): ?><meta property="og:image:type" content="image/jpeg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><?php endif; ?><meta property="og:image:alt" content="<?= Helper::e($metaTitle) ?>"><?php endif; ?>
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="<?= Helper::e($ogTitle) ?>">
 <meta name="twitter:description" content="<?= Helper::e($metaDesc) ?>">
-<?php if($ogImg): ?><meta name="twitter:image" content="<?= Helper::e(str_starts_with($ogImg,'http')?$ogImg:Helper::upload($ogImg)) ?>"><?php endif; ?>
+<?php if($ogImageUrl): ?><meta name="twitter:image" content="<?= Helper::e($ogImageUrl) ?>"><?php endif; ?>
 <?php if($verifyGoogle!==''): ?><meta name="google-site-verification" content="<?= Helper::e($verifyGoogle) ?>"><?php endif; ?>
 <?php if($verifyBing!==''): ?><meta name="msvalidate.01" content="<?= Helper::e($verifyBing) ?>"><?php endif; ?>
 <?php if($verifyYandex!==''): ?><meta name="yandex-verification" content="<?= Helper::e($verifyYandex) ?>"><?php endif; ?>

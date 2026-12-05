@@ -67,6 +67,54 @@ final class Helper {
         } elseif ($file !== '') return self::contentHtml($file);
         return self::dummy($seed ?: 'kwarcab', $w, $h);
     }
+    // Gambar pratinjau tautan (og:image): JPEG 1200x630, <300KB agar tampil di WhatsApp.
+    // File upload besar dipotong + dikompres ke cache assets/uploads/og/.
+    public static function ogImage(?string $file, string $seed = '', int $w = 1200, int $h = 630): string {
+        $file = trim((string)$file);
+        if ($file === '' || str_starts_with($file, 'http')) {
+            return $file !== '' ? self::contentHtml($file) : self::dummy($seed ?: 'kwarcab', $w, $h);
+        }
+        $rel = ltrim($file, '/');
+        $src = ROOT . '/assets/uploads/' . $rel;
+        if (!is_file($src)) return self::dummy($seed ?: 'kwarcab', $w, $h);
+        $ext = strtolower(pathinfo($src, PATHINFO_EXTENSION));
+        if (!in_array($ext, ['jpg', 'jpeg', 'png', 'gif', 'webp'], true) || !function_exists('imagecreatetruecolor')) return self::upload($file);
+        $dir = ROOT . '/assets/uploads/og';
+        if (!is_dir($dir)) @mkdir($dir, 0775, true);
+        if (!is_dir($dir)) return self::upload($file);
+        $name = 'og-' . substr(md5($rel . '|' . filemtime($src) . '|' . $w . 'x' . $h), 0, 24) . '.jpg';
+        $out = $dir . '/' . $name;
+        if (is_file($out) && filemtime($out) >= filemtime($src)) return self::url('assets/uploads/og/' . $name);
+        $img = match ($ext) {
+            'jpg', 'jpeg' => @imagecreatefromjpeg($src),
+            'png' => @imagecreatefrompng($src),
+            'gif' => @imagecreatefromgif($src),
+            'webp' => function_exists('imagecreatefromwebp') ? @imagecreatefromwebp($src) : false,
+            default => false,
+        };
+        if (!$img) return self::upload($file);
+        $sw = imagesx($img); $sh = imagesy($img);
+        if ($sw < 1 || $sh < 1) { imagedestroy($img); return self::upload($file); }
+        $target = $w / $h; $srcRatio = $sw / $sh;
+        if ($srcRatio > $target) { $cropH = $sh; $cropW = (int)round($sh * $target); }
+        else { $cropW = $sw; $cropH = (int)round($sw / $target); }
+        $cropX = (int)(($sw - $cropW) / 2); $cropY = (int)(($sh - $cropH) / 2);
+        $dst = imagecreatetruecolor($w, $h);
+        imagefill($dst, 0, 0, imagecolorallocate($dst, 255, 255, 255));
+        imagecopyresampled($dst, $img, 0, 0, $cropX, $cropY, $w, $h, $cropW, $cropH);
+        imagedestroy($img);
+        $data = '';
+        for ($q = 82; $q >= 40; $q -= 6) {
+            ob_start();
+            @imagejpeg($dst, null, $q);
+            $data = (string)ob_get_clean();
+            if (strlen($data) <= 300 * 1024) break;
+        }
+        imagedestroy($dst);
+        if ($data === '' || strlen($data) > 300 * 1024) return self::upload($file);
+        if (@file_put_contents($out, $data) === false) return self::upload($file);
+        return self::url('assets/uploads/og/' . $name);
+    }
     public static function excerpt(string $html, int $len = 140): string {
         $t = trim(preg_replace('/\s+/', ' ', strip_tags($html)));
         return mb_strlen($t) > $len ? mb_substr($t, 0, $len) . '...' : $t;

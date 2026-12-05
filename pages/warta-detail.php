@@ -5,10 +5,11 @@ if(!$p){ http_response_code(404); require ROOT.'/templates/error/404.php'; exit;
 $db->prepare("UPDATE posts SET views=views+1 WHERE id=?")->execute([$p['id']]);
 $catName=trim((string)($p['cat']??'')); if($catName==='')$catName='Warta';
 $metaTitle=$p['title']; $ogTitle=$p['title'].' - '.$catName; $metaDesc=Helper::excerpt($p['excerpt']?:$p['content']);
+$ogType='article';
 $featFile=trim((string)($p['featured_image']??'')); $ogImg='';
 if($featFile!==''){
   if(str_starts_with($featFile,'http')) $ogImg=$featFile;
-  elseif(is_file(ROOT.'/assets/uploads/'.ltrim($featFile,'/'))) $ogImg=Helper::upload($featFile);
+  elseif(is_file(ROOT.'/assets/uploads/'.ltrim($featFile,'/'))) $ogImg=$featFile;
 }
 $schemaNews=['@context'=>'https://schema.org','@type'=>'NewsArticle','headline'=>$p['title'],'articleSection'=>$catName,'description'=>$metaDesc,'image'=>[Helper::cover($p['featured_image']??'','warta-'.$p['slug'],1200,630)],'datePublished'=>$p['published_at']??$p['created_at'],'dateModified'=>$p['updated_at']??$p['published_at']??$p['created_at'],'author'=>[['@type'=>'Person','name'=>$p['author']??Database::setting('school_name','Redaksi')]],'publisher'=>['@type'=>'Organization','name'=>Database::setting('school_name','Kwarcab Jepara'),'logo'=>['@type'=>'ImageObject','url'=>Helper::upload(Database::setting('logo',''))]],'mainEntityOfPage'=>['@type'=>'WebPage','@id'=>Helper::url('warta/'.$p['slug'])]];
 try { $db->exec("CREATE TABLE IF NOT EXISTS post_comments (id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,post_id INT UNSIGNED NOT NULL,parent_id INT UNSIGNED DEFAULT NULL,name VARCHAR(100) NOT NULL,email VARCHAR(190) NOT NULL,website VARCHAR(255) DEFAULT NULL,comment TEXT NOT NULL,status ENUM('pending','approved','spam','trash') NOT NULL DEFAULT 'pending',note VARCHAR(255) DEFAULT NULL,ip VARCHAR(45) DEFAULT NULL,user_agent VARCHAR(255) DEFAULT NULL,created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,INDEX idx_post_status (post_id, status, created_at),INDEX idx_status (status)) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci"); } catch (Throwable) {}

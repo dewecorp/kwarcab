@@ -4,3 +4,4 @@
 
 database/backups/*.sql
 !database/backups/.gitkeep
+assets/uploads/og/
