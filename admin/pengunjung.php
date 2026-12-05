@@ -2,6 +2,16 @@
 $today=date('Y-m-d'); $yesterday=date('Y-m-d',strtotime('-1 day')); $monthStart=date('Y-m-01'); $days=(int)($_GET['days']??30); if(!in_array($days,[7,14,30,90],true)) $days=30;
 // Migrasi kolom status untuk database lama.
 try { $db->query("SELECT status FROM visitors LIMIT 1"); } catch (Throwable) { try { $db->exec("ALTER TABLE visitors ADD COLUMN status VARCHAR(20) NOT NULL DEFAULT 'manusia' AFTER os"); } catch (Throwable) {} }
+// Koreksi status lama yang salah klasifikasi (mis. probe /575/feed yang tercatat manusia).
+try {
+  $sevRank=['manusia'=>0,'mencurigakan'=>1,'bot'=>2];
+  $oldRows=$db->query("SELECT id,user_agent,page,status FROM visitors WHERE created_at > NOW() - INTERVAL 24 HOUR AND status <> 'bot' ORDER BY id DESC LIMIT 400")->fetchAll();
+  $updStatus=$db->prepare("UPDATE visitors SET status=? WHERE id=?");
+  foreach($oldRows as $ov){
+    $live=Security::classifyVisitor($ov['user_agent']??'', $ov['page']??'');
+    if(($sevRank[$live['status']]??0) > ($sevRank[$ov['status']]??0)) $updStatus->execute([$live['status'],$ov['id']]);
+  }
+} catch(Throwable){}
 $since=date('Y-m-d',strtotime("-".($days-1)." days"));
 $hasDaily=false; try{ $db->query("SELECT 1 FROM visitor_daily LIMIT 1"); $hasDaily=true; }catch(Throwable){}
 $tot=(int)$db->query("SELECT COUNT(*) FROM visitors WHERE status<>'bot'")->fetchColumn();
@@ -34,7 +44,7 @@ $st=$db->prepare("SELECT browser, COUNT(*) c FROM visitors WHERE visit_date>=? A
 $st=$db->prepare("SELECT device, COUNT(*) c FROM visitors WHERE visit_date>=? AND status<>'bot' GROUP BY device ORDER BY c DESC LIMIT 8"); $st->execute([$since]); $devices=$st->fetchAll();
 $st=$db->prepare("SELECT os, COUNT(*) c FROM visitors WHERE visit_date>=? AND status<>'bot' GROUP BY os ORDER BY c DESC LIMIT 8"); $st->execute([$since]); $oses=$st->fetchAll();
 $recent=$db->query("SELECT visit_date, ip, page, referrer, browser, os, device, user_agent, status, created_at FROM visitors ORDER BY id DESC LIMIT 25")->fetchAll();
-$onlineList=$db->query("SELECT ip, page, browser, os, device, status, MAX(created_at) last_seen, COUNT(*) hits FROM visitors WHERE created_at >= (NOW() - INTERVAL 5 MINUTE) GROUP BY ip, page, browser, os, device, status ORDER BY last_seen DESC LIMIT 30")->fetchAll();
+$onlineList=$db->query("SELECT ip, page, MAX(user_agent) ua, browser, os, device, status, MAX(created_at) last_seen, COUNT(*) hits FROM visitors WHERE created_at >= (NOW() - INTERVAL 5 MINUTE) GROUP BY ip, page, browser, os, device, status ORDER BY last_seen DESC LIMIT 30")->fetchAll();
 $statusMeta=['manusia'=>['Manusia','bg-emerald-100 text-emerald-700','fa-user'],'bot'=>['Bot','bg-slate-200 text-slate-700','fa-robot'],'mencurigakan'=>['Mencurigakan','bg-red-100 text-red-700','fa-triangle-exclamation']];
 
 require ROOT.'/templates/admin/header.php'; ?>
@@ -104,11 +114,11 @@ require ROOT.'/templates/admin/header.php'; ?>
   <div class="overflow-x-auto max-h-[420px] overflow-y-auto"><table class="w-full text-sm min-w-[760px]">
     <tr class="sticky top-0 z-10 text-left text-slate-500 text-xs uppercase bg-slate-50"><th class="p-3">Terakhir Aktif</th><th class="p-3">IP</th><th class="p-3">Status</th><th class="p-3">Halaman</th><th class="p-3">Perangkat</th><th class="p-3">Browser</th><th class="p-3">OS</th><th class="p-3">Hits</th></tr>
     <?php if(!$onlineList): ?><tr><td colspan="8" class="p-8 text-center text-slate-500">Tidak ada pengunjung online saat ini.</td></tr><?php endif; ?>
-    <?php foreach($onlineList as $o): $om=$statusMeta[$o['status']??'manusia']??$statusMeta['manusia']; ?>
+    <?php foreach($onlineList as $o): $oi=Security::classifyVisitor($o['ua']??'', $o['page']??''); $os_=$o['status']??'manusia'; $osr=($sevRank[$os_]??0)>($sevRank[$oi['status']]??0)?$os_:$oi['status']; $om=$statusMeta[$osr]??$statusMeta['manusia']; $oLabel=$osr===$oi['status']?$oi['label']:$om[0]; ?>
     <tr class="border-t hover:bg-slate-50">
       <td class="p-3 text-xs whitespace-nowrap"><?= Helper::e(date('H:i:s',strtotime($o['last_seen']))) ?></td>
       <td class="p-3 text-xs font-mono"><?= Helper::e($o['ip']??'-') ?></td>
-      <td class="p-3"><span class="text-[11px] font-bold px-2 py-0.5 rounded-full <?= $om[1] ?>"><i class="fa <?= $om[2] ?> mr-1"></i><?= Helper::e($om[0]) ?></span></td>
+      <td class="p-3"><span class="text-[11px] font-bold px-2 py-0.5 rounded-full <?= $om[1] ?>"><i class="fa <?= $om[2] ?> mr-1"></i><?= Helper::e($oLabel) ?></span></td>
       <td class="p-3 text-xs max-w-[260px] truncate" title="<?= Helper::e($o['page']??'') ?>"><?= Helper::e($o['page']?:'/') ?></td>
       <td class="p-3 text-xs"><?= Helper::e($o['device']?:'-') ?></td>
       <td class="p-3 text-xs"><?= Helper::e($o['browser']?:'-') ?></td>
@@ -121,10 +131,10 @@ require ROOT.'/templates/admin/header.php'; ?>
 <div class="bg-white rounded-2xl border overflow-hidden">
   <div class="px-4 py-3 font-bold border-b text-sm flex items-center gap-2"><i class="fa fa-list text-slate-500"></i>Pengunjung Terbaru <span class="text-xs font-normal text-slate-400">(25 terakhir)</span></div>
   <div class="overflow-x-auto max-h-[520px] overflow-y-auto"><table class="w-full text-sm min-w-[900px]">
-    <tr class="sticky top-0 z-10 text-left text-slate-500 text-xs uppercase bg-slate-50"><th class="p-3">Waktu</th><th class="p-3">IP</th><th class="p-3">Status</th><th class="p-3">Halaman</th><th class="p-3">Referrer</th><th class="p-3">Perangkat</th><th class="p-3">Browser</th><th class="p-3">OS</th><th class="p-3">Detail</th></tr>
+    <tr class="text-left text-slate-500 text-xs uppercase bg-slate-50"><th class="p-3 sticky top-0 z-10 bg-slate-50">Waktu</th><th class="p-3 sticky top-0 z-10 bg-slate-50">IP</th><th class="p-3 sticky top-0 z-10 bg-slate-50">Status</th><th class="p-3 sticky top-0 z-10 bg-slate-50">Halaman</th><th class="p-3 sticky top-0 z-10 bg-slate-50">Referrer</th><th class="p-3 sticky top-0 z-10 bg-slate-50">Perangkat</th><th class="p-3 sticky top-0 z-10 bg-slate-50">Browser</th><th class="p-3 sticky top-0 z-10 bg-slate-50">OS</th><th class="p-3 sticky top-0 right-0 z-20 bg-slate-50 border-l border-slate-200">Detail</th></tr>
     <?php if(!$recent): ?><tr><td colspan="9" class="p-8 text-center text-slate-500">Belum ada data pengunjung.</td></tr><?php endif; ?>
-    <?php foreach($recent as $r): $ri=Security::classifyVisitor($r['user_agent']??'', $r['page']??''); $rs=$r['status']??$ri['status']; $rm=$statusMeta[$rs]??$statusMeta['manusia']; $rLabel=$rs===$ri['status']?$ri['label']:$rm[0]; $detail=['time'=>date('d-m-Y H:i:s',strtotime($r['created_at'])),'ip'=>$r['ip']??'-','status'=>$rLabel,'page'=>$r['page']??'/','referrer'=>$r['referrer']??'','device'=>$r['device']??'-','browser'=>$r['browser']??'-','os'=>$r['os']??'-','ua'=>$r['user_agent']??'','reasons'=>$ri['reasons']]; ?>
-    <tr class="border-t hover:bg-slate-50 <?= $rs==='mencurigakan'?'bg-red-50/40':'' ?>">
+    <?php foreach($recent as $r): $ri=Security::classifyVisitor($r['user_agent']??'', $r['page']??''); $rStored=$r['status']??'manusia'; $rs=($sevRank[$rStored]??0)>($sevRank[$ri['status']]??0)?$rStored:$ri['status']; $rm=$statusMeta[$rs]??$statusMeta['manusia']; $rLabel=$rs===$ri['status']?$ri['label']:$rm[0]; $rReasons=$ri['reasons']; if(!$rReasons){ if($rs==='mencurigakan') $rReasons[]='Ditandai mencurigakan oleh sistem.'; elseif($rs==='bot') $rReasons[]='Terdeteksi sebagai bot.'; } $rowBg=$rs==='mencurigakan'?'bg-red-50':($rs==='bot'?'bg-slate-50':'bg-white'); $detail=['time'=>date('d-m-Y H:i:s',strtotime($r['created_at'])),'ip'=>$r['ip']??'-','status'=>$rLabel,'page'=>$r['page']??'/','referrer'=>$r['referrer']??'','device'=>$r['device']??'-','browser'=>$r['browser']??'-','os'=>$r['os']??'-','ua'=>$r['user_agent']??'','reasons'=>$rReasons]; ?>
+    <tr class="border-t <?= $rowBg ?> hover:bg-slate-100">
       <td class="p-3 text-xs whitespace-nowrap"><?= Helper::e(date('d-m-Y H:i',strtotime($r['created_at']))) ?></td>
       <td class="p-3 text-xs font-mono"><?= Helper::e($r['ip']??'-') ?></td>
       <td class="p-3"><span class="text-[11px] font-bold px-2 py-0.5 rounded-full <?= $rm[1] ?>"><i class="fa <?= $rm[2] ?> mr-1"></i><?= Helper::e($rLabel) ?></span></td>
@@ -133,7 +143,7 @@ require ROOT.'/templates/admin/header.php'; ?>
       <td class="p-3 text-xs"><?= Helper::e($r['device']?:'-') ?></td>
       <td class="p-3 text-xs"><?= Helper::e($r['browser']?:'-') ?></td>
       <td class="p-3 text-xs"><?= Helper::e($r['os']?:'-') ?></td>
-      <td class="p-3"><button type="button" class="btnVisitDetail text-[11px] font-bold px-2.5 py-1 rounded-lg border bg-white text-slate-600 hover:bg-slate-50" data-item="<?= Helper::e(json_encode($detail, JSON_UNESCAPED_UNICODE|JSON_UNESCAPED_SLASHES)) ?>"><i class="fa fa-circle-info mr-1"></i>Detail</button></td>
+      <td class="p-3 sticky right-0 z-10 <?= $rowBg ?> border-l border-slate-200"><button type="button" class="btnVisitDetail whitespace-nowrap text-[11px] font-bold px-2.5 py-1 rounded-lg border bg-white text-slate-600 hover:bg-slate-50" data-item="<?= Helper::e((string)json_encode($detail, JSON_UNESCAPED_UNICODE|JSON_UNESCAPED_SLASHES|JSON_INVALID_UTF8_SUBSTITUTE)) ?>"><i class="fa fa-circle-info mr-1"></i>Detail</button></td>
     </tr><?php endforeach; ?>
   </table></div>
 </div>

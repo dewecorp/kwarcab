@@ -157,14 +157,27 @@ final class Security {
         }
 
         $pagePath = '/' . ltrim($page, '/');
-        if (preg_match('~^/(wp-|xmlrpc\.php|phpmyadmin|pma|myadmin|adminer|\.env|\.git|\.svn|\.sql|\.bak|\.old|backup|shell|filemanager|vendor|server-status|actuator|cgi-bin)~i', $pagePath)) {
+        $trimPath = rtrim($pagePath, '/');
+
+        // Probe jalur khas CMS, panel admin, backup, dan file konfigurasi.
+        if (preg_match('~^/(wp-|wordpress|xmlrpc|phpmyadmin|pma|myadmin|adminer|\.env|\.git|\.svn|\.sql|\.bak|\.old|backup|shell|filemanager|vendor|server-status|actuator|cgi-bin|boaform|hnap1|goform|setup\.cgi)~i', $pagePath)) {
             $reasons[] = 'Probe path: ' . $pagePath;
         } elseif (preg_match('~^/(login|panel|filament|auth|portal|staff|cms|manage|backend|administrator)(/|$)~i', $pagePath)) {
             $reasons[] = 'Probe panel/login: ' . $pagePath;
         }
 
+        // Feed WordPress dan jalur bot umum, mis. /575/feed, /comments/feed, /feed, /rss.
+        if (
+            preg_match('~^/\d+/(feed|trackback|comments|wp-|search|author|embed)~i', $pagePath)
+            || preg_match('~/(comments/feed|wp-json|wlwmanifest|xmlrpc|feed|rss2|atom|rss)(/|$)~i', $pagePath)
+            || preg_match('~\.(php|asp|aspx|cgi|jsp|env|git|svn|sql|bak|old|ini|log|conf|config)(/|$)~i', $pagePath)
+            || preg_match('~^/(wordpress|wp-content|wp-includes|wp-admin|license\.txt|readme\.html|configuration\.php|web\.config|sitemap\.xml|robots\.txt)$~i', $trimPath)
+        ) {
+            $reasons[] = 'Probe bot/feed: ' . $pagePath;
+        }
+
         $decodedQuery = rawurldecode($query);
-        if ($decodedQuery !== '' && preg_match('~(\.\./|<script|union(\s|\+)+select|information_schema|base64_|%00|etc/passwd|cmd=|exec\(|eval\()~i', $decodedQuery)) {
+        if ($decodedQuery !== '' && preg_match('~(\.\./|<script|<iframe|union(\s|\+)+select|information_schema|base64_|%00|etc/passwd|cmd=|exec\(|eval\(|replytocom=|rest_route=|attachment_id=|_wpnonce=|/(feed|trackback))~i', $decodedQuery)) {
             $reasons[] = 'Query mencurigakan';
         }
 
