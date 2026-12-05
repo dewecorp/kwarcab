@@ -43,6 +43,8 @@ require ROOT."/templates/frontend/page-hero.php"; ?>
 .page-modern-body :where(a){color:var(--school-primary,#059669);font-weight:600;text-decoration:underline;text-underline-offset:3px}
 .page-modern-body :where(strong){color:#0f172a;font-weight:700}
 .dark .page-modern-body :where(strong){color:#f8fafc}
+.page-modern-body :where([class*="text-white"]) :where(p,strong,em,span,small,li,h1,h2,h3,h4){color:inherit}
+.dark .page-modern-body :where([class*="text-white"]) :where(p,strong,em,span,small,li,h1,h2,h3,h4){color:inherit}
 .page-modern-body :where(blockquote){border-left:4px solid var(--school-primary,#059669);padding:.75rem 1rem;margin:1rem 0;background:color-mix(in srgb,var(--school-primary,#059669),white 94%);border-radius:0 .75rem .75rem 0}
 .page-modern-body :where(img){border-radius:1rem;max-width:100%;height:auto}
 .page-modern-body :where(table:not([class*="border"])) {width:100%;border-collapse:collapse;margin:1rem 0}
