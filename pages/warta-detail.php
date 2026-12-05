@@ -89,7 +89,24 @@ $rawContent = (string)($p['content'] ?? '');
 if (trim((string)($p['author_name'] ?? '')) !== '') $rawContent = Security::sanitizeUserHtml($rawContent);
 $body = Helper::contentHtml($rawContent);
 $prefix = '<strong style="font-weight:800">' . Helper::e($webName) . '</strong> - ';
-if (preg_match('/^\s*<p\b[^>]*>/i', $body, $m, PREG_OFFSET_CAPTURE)) {
+// Normalisasi awal konten: buang paragraf kosong, spasi, dan <br> pembuka agar konten utama selalu menempel setelah nama web.
+$body = ltrim($body);
+$blankP = static function (string $html): bool {
+    if (!preg_match('/^<p\b[^>]*>(.*?)<\/p>/is', $html, $mm)) return false;
+    if (preg_match('/<(img|video|audio|iframe|figure|table|hr)\b/i', $mm[1])) return false;
+    $txt = html_entity_decode(strip_tags($mm[1]), ENT_QUOTES, 'UTF-8');
+    return trim(str_replace(["\xC2\xA0", "\xE2\x80\x8B"], ' ', $txt)) === '';
+};
+$guard = 0;
+while ($guard++ < 50 && $blankP($body)) {
+    $body = preg_replace('/^<p\b[^>]*>.*?<\/p>/is', '', $body, 1) ?? $body;
+    $body = ltrim($body);
+}
+$body = preg_replace('/^(?:<br\s*\/?>|&nbsp;|\s)+/i', '', $body) ?? $body;
+$lead = trim(html_entity_decode(strip_tags($body), ENT_QUOTES, 'UTF-8'));
+if ($lead !== '' && mb_stripos($lead, $webName) === 0) {
+    // Sudah diawali nama web, biarkan agar tidak dobel.
+} elseif (preg_match('/^<p\b[^>]*>/i', $body, $m, PREG_OFFSET_CAPTURE)) {
     $pos = (int)$m[0][1] + strlen($m[0][0]);
     $body = substr($body, 0, $pos) . $prefix . substr($body, $pos);
 } else {
