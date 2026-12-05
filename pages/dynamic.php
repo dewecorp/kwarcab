@@ -40,7 +40,8 @@ require ROOT."/templates/frontend/page-hero.php"; ?>
 .page-modern-body :where(ul){margin:.75rem 0 1rem 1.25rem;padding-left:1.5rem;list-style:disc outside}
 .page-modern-body :where(ol){margin:.75rem 0 1rem 1.25rem;padding-left:1.5rem;list-style:decimal outside}
 .page-modern-body :where(li){margin:.35rem 0;display:list-item}
-.page-modern-body :where(a){color:var(--school-primary,#059669);font-weight:600;text-decoration:underline;text-underline-offset:3px}
+.page-modern-body :where(a){color:#047857!important;font-weight:600;text-decoration:underline;text-underline-offset:3px}
+.dark .page-modern-body :where(a){color:#34d399!important}
 .page-modern-body :where(strong){color:#0f172a;font-weight:700}
 .dark .page-modern-body :where(strong){color:#f8fafc}
 .page-modern-body :where([class*="text-white"]) :where(p,strong,em,span,small,li,h1,h2,h3,h4){color:inherit}
@@ -49,6 +50,9 @@ require ROOT."/templates/frontend/page-hero.php"; ?>
 .page-modern-body :where(img){border-radius:1rem;max-width:100%;height:auto}
 .page-modern-body :where(table:not([class*="border"])) {width:100%;border-collapse:collapse;margin:1rem 0}
 .page-modern-body :where(table:not([class*="border"])) :where(td,th){border:1px solid #e2e8f0;padding:.6rem .75rem}
+.page-modern-body :where(table) :where(td[style*="color"]){color:#334155!important}
+.dark .page-modern-body :where(table) :where(td[style*="color"]){color:#cbd5e1!important}
+.dark .page-modern-body :where(table) :where(tr,td,th)[style*="#f8fafc"]{background-color:transparent!important}
 .page-modern-body .overflow-x-auto:has(>table),.page-modern-body div:has(> .overflow-x-auto > table){padding-left:1rem;padding-right:1rem;padding-bottom:1rem}
 .page-modern-body .rounded-2xl > .overflow-x-auto:has(table){padding:1rem 1.25rem}
 </style>
