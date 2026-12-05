@@ -38,6 +38,16 @@ usort($rows, function (array $a, array $b) use ($pdRank): int {
     if ($ra !== $rb) return $ra <=> $rb;
     return (int)($a['id'] ?? 0) <=> (int)($b['id'] ?? 0);
 });
+$leader = null;
+$members = [];
+foreach ($rows as $r) {
+    $posLower = strtolower(trim((string)($r['position'] ?? '')));
+    if ($leader === null && preg_match('/\b(kepala|ketua)\b/', $posLower) && !preg_match('/\b(wakil|wapala)\b/', $posLower)) {
+        $leader = $r;
+    } else {
+        $members[] = $r;
+    }
+}
 
 $setTitle = trim(Database::setting('pusdiklat_title', ''));
 $title = $setTitle !== '' ? $setTitle : (trim((string)($pg['title'] ?? '')) !== '' ? (string)$pg['title'] : 'Pengurus Pusdiklat');
@@ -75,8 +85,18 @@ require ROOT . '/templates/frontend/page-hero.php';
   <span class="text-sm font-bold text-slate-600 dark:text-slate-300"><i class="fa fa-users text-violet-600 mr-1.5"></i><?= $total ?> pengurus pusdiklat</span>
   <div class="relative w-full sm:w-72"><i class="fa fa-search absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400 text-sm"></i><input id="qPd" placeholder="Cari nama / jabatan..." class="w-full border dark:border-slate-700 rounded-xl pl-10 pr-3 py-2.5 text-sm bg-white dark:bg-slate-800 shadow-sm focus:ring-2 focus:ring-violet-500 focus:outline-none"></div>
 </div>
-<div id="pdGrid" class="mt-4 grid <?= $grid ?> gap-4">
-<?php foreach ($rows as $r): $nm = trim((string)($r['name'] ?? '')); $initials = $nm !== '' ? implode('', array_map(fn($w) => mb_strtoupper(mb_substr($w, 0, 1)), array_slice(preg_split('/\s+/', $nm), 0, 2))) : '?'; $photo = !empty($r['photo']) ? Helper::upload($r['photo']) : ''; ?>
+<div id="pdGrid" class="mt-4">
+<?php if ($leader): $nm = trim((string)($leader['name'] ?? '')); $initials = $nm !== '' ? implode('', array_map(fn($w) => mb_strtoupper(mb_substr($w, 0, 1)), array_slice(preg_split('/\s+/', $nm), 0, 2))) : '?'; $photo = !empty($leader['photo']) ? Helper::upload($leader['photo']) : ''; ?>
+  <article class="pdrow group relative rounded-3xl overflow-hidden border bg-white dark:bg-slate-800 dark:border-slate-700 card-hover reveal flex flex-col max-w-xl mx-auto w-fit shadow-lg mb-10" data-t="<?= Helper::e(strtolower($nm . ' ' . (string)($leader['position'] ?? ''))) ?>">
+    <div class="bg-gradient-to-r from-violet-600 via-indigo-600 to-sky-500 p-6 md:p-8 flex flex-col items-center gap-5 text-center min-h-[300px] md:min-h-[340px] justify-center">
+      <?php if ($photo): ?><img src="<?= Helper::e($photo) ?>" alt="<?= Helper::e($nm ?: '') ?>" class="w-36 h-36 md:w-44 md:h-44 rounded-3xl object-cover shrink-0 shadow-xl ring-4 ring-white/30 bg-white"><?php else: ?><span class="w-36 h-36 md:w-44 md:h-44 rounded-3xl bg-white text-violet-700 grid place-items-center font-extrabold text-5xl md:text-6xl shrink-0 shadow-xl ring-4 ring-white/30"><?= Helper::e($initials) ?></span><?php endif; ?>
+      <div class="min-w-0 flex-1"><h2 class="font-extrabold text-white text-xl md:text-2xl leading-tight"><?= Helper::e($nm ?: '-') ?></h2><span class="inline-flex items-center gap-1.5 text-sm font-extrabold tracking-wide px-4 py-1.5 rounded-full bg-white text-violet-700 shadow mt-3 ring-2 ring-white/60"><i class="fa fa-id-badge"></i><?= Helper::e((string)($leader['position'] ?? '-')) ?></span></div>
+    </div>
+  </article>
+<?php endif; ?>
+<?php if ($members): ?>
+<div class="grid <?= $grid ?> gap-4">
+<?php foreach ($members as $r): $nm = trim((string)($r['name'] ?? '')); $initials = $nm !== '' ? implode('', array_map(fn($w) => mb_strtoupper(mb_substr($w, 0, 1)), array_slice(preg_split('/\s+/', $nm), 0, 2))) : '?'; $photo = !empty($r['photo']) ? Helper::upload($r['photo']) : ''; ?>
   <article class="pdrow group relative rounded-3xl overflow-hidden border bg-white dark:bg-slate-800 dark:border-slate-700 card-hover reveal flex flex-col" data-t="<?= Helper::e(strtolower($nm . ' ' . (string)($r['position'] ?? ''))) ?>">
     <div class="bg-gradient-to-r from-violet-600 via-indigo-600 to-sky-500 p-5 md:p-6 flex items-center gap-4 min-h-[120px]">
       <?php if ($photo): ?><img src="<?= Helper::e($photo) ?>" alt="<?= Helper::e($nm ?: '') ?>" class="w-24 h-24 md:w-28 md:h-28 rounded-2xl object-cover shrink-0 shadow bg-white"><?php else: ?><span class="w-24 h-24 md:w-28 md:h-28 rounded-2xl bg-white text-violet-700 grid place-items-center font-extrabold text-3xl md:text-4xl shrink-0 shadow"><?= Helper::e($initials) ?></span><?php endif; ?>
@@ -84,6 +104,8 @@ require ROOT . '/templates/frontend/page-hero.php';
     </div>
   </article>
 <?php endforeach; ?>
+</div>
+<?php endif; ?>
 </div>
 <p id="pdEmpty" class="hidden text-center text-sm text-slate-500 py-8">Tidak cocok. Ubah kata kunci.</p>
 <?php else: ?>
