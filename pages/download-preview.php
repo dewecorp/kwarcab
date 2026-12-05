@@ -1,8 +1,10 @@
 <?php
 declare(strict_types=1);
-$f = trim($_GET['file'] ?? '');
-$path = ROOT . '/assets/uploads/' . $f;
-if ($f === '' || !preg_match('~^[a-zA-Z0-9._-]+$~', $f) || !is_file($path)) { http_response_code(404); echo 'Dokumen tidak ditemukan.'; exit; }
+$f = trim((string)($_GET['file'] ?? ''));
+$uploadDir = realpath(ROOT . '/assets/uploads');
+$path = $uploadDir ? realpath($uploadDir . DIRECTORY_SEPARATOR . $f) : false;
+$validName = $f !== '' && $f === basename($f) && preg_match('~^[\p{L}\p{N} ._-]+$~u', $f);
+if (!$validName || !$uploadDir || $path === false || !str_starts_with($path, $uploadDir . DIRECTORY_SEPARATOR) || !is_file($path)) { http_response_code(404); echo 'Dokumen tidak ditemukan.'; exit; }
 $ext = strtolower(pathinfo($f, PATHINFO_EXTENSION));
 if ($ext !== 'pdf') { header('Location: ' . Helper::url('assets/uploads/' . $f)); exit; }
 $niceName = trim($_GET['name'] ?? '');
