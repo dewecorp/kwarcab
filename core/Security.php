@@ -335,13 +335,14 @@ final class Security {
                                     if (in_array($val, ['left','start'], true)) $decls[] = 'text-align:left';
                                     elseif (in_array($val, ['right','end'], true)) $decls[] = 'text-align:right';
                                     elseif ($val === 'center') $decls[] = 'text-align:center';
+                                    elseif ($val === 'justify') $decls[] = 'text-align:justify';
                                 }
                             }
                             if ($decls) $style = implode(';', array_values(array_unique($decls)));
                             continue;
                         }
 
-                        if ($an === 'align' && in_array(strtolower($av), ['left','right','center'], true)) {
+                        if ($an === 'align' && in_array(strtolower($av), ['left','right','center','justify'], true)) {
                             $alignStyle = 'text-align:' . strtolower($av);
                             continue;
                         }
