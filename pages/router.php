@@ -15,6 +15,7 @@ if ($uri === '/media-unduh/preview') { require ROOT.'/pages/download-preview.php
 
 if ($uri === '/prestasi') { require ROOT.'/pages/prestasi.php'; exit; }
 if ($uri === '/struktur-organisasi') { require ROOT.'/pages/struktur.php'; exit; }
+if ($uri === '/pusdiklat' || $uri === '/pengurus-pusdiklat') { require ROOT.'/pages/pusdiklat.php'; exit; }
 if ($uri === '/pengelola-website') { require ROOT.'/pages/web-managers.php'; exit; }
 if ($uri === '/agenda') { require ROOT.'/pages/agenda.php'; exit; }
 if ($uri === '/program-kerja') { require ROOT.'/pages/program-kerja.php'; exit; }
