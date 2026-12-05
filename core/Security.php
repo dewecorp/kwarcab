@@ -241,6 +241,195 @@ final class Security {
         return trim($out);
     }
 
+    /**
+     * Bersihkan HTML hasil copy-paste dari Microsoft Word.
+     * Membuang <o:p>, class Mso*, font-family/font-size/letter-spacing/line-height,
+     * text-align:justify, span pembungkus kosong, dan menormalkan spasi.
+     * Format penting (bold, italic, underline, align kiri/tengah/kanan, link, gambar,
+     * tabel, list) tetap dipertahankan. Dipakai untuk konten visi/misi/strategi.
+     */
+    public static function cleanWordHtml(string $html): string {
+        $html = trim($html);
+        if ($html === '') return '';
+        if (!class_exists('DOMDocument')) {
+            $html = preg_replace('~<o:p[^>]*>.*?</o:p>~is', '', $html) ?? $html;
+            $html = preg_replace('~<o:p[^>]*>~i', '', $html) ?? $html;
+            $html = preg_replace('~\s(class|lang|style)\s*=\s*"[^"]*"~i', '', $html) ?? $html;
+            $html = preg_replace('~</?(span|font)[^>]*>~i', '', $html) ?? $html;
+            $html = str_replace("\xC2\xA0", ' ', $html);
+            return trim((string) preg_replace('/[ \t\x{00A0}]+/u', ' ', $html));
+        }
+
+        $old = libxml_use_internal_errors(true);
+        $doc = new DOMDocument('1.0', 'UTF-8');
+        $ok = $doc->loadHTML(
+            '<?xml encoding="UTF-8"><div id="kw-word-root">' . $html . '</div>',
+            LIBXML_HTML_NOIMPLIED | LIBXML_HTML_NODEFDTD | LIBXML_NONET | LIBXML_NOERROR | LIBXML_NOWARNING
+        );
+        libxml_clear_errors();
+        libxml_use_internal_errors($old);
+        if (!$ok) return $html;
+
+        $root = null;
+        foreach ($doc->getElementsByTagName('div') as $d) {
+            if ($d->getAttribute('id') === 'kw-word-root') { $root = $d; break; }
+        }
+        if (!$root) return $html;
+
+        $drop = ['script','style','o:p','xml','meta','link','title','head','base','template','noscript'];
+        $keep = [
+            'p','br','div','span','font','hr',
+            'h1','h2','h3','h4','h5','h6',
+            'ul','ol','li','blockquote','pre','code',
+            'strong','b','em','i','u','s','del','ins',
+            'a','img','figure','figcaption',
+            'table','thead','tbody','tfoot','tr','th','td',
+        ];
+
+        $clean = function (DOMNode $node) use (&$clean, $drop, $keep): void {
+            for ($child = $node->firstChild; $child !== null; ) {
+                $next = $child->nextSibling;
+
+                if ($child->nodeType === XML_COMMENT_NODE) {
+                    $node->removeChild($child);
+                } elseif ($child->nodeType === XML_TEXT_NODE) {
+                    $t = str_replace("\xC2\xA0", ' ', (string) $child->nodeValue);
+                    $t = (string) preg_replace('/[\t\r\n\f\v ]+/u', ' ', $t);
+                    if ($t !== '') $child->nodeValue = $t;
+                } elseif ($child instanceof DOMElement) {
+                    $tag = strtolower($child->nodeName);
+
+                    if (in_array($tag, $drop, true) || str_starts_with($tag, 'o:')) {
+                        $node->removeChild($child);
+                        $child = $next;
+                        continue;
+                    }
+
+                    $clean($child);
+
+                    if (!in_array($tag, $keep, true)) {
+                        while ($child->firstChild) $node->insertBefore($child->firstChild, $child);
+                        $node->removeChild($child);
+                        $child = $next;
+                        continue;
+                    }
+
+                    $attrs = [];
+                    $style = '';
+                    foreach ($child->attributes as $attr) {
+                        $an = strtolower($attr->nodeName);
+                        $av = (string) $attr->nodeValue;
+
+                        if ($an === 'style') {
+                            $decls = [];
+                            foreach (explode(';', $av) as $decl) {
+                                if (!str_contains($decl, ':')) continue;
+                                [$prop, $val] = array_map('trim', explode(':', $decl, 2));
+                                $prop = strtolower($prop);
+                                $val = strtolower($val);
+                                if ($prop === 'font-weight' && preg_match('/(bold|bolder|^[6-9]00$)/', $val)) $decls[] = 'font-weight:bold';
+                                elseif ($prop === 'font-style' && in_array($val, ['italic','oblique'], true)) $decls[] = 'font-style:italic';
+                                elseif ($prop === 'text-decoration' && preg_match('/underline|line-through/', $val)) $decls[] = 'text-decoration:' . (str_contains($val, 'line-through') ? 'line-through' : 'underline');
+                                elseif ($prop === 'text-align' && in_array($val, ['left','right','center'], true)) $decls[] = 'text-align:' . $val;
+                            }
+                            if ($decls) $style = implode(';', array_values(array_unique($decls)));
+                            continue;
+                        }
+
+                        if ($an === 'class' || $an === 'lang' || str_starts_with($an, 'mso') || str_starts_with($an, 'data-mce')) continue;
+                        if ($tag === 'a' && in_array($an, ['href','title','target','rel'], true)) $attrs[$an] = $av;
+                        elseif ($tag === 'img' && in_array($an, ['src','alt','title','width','height'], true)) $attrs[$an] = $av;
+                        elseif (in_array($tag, ['td','th'], true) && in_array($an, ['colspan','rowspan'], true) && preg_match('/^\d{1,5}$/', trim($av))) $attrs[$an] = trim($av);
+                        elseif ($tag === 'ol' && $an === 'start' && preg_match('/^\d{1,5}$/', trim($av))) $attrs[$an] = trim($av);
+                    }
+
+                    while ($child->attributes->length > 0) $child->removeAttributeNode($child->attributes->item(0));
+                    foreach ($attrs as $an => $av) $child->setAttribute($an, $av);
+                    if ($style !== '') $child->setAttribute('style', $style);
+
+                    if (($tag === 'span' || $tag === 'font') && $style === '') {
+                        while ($child->firstChild) $node->insertBefore($child->firstChild, $child);
+                        $node->removeChild($child);
+                    } elseif (in_array($tag, ['p','div'], true) && trim($child->textContent) === ''
+                        && $child->getElementsByTagName('img')->length === 0
+                        && $child->getElementsByTagName('br')->length === 0) {
+                        $node->removeChild($child);
+                    }
+                }
+
+                $child = $next;
+            }
+        };
+        $clean($root);
+
+        // Ubah paragraf bernomor ("1. ...") / bullet menjadi list asli.
+        $normalizeLists = function (DOMNode $parent) use (&$normalizeLists, $doc): void {
+            for ($child = $parent->firstChild; $child !== null; ) {
+                $next = $child->nextSibling;
+                if ($child instanceof DOMElement && strtolower($child->nodeName) !== 'li') {
+                    $normalizeLists($child);
+                }
+                $child = $next;
+            }
+
+            $node = $parent->firstChild;
+            while ($node !== null) {
+                if (!($node instanceof DOMElement) || !in_array(strtolower($node->nodeName), ['p','div'], true)) {
+                    $node = $node->nextSibling;
+                    continue;
+                }
+                $text = trim($node->textContent);
+                $ordered = (bool) preg_match('/^\s*(\d{1,2})[.)]\s+\S/u', $text, $m);
+                $bullet = !$ordered && (bool) preg_match('/^\s*[•·▪◦]\s+\S/u', $text);
+                if (!$ordered && !$bullet) { $node = $node->nextSibling; continue; }
+
+                $list = $doc->createElement($ordered ? 'ol' : 'ul');
+                if ($ordered) $list->setAttribute('start', (string) (int) $m[1]);
+                $cur = $node;
+
+                while ($cur instanceof DOMElement
+                    && in_array(strtolower($cur->nodeName), ['p','div'], true)
+                    && ($ordered
+                        ? preg_match('/^\s*\d{1,2}[.)]\s+\S/u', trim($cur->textContent))
+                        : preg_match('/^\s*[•·▪◦]\s+\S/u', trim($cur->textContent)))) {
+                    $li = $doc->createElement('li');
+                    $strip = true;
+                    while ($cur->firstChild) {
+                        $cn = $cur->firstChild;
+                        if ($strip && $cn->nodeType === XML_TEXT_NODE) {
+                            $txt = (string) preg_replace($ordered ? '/^\s*\d{1,2}[.)]\s+/u' : '/^\s*[•·▪◦]\s+/u', '', (string) $cn->nodeValue, 1);
+                            if (trim($txt) !== '') { $cn->nodeValue = $txt; $li->appendChild($cn); }
+                            else { $cur->removeChild($cn); }
+                            $strip = false;
+                            continue;
+                        }
+                        $strip = false;
+                        $li->appendChild($cn);
+                    }
+                    $list->appendChild($li);
+                    $nextCur = $cur->nextSibling;
+                    while ($nextCur !== null && $nextCur->nodeType === XML_TEXT_NODE && trim((string) $nextCur->nodeValue) === '') {
+                        $ws = $nextCur;
+                        $nextCur = $nextCur->nextSibling;
+                        $ws->parentNode?->removeChild($ws);
+                    }
+                    $cur->parentNode?->removeChild($cur);
+                    $cur = $nextCur;
+                }
+
+                if ($cur !== null) $parent->insertBefore($list, $cur);
+                else $parent->appendChild($list);
+                $node = $list->nextSibling;
+            }
+        };
+        $normalizeLists($root);
+
+        $out = '';
+        foreach ($root->childNodes as $child) $out .= $doc->saveHTML($child);
+        $out = (string) preg_replace('/\s+/u', ' ', $out);
+        return trim($out);
+    }
+
     // Rate limit form publik (kontak / kirim warta) per IP.
     public const FORM_MAX_PER_10MIN = 3;
     public const FORM_FLOOD_SECONDS = 20;

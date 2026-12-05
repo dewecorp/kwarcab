@@ -5,6 +5,7 @@ if($_SERVER['REQUEST_METHOD']==='POST'){
     if(!array_key_exists($k,$_POST['s']??[])) continue;
     $v=trim((string)$_POST['s'][$k]);
     if($k==='vm_show') $v=$v==='1'?'1':'0';
+    if(in_array($k,['vision_content','mission_content','goals_content'],true)) $v=Security::cleanWordHtml($v);
     $db->prepare("INSERT INTO settings(`key`,`value`) VALUES(?,?) ON DUPLICATE KEY UPDATE `value`=VALUES(`value`)")->execute([$k,$v]);
   }
   Auth::log($db,'update','vision','Ubah visi misi strategi'); Session::flash('ok','Visi, misi & strategi disimpan.');
@@ -17,6 +18,9 @@ if(empty($sets['vision_content'])||empty($sets['mission_content'])){
     if(empty($sets['vision_content'])&&!empty($old['vision'])) $sets['vision_content']=$old['vision'];
     if(empty($sets['mission_content'])&&!empty($old['mission'])) $sets['mission_content']=$old['mission'];
   }catch(Throwable){}
+}
+foreach(['vision_content','mission_content','goals_content'] as $__vmKey){
+  if(!empty($sets[$__vmKey])) $sets[$__vmKey]=Security::cleanWordHtml((string)$sets[$__vmKey]);
 }
 require ROOT.'/templates/admin/header.php'; ?>
 <div class="flex flex-wrap items-center gap-2 mb-4">
@@ -47,11 +51,30 @@ require ROOT.'/templates/admin/header.php'; ?>
 <script src="https://cdn.jsdelivr.net/npm/tinymce@7.6.1/tinymce.min.js"></script>
 <script>
 let vmEditors=[];
+window.vmDeWord=function(html){
+  html=String(html||'');
+  html=html.replace(/<!--[\s\S]*?-->/g,'');
+  html=html.replace(/<o:p\b[^>]*>[\s\S]*?<\/o:p>/gi,'').replace(/<o:p\b[^>]*>/gi,'');
+  html=html.replace(/<span\b[^>]*style="[^"]*font-weight\s*:\s*(?:bold|bolder|[6-9]00)[^"]*"[^>]*>([\s\S]*?)<\/span>/gi,'<b>$1</b>');
+  html=html.replace(/<span\b[^>]*style="[^"]*font-style\s*:\s*italic[^"]*"[^>]*>([\s\S]*?)<\/span>/gi,'<i>$1</i>');
+  html=html.replace(/<\/?(span|font)\b[^>]*>/gi,'');
+  html=html.replace(/\sclass="[^"]*"/gi,'').replace(/\slang="[^"]*"/gi,'');
+  html=html.replace(/\sstyle="([^"]*)"/gi,function(_,s){var a=/text-align\s*:\s*(left|center|right)/i.exec(s);return a?' style="text-align:'+a[1].toLowerCase()+'"':''});
+  html=html.replace(/&nbsp;|&#160;/gi,' ');
+  html=html.replace(/[ \t\r\n\f]+/g,' ');
+  return html;
+};
 (function(){
   if(!window.tinymce||!window.RichEditorCreate){ document.querySelectorAll('.editorWarn').forEach(x=>x.classList.remove('hidden')); return; }
   ['visionContent','missionContent','goalsContent'].forEach(id=>{
     const el=document.getElementById(id); if(!el)return;
-    window.RichEditorCreate(el,{height:400}).then(e=>{vmEditors.push(e)}).catch(()=>{ el.closest('label')?.querySelector('.editorWarn')?.classList.remove('hidden') });
+    window.RichEditorCreate(el,{height:400,
+      paste_preprocess:function(_p,args){ try{ args.content=window.vmDeWord(args.content) }catch(_){} },
+      paste_postprocess:function(_p,args){ try{ if(args.node) args.node.innerHTML=window.vmDeWord(args.node.innerHTML) }catch(_){} }
+    }).then(e=>{
+      vmEditors.push(e);
+      try{ e.on('PastePostProcess',function(ev){ if(ev.node) ev.node.innerHTML=window.vmDeWord(ev.node.innerHTML) }) }catch(_){}
+    }).catch(()=>{ el.closest('label')?.querySelector('.editorWarn')?.classList.remove('hidden') });
   });
 })();
 document.getElementById('vmForm').addEventListener('submit',()=>{

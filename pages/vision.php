@@ -1,7 +1,7 @@
 <?php
 if((Database::setting('vm_show','1')==='0')){ http_response_code(404); require ROOT.'/templates/error/404.php'; exit; }
 $title=Database::setting('vm_title','Visi, Misi & Strategi');
-$vision=Database::setting('vision_content',''); $mission=Database::setting('mission_content',''); $goals=Database::setting('goals_content','');
+$vision=Security::cleanWordHtml(Database::setting('vision_content','')); $mission=Security::cleanWordHtml(Database::setting('mission_content','')); $goals=Security::cleanWordHtml(Database::setting('goals_content',''));
 $metaTitle=$title.' - '.Database::setting('school_name','Kwarcab Jepara'); require ROOT.'/templates/frontend/header.php';
 $vmCount=function(string $html):int{ $n=substr_count(strtolower($html),'<li'); if($n>0) return $n; $plain=trim(strip_tags(str_replace(['<br>','<br/>','<br />','</p>'], "\n", $html))); if($plain==='') return 0; return count(array_filter(array_map('trim',preg_split('/\R/',$plain)))); };
 $mCount=$vmCount($mission); $gCount=$vmCount($goals);
@@ -20,11 +20,12 @@ require ROOT.'/templates/frontend/page-hero.php'; ?>
 .dark .vm-content{color:#cbd5e1}
 .vm-content *{max-width:100%!important;box-sizing:border-box}
 .vm-content p,.vm-content div,.vm-content span,.vm-content li{font-family:inherit!important;font-size:inherit!important;line-height:inherit!important;color:inherit!important;background:transparent!important;margin-left:0!important;margin-right:0!important}
-.vm-content p{margin:.5rem 0}
-.vm-content ul,.vm-content ol{margin:.5rem 0 .5rem 1.25rem;padding:0}
-.vm-content ul{list-style:disc}
-.vm-content ol{list-style:decimal}
-.vm-content li{margin:.35rem 0;padding-left:.25rem}
+.vm-content p{margin:.5rem 0;text-align:left}
+.vm-content ul,.vm-content ol{margin:.6rem 0;padding-left:1.6rem;list-style-position:outside}
+.vm-content ul{list-style-type:disc}
+.vm-content ol{list-style-type:decimal}
+.vm-content li{margin:.4rem 0;padding-left:.2rem;display:list-item;text-align:left}
+.vm-content li>p{margin:0}
 .vm-content h1,.vm-content h2,.vm-content h3,.vm-content h4{font-size:1rem!important;font-weight:700!important;margin:.75rem 0 .35rem;color:#0f172a!important}
 .dark .vm-content h1,.dark .vm-content h2,.dark .vm-content h3,.dark .vm-content h4{color:#f1f5f9!important}
 .vm-content img{height:auto!important;border-radius:.75rem}
