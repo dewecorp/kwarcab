@@ -17,6 +17,7 @@ if ($uri === '/prestasi') { require ROOT.'/pages/prestasi.php'; exit; }
 if ($uri === '/struktur-organisasi') { require ROOT.'/pages/struktur.php'; exit; }
 if ($uri === '/pengelola-website') { require ROOT.'/pages/web-managers.php'; exit; }
 if ($uri === '/agenda') { require ROOT.'/pages/agenda.php'; exit; }
+if ($uri === '/program-kerja') { require ROOT.'/pages/program-kerja.php'; exit; }
 if ($uri === '/kontak') { require ROOT.'/pages/contact.php'; exit; }
 if ($uri === '/kirim-warta' || $uri === '/kirim-berita') { require ROOT.'/pages/kirim-warta.php'; exit; }
 if ($uri === '/sitemap.xml') { require ROOT.'/pages/sitemap.php'; exit; }
