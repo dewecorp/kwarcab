@@ -79,11 +79,13 @@ require ROOT.'/templates/admin/header.php'; ?>
 
 <div class="bg-white rounded-2xl border overflow-hidden">
   <div class="px-4 py-3 border-b flex flex-wrap items-center gap-2"><h2 class="font-bold text-sm"><i class="fa fa-list-ul text-slate-500 mr-1"></i>Aktivitas</h2><span class="text-xs text-slate-400"><?= number_format($total,0,',','.') ?> data</span><span class="ml-auto text-xs text-slate-400">Halaman <?= $pageNo ?> / <?= $pages ?></span></div>
-  <div class="overflow-x-auto"><table class="w-full text-sm min-w-[760px]">
-    <tr class="text-left text-slate-500 text-xs uppercase bg-slate-50"><th class="p-3">Waktu</th><th class="p-3">User</th><th class="p-3">Aksi</th><th class="p-3">Modul</th><th class="p-3">Keterangan</th><th class="p-3">IP</th></tr>
-    <?php if (!$rows): ?><tr><td colspan="6" class="p-10 text-center text-slate-500"><i class="fa fa-mug-saucer text-3xl block mb-2"></i>Belum ada aktivitas pada filter ini.</td></tr><?php endif; ?>
-    <?php foreach ($rows as $r): $a=$r['action']??''; ?>
+  <div class="max-h-[68vh] overflow-auto"><table class="w-full text-sm min-w-[760px]">
+    <thead><tr class="text-left text-slate-500 text-xs uppercase bg-slate-50"><th class="p-3 sticky top-0 z-10 bg-slate-50">No</th><th class="p-3 sticky top-0 z-10 bg-slate-50">Waktu</th><th class="p-3 sticky top-0 z-10 bg-slate-50">User</th><th class="p-3 sticky top-0 z-10 bg-slate-50">Aksi</th><th class="p-3 sticky top-0 z-10 bg-slate-50">Modul</th><th class="p-3 sticky top-0 z-10 bg-slate-50">Keterangan</th><th class="p-3 sticky top-0 z-10 bg-slate-50">IP</th></tr></thead>
+    <tbody>
+    <?php if (!$rows): ?><tr><td colspan="7" class="p-10 text-center text-slate-500"><i class="fa fa-mug-saucer text-3xl block mb-2"></i>Belum ada aktivitas pada filter ini.</td></tr><?php endif; ?>
+    <?php foreach ($rows as $i => $r): $a=$r['action']??''; ?>
     <tr class="border-t hover:bg-slate-50 align-top">
+      <td class="p-3 text-xs text-slate-400 tabular-nums"><?= $offset + $i + 1 ?></td>
       <td class="p-3 whitespace-nowrap text-xs text-slate-500"><?= Helper::e(date('d-m-Y H:i', strtotime((string)$r['created_at']))) ?><span class="block text-[11px] text-slate-400"><?= Helper::e(Helper::ago($r['created_at'])) ?></span></td>
       <td class="p-3 whitespace-nowrap"><b class="block"><?= Helper::e($r['uname'] ?: 'Sistem') ?></b><?php if(!empty($r['uusername'])): ?><span class="text-[11px] text-slate-400">@<?= Helper::e($r['uusername']) ?></span><?php endif; ?></td>
       <td class="p-3"><span class="text-[11px] font-bold px-2 py-0.5 rounded-full <?= $actBadge[$a] ?? 'bg-slate-200 text-slate-600' ?>"><?= Helper::e($actLabel[$a] ?? $a) ?></span></td>
@@ -92,6 +94,7 @@ require ROOT.'/templates/admin/header.php'; ?>
       <td class="p-3 font-mono text-xs text-slate-500 whitespace-nowrap"><?= Helper::e($r['ip'] ?: '-') ?></td>
     </tr>
     <?php endforeach; ?>
+    </tbody>
   </table></div>
   <?php if ($pages > 1): ?>
   <div class="px-4 py-3 border-t flex items-center justify-center gap-1 flex-wrap">
