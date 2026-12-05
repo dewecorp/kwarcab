@@ -3,11 +3,12 @@ declare(strict_types=1);
 
 const UPDATE_VER = '2026-12-04-upd5';
 
+@ini_set('display_errors', '0');
+
 Auth::requireRole(['administrator']);
 
-@ini_set('display_errors', '0');
 ob_start();
-header('Content-Type: application/json');
+if (!headers_sent()) header('Content-Type: application/json');
 
 $jflags = JSON_UNESCAPED_UNICODE;
 if (defined('JSON_INVALID_UTF8_SUBSTITUTE')) $jflags |= JSON_INVALID_UTF8_SUBSTITUTE;
