@@ -32,7 +32,7 @@ require ROOT.'/templates/admin/header.php'; ?>
     <label class="grid gap-1 font-semibold">Konten<textarea name="content" id="postContent" rows="10"><?= htmlspecialchars((string)($edit['content'] ?? '')) ?></textarea><span id="editorWarn" class="hidden text-xs font-normal text-red-600">Editor gagal dimuat (CDN diblokir). Textarea biasa tetap bisa disimpan.</span></label>
     <div class="border rounded-xl p-3 bg-slate-50">
       <p class="text-xs font-bold mb-1.5"><i class="fa fa-image mr-1 text-emerald-600"></i>Featured Image</p>
-      <img id="f_prev" alt="" class="hidden h-28 w-full object-cover rounded-lg border mb-1.5">
+      <img id="f_prev" alt="" class="hidden w-full h-auto max-h-72 object-contain rounded-lg border mb-1.5 bg-slate-100">
       <div class="flex gap-1.5 mb-1.5">
         <button type="button" id="btnMedia" class="flex-1 bg-slate-800 hover:bg-slate-700 text-white text-xs font-bold px-3 py-2 rounded-lg"><i class="fa fa-photo-film mr-1"></i>Pilih dari Media</button>
         <label class="flex-1 bg-white border text-xs font-bold px-3 py-2 rounded-lg text-center cursor-pointer hover:border-emerald-400"><i class="fa fa-upload mr-1"></i>Upload Baru<input type="file" name="img" id="f_img" accept="image/*" class="hidden"></label>
