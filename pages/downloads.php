@@ -2,7 +2,8 @@
 declare(strict_types=1);
 $metaTitle = 'Media Unduh - ' . Database::setting('school_name','Kwarcab Jepara');
 $q = trim($_GET['q'] ?? '');
-try { $db->exec("CREATE TABLE IF NOT EXISTS downloads (id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,title VARCHAR(255) NOT NULL,doc_type ENUM('file','link') NOT NULL DEFAULT 'file',filename VARCHAR(255) DEFAULT NULL,file_url VARCHAR(500) DEFAULT NULL,mime VARCHAR(100) DEFAULT NULL,extension VARCHAR(20) DEFAULT NULL,size_bytes INT UNSIGNED DEFAULT 0,download_count INT UNSIGNED DEFAULT 0,is_active TINYINT(1) NOT NULL DEFAULT 1,uploaded_by INT UNSIGNED DEFAULT NULL,created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,INDEX idx_active (is_active),INDEX idx_type (doc_type)) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4"); } catch (Throwable) {}
+try { $db->exec("CREATE TABLE IF NOT EXISTS downloads (id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,title VARCHAR(255) NOT NULL,doc_type ENUM('file','link') NOT NULL DEFAULT 'file',filename VARCHAR(255) DEFAULT NULL,file_url VARCHAR(500) DEFAULT NULL,mime VARCHAR(100) DEFAULT NULL,extension VARCHAR(20) DEFAULT NULL,size_bytes INT UNSIGNED DEFAULT 0,download_count INT UNSIGNED DEFAULT 0,view_count INT UNSIGNED DEFAULT 0,is_active TINYINT(1) NOT NULL DEFAULT 1,uploaded_by INT UNSIGNED DEFAULT NULL,created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,INDEX idx_active (is_active),INDEX idx_type (doc_type)) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4"); } catch (Throwable) {}
+try { $db->exec("ALTER TABLE downloads ADD COLUMN view_count INT UNSIGNED DEFAULT 0 AFTER download_count"); } catch (Throwable) {}
 $w = ['is_active=1']; $pr = [];
 if ($q !== '') { $w[] = 'title LIKE ?'; $pr[] = "%$q%"; }
 $st = $db->prepare("SELECT * FROM downloads WHERE " . implode(' AND ', $w) . " ORDER BY created_at DESC"); $st->execute($pr); $rows = $st->fetchAll();
@@ -32,7 +33,7 @@ require ROOT.'/templates/frontend/page-hero.php'; ?>
 <tr class="hover:bg-slate-50 dark:hover:bg-slate-700/50">
 <td class="p-3"><?= $no ?></td>
 <?php $dlIcon=($r['doc_type']==='link')?'fa-link text-sky-600':(match($r['extension']??''){'pdf'=>'fa-file-pdf text-red-600','doc'=>'fa-file-word text-blue-600','docx'=>'fa-file-word text-blue-600','xls'=>'fa-file-excel text-green-600','xlsx'=>'fa-file-excel text-green-600','ppt'=>'fa-file-powerpoint text-orange-600','pptx'=>'fa-file-powerpoint text-orange-600','zip'=>'fa-file-zipper text-amber-600','rar'=>'fa-file-zipper text-amber-600',default=>'fa-file text-slate-500'}); ?>
-<td class="p-3"><div class="flex items-center gap-2"><i class="fa <?= $dlIcon ?> text-lg"></i><div><p class="font-bold"><?= Helper::e($r['title']) ?></p><p class="text-xs text-slate-400"><?= Helper::e($r['extension'] ?: ($r['doc_type']==='link' ? 'URL' : 'file')) ?></p></div></div></td>
+<td class="p-3"><div class="flex items-center gap-2"><i class="fa <?= $dlIcon ?> text-lg"></i><div><p class="font-bold"><?= Helper::e($r['title']) ?></p><p class="text-xs text-slate-400"><?= Helper::e($r['extension'] ?: ($r['doc_type']==='link' ? 'URL' : 'file')) ?> • <?= (int)($r['view_count']??0) ?> dilihat • <?= (int)$r['download_count'] ?> unduhan</p></div></div></td>
 <td class="p-3 whitespace-nowrap"><?= $r['doc_type']==='file' ? dlSize((int)$r['size_bytes']) : '-' ?></td>
 <td class="p-3 whitespace-nowrap"><?= Helper::tgl($r['created_at']) ?></td>
 <td class="p-3"><?php
@@ -41,7 +42,14 @@ $ext = strtolower($r['extension'] ?? '');
 $isPdf = ($r['doc_type']==='file' && $ext==='pdf');
 $btnText = $r['doc_type']==='link' ? 'Buka' : ($isPdf ? 'Lihat / Cetak' : 'Unduh');
 $btnIcon = $r['doc_type']==='link' ? 'fa-external-link-alt' : ($isPdf ? 'fa-print' : 'fa-download');
-$btnUrl = $isPdf ? Helper::url('media-unduh/preview?file=' . urlencode($r['filename']) . '&name=' . urlencode($r['title'])) : $rawUrl;
+$trackUrl = Helper::url('media-unduh/track?id=' . (int)$r['id']);
+if ($isPdf) {
+    $btnUrl = Helper::url('media-unduh/preview?file=' . urlencode($r['filename']) . '&name=' . urlencode($r['title']) . '&id=' . (int)$r['id']);
+} elseif ($r['doc_type'] === 'link') {
+    $btnUrl = $trackUrl . '&type=view';
+} else {
+    $btnUrl = $trackUrl . '&type=download';
+}
 ?><a href="<?= $btnUrl ?>" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1.5 bg-emerald-600 hover:bg-emerald-500 text-white px-4 py-2 rounded-xl text-xs font-bold"><i class="fa <?= $btnIcon ?>"></i><?= $btnText ?></a></td>
 </tr>
 <?php endforeach; endif; ?></tbody>

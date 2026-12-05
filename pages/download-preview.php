@@ -7,6 +7,16 @@ $ext = strtolower(pathinfo($f, PATHINFO_EXTENSION));
 if ($ext !== 'pdf') { header('Location: ' . Helper::url('assets/uploads/' . $f)); exit; }
 $niceName = trim($_GET['name'] ?? '');
 if ($niceName === '') $niceName = pathinfo($f, PATHINFO_FILENAME);
+$id = (int)($_GET['id'] ?? 0);
+if ($id > 0) {
+    try {
+        $st = $db->prepare("SELECT id FROM downloads WHERE id=? AND filename=? AND is_active=1 LIMIT 1");
+        $st->execute([$id, $f]);
+        if ($st->fetchColumn()) $db->prepare("UPDATE downloads SET view_count=view_count+1 WHERE id=?")->execute([$id]);
+    } catch (Throwable) {
+    }
+}
+$trackDownload = $id > 0 ? Helper::url('media-unduh/track?id=' . $id . '&type=download&json=1') : '';
 $base64 = base64_encode(file_get_contents($path));
 ?>
 <!DOCTYPE html><html lang="id"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title><?= Helper::e($niceName) ?></title><script src="https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/build/pdf.min.js"></script><style>
@@ -47,6 +57,8 @@ function b64toBlob(b64,ct){
 const pdfBlob=b64toBlob(pdfBase64,'application/pdf');
 const pdfUrl=URL.createObjectURL(pdfBlob);
 const dl=document.getElementById('btnDownload');
+const trackDownload=<?= json_encode($trackDownload, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES) ?>;
+if(trackDownload) dl.addEventListener('click',()=>{ fetch(trackDownload,{keepalive:true}).catch(()=>{}); });
 dl.href=pdfUrl; dl.download=docName+'.pdf';
 async function renderAll(){
   const box=document.getElementById('pages');

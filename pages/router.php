@@ -11,6 +11,7 @@ if ($uri === '/indeks-warta' || $uri === '/warta/indeks') { require ROOT.'/pages
 if (str_starts_with($uri, '/warta/')) { $slug = basename($uri); require ROOT.'/pages/warta-detail.php'; exit; }
 if ($uri === '/galeri') { require ROOT.'/pages/gallery.php'; exit; }
 if ($uri === '/media-unduh') { require ROOT.'/pages/downloads.php'; exit; }
+if ($uri === '/media-unduh/track') { require ROOT.'/pages/download-track.php'; exit; }
 if ($uri === '/media-unduh/preview') { require ROOT.'/pages/download-preview.php'; exit; }
 
 if ($uri === '/prestasi') { require ROOT.'/pages/prestasi.php'; exit; }
