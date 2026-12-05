@@ -20,12 +20,15 @@ require ROOT.'/templates/frontend/page-hero.php'; ?>
 .dark .vm-content{color:#cbd5e1}
 .vm-content *{max-width:100%!important;box-sizing:border-box}
 .vm-content p,.vm-content div,.vm-content span,.vm-content li{font-family:inherit!important;font-size:inherit!important;line-height:inherit!important;color:inherit!important;background:transparent!important;margin-left:0!important;margin-right:0!important}
-.vm-content p{margin:.5rem 0;text-align:left}
+.vm-content p{margin:.5rem 0}
 .vm-content ul,.vm-content ol{margin:.6rem 0;padding-left:1.6rem;list-style-position:outside}
 .vm-content ul{list-style-type:disc}
 .vm-content ol{list-style-type:decimal}
-.vm-content li{margin:.4rem 0;padding-left:.2rem;display:list-item;text-align:left}
+.vm-content li{margin:.4rem 0;padding-left:.2rem;display:list-item}
 .vm-content li>p{margin:0}
+.vm-content [align="left"],.vm-content .text-left{text-align:left}
+.vm-content [align="center"],.vm-content .text-center{text-align:center}
+.vm-content [align="right"],.vm-content .text-right{text-align:right}
 .vm-content h1,.vm-content h2,.vm-content h3,.vm-content h4{font-size:1rem!important;font-weight:700!important;margin:.75rem 0 .35rem;color:#0f172a!important}
 .dark .vm-content h1,.dark .vm-content h2,.dark .vm-content h3,.dark .vm-content h4{color:#f1f5f9!important}
 .vm-content img{height:auto!important;border-radius:.75rem}

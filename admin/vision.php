@@ -59,7 +59,7 @@ window.vmDeWord=function(html){
   html=html.replace(/<span\b[^>]*style="[^"]*font-style\s*:\s*italic[^"]*"[^>]*>([\s\S]*?)<\/span>/gi,'<i>$1</i>');
   html=html.replace(/<\/?(span|font)\b[^>]*>/gi,'');
   html=html.replace(/\sclass="[^"]*"/gi,'').replace(/\slang="[^"]*"/gi,'');
-  html=html.replace(/\sstyle="([^"]*)"/gi,function(_,s){var a=/text-align\s*:\s*(left|center|right)/i.exec(s);return a?' style="text-align:'+a[1].toLowerCase()+'"':''});
+  html=html.replace(/\sstyle="([^"]*)"/gi,function(_,s){var a=/text-align\s*:\s*(left|start|center|right|end)/i.exec(s);if(!a)return'';var v=a[1].toLowerCase();if(v==='start')v='left';if(v==='end')v='right';return' style="text-align:'+v+'"'});
   html=html.replace(/&nbsp;|&#160;/gi,' ');
   html=html.replace(/[ \t\r\n\f]+/g,' ');
   return html;

@@ -316,6 +316,7 @@ final class Security {
 
                     $attrs = [];
                     $style = '';
+                    $alignStyle = '';
                     foreach ($child->attributes as $attr) {
                         $an = strtolower($attr->nodeName);
                         $av = (string) $attr->nodeValue;
@@ -326,13 +327,22 @@ final class Security {
                                 if (!str_contains($decl, ':')) continue;
                                 [$prop, $val] = array_map('trim', explode(':', $decl, 2));
                                 $prop = strtolower($prop);
-                                $val = strtolower($val);
+                                $val = strtolower(trim((string) preg_replace('/!important/i', '', $val)));
                                 if ($prop === 'font-weight' && preg_match('/(bold|bolder|^[6-9]00$)/', $val)) $decls[] = 'font-weight:bold';
                                 elseif ($prop === 'font-style' && in_array($val, ['italic','oblique'], true)) $decls[] = 'font-style:italic';
                                 elseif ($prop === 'text-decoration' && preg_match('/underline|line-through/', $val)) $decls[] = 'text-decoration:' . (str_contains($val, 'line-through') ? 'line-through' : 'underline');
-                                elseif ($prop === 'text-align' && in_array($val, ['left','right','center'], true)) $decls[] = 'text-align:' . $val;
+                                elseif ($prop === 'text-align') {
+                                    if (in_array($val, ['left','start'], true)) $decls[] = 'text-align:left';
+                                    elseif (in_array($val, ['right','end'], true)) $decls[] = 'text-align:right';
+                                    elseif ($val === 'center') $decls[] = 'text-align:center';
+                                }
                             }
                             if ($decls) $style = implode(';', array_values(array_unique($decls)));
+                            continue;
+                        }
+
+                        if ($an === 'align' && in_array(strtolower($av), ['left','right','center'], true)) {
+                            $alignStyle = 'text-align:' . strtolower($av);
                             continue;
                         }
 
@@ -341,6 +351,9 @@ final class Security {
                         elseif ($tag === 'img' && in_array($an, ['src','alt','title','width','height'], true)) $attrs[$an] = $av;
                         elseif (in_array($tag, ['td','th'], true) && in_array($an, ['colspan','rowspan'], true) && preg_match('/^\d{1,5}$/', trim($av))) $attrs[$an] = trim($av);
                         elseif ($tag === 'ol' && $an === 'start' && preg_match('/^\d{1,5}$/', trim($av))) $attrs[$an] = trim($av);
+                    }
+                    if ($alignStyle !== '' && !str_contains($style, 'text-align')) {
+                        $style = $style === '' ? $alignStyle : $style . ';' . $alignStyle;
                     }
 
                     while ($child->attributes->length > 0) $child->removeAttributeNode($child->attributes->item(0));
