@@ -3,9 +3,12 @@ try { $seoMeta = Database::conn()->query("SELECT * FROM seo_settings LIMIT 1")->
 $schoolName = Database::setting('school_name','Kwarcab Jepara');
 $metaTitle = $metaTitle ?? Database::setting('meta_title', Database::setting('homepage_title',$schoolName.' - Website Resmi'));
 $metaDesc = $metaDesc ?? Database::setting('meta_description','Website resmi '.$schoolName.'. Informasi profil, warta, agenda, galeri, prestasi, dan kontak.');
+$ogTitle = $ogTitle ?? $metaTitle;
 $metaKeys = Database::setting('meta_keywords', mb_strtolower($schoolName).', pramuka, kwarcab, profil, warta, agenda, galeri, prestasi, struktur, kontak');
-$ogImg = Database::setting('og_image', $seoMeta['og_image'] ?? '');
-if($ogImg===''||$ogImg===null){ $ogImg = Database::setting('logo',''); }
+if(!isset($ogImg) || trim((string)$ogImg)===''){
+  $ogImg = Database::setting('og_image', $seoMeta['og_image'] ?? '');
+  if($ogImg===''||$ogImg===null){ $ogImg = Database::setting('logo',''); }
+}
 $canonSet = Database::setting('canonical_url', $seoMeta['canonical_url'] ?? '');
 $canonUrl = $canonSet!=='' ? $canonSet : Helper::url(ltrim($uri,'/'));
 $robotsContent = Database::setting('robots_content','');
@@ -66,13 +69,13 @@ try {
 <link rel="canonical" href="<?= Helper::e($canonUrl) ?>">
 <meta property="og:locale" content="id_ID">
 <meta property="og:site_name" content="<?= Helper::e($schoolName) ?>">
-<meta property="og:title" content="<?= Helper::e($metaTitle) ?>">
+<meta property="og:title" content="<?= Helper::e($ogTitle) ?>">
 <meta property="og:description" content="<?= Helper::e($metaDesc) ?>">
 <meta property="og:url" content="<?= Helper::e($canonUrl) ?>">
 <meta property="og:type" content="website">
 <?php if($ogImg): ?><meta property="og:image" content="<?= Helper::e(str_starts_with($ogImg,'http')?$ogImg:Helper::upload($ogImg)) ?>"><meta property="og:image:alt" content="<?= Helper::e($metaTitle) ?>"><?php endif; ?>
 <meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:title" content="<?= Helper::e($metaTitle) ?>">
+<meta name="twitter:title" content="<?= Helper::e($ogTitle) ?>">
 <meta name="twitter:description" content="<?= Helper::e($metaDesc) ?>">
 <?php if($ogImg): ?><meta name="twitter:image" content="<?= Helper::e(str_starts_with($ogImg,'http')?$ogImg:Helper::upload($ogImg)) ?>"><?php endif; ?>
 <?php if($verifyGoogle!==''): ?><meta name="google-site-verification" content="<?= Helper::e($verifyGoogle) ?>"><?php endif; ?>
