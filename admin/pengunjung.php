@@ -111,40 +111,74 @@ require ROOT.'/templates/admin/header.php'; ?>
 
 <div class="bg-white rounded-2xl border overflow-hidden mb-4">
   <div class="px-4 py-3 font-bold border-b text-sm flex items-center gap-2"><i class="fa fa-signal text-emerald-500"></i>Pengunjung Online <span class="text-[11px] bg-emerald-100 text-emerald-700 px-2 py-0.5 rounded-full font-bold"><span class="inline-block w-2 h-2 rounded-full bg-emerald-500 mr-1 animate-pulse"></span><?= (int)$online ?> aktif</span><span class="text-xs font-normal text-slate-400">(5 menit terakhir)</span></div>
-  <div class="overflow-x-auto max-h-[420px] overflow-y-auto"><table class="w-full text-sm min-w-[760px]">
-    <tr class="sticky top-0 z-10 text-left text-slate-500 text-xs uppercase bg-slate-50"><th class="p-3">Terakhir Aktif</th><th class="p-3">IP</th><th class="p-3">Status</th><th class="p-3">Halaman</th><th class="p-3">Perangkat</th><th class="p-3">Browser</th><th class="p-3">OS</th><th class="p-3">Hits</th></tr>
-    <?php if(!$onlineList): ?><tr><td colspan="8" class="p-8 text-center text-slate-500">Tidak ada pengunjung online saat ini.</td></tr><?php endif; ?>
-    <?php foreach($onlineList as $o): $oi=Security::classifyVisitor($o['ua']??'', $o['page']??''); $os_=$o['status']??'manusia'; $osr=($sevRank[$os_]??0)>($sevRank[$oi['status']]??0)?$os_:$oi['status']; $om=$statusMeta[$osr]??$statusMeta['manusia']; $oLabel=$osr===$oi['status']?$oi['label']:$om[0]; ?>
+  <div class="max-h-[420px] overflow-y-auto overflow-x-hidden"><table class="w-full text-sm">
+    <thead><tr class="text-left text-slate-500 text-xs uppercase bg-slate-50"><th class="p-3 sticky top-0 z-10 bg-slate-50 w-[84px]">Terakhir Aktif</th><th class="p-3 sticky top-0 z-10 bg-slate-50 hidden sm:table-cell w-[110px]">IP</th><th class="p-3 sticky top-0 z-10 bg-slate-50 w-[104px]">Status</th><th class="p-3 sticky top-0 z-10 bg-slate-50">Halaman</th><th class="p-3 sticky top-0 z-10 bg-slate-50 hidden lg:table-cell">Perangkat</th><th class="p-3 sticky top-0 z-10 bg-slate-50 hidden lg:table-cell">Browser</th><th class="p-3 sticky top-0 z-10 bg-slate-50 hidden xl:table-cell">OS</th><th class="p-3 sticky top-0 z-10 bg-slate-50 hidden lg:table-cell w-[48px]">Hits</th><th class="px-2 py-3 sticky top-0 z-10 bg-slate-50 w-[80px] text-center whitespace-nowrap">Rincian</th></tr></thead>
+    <tbody>
+    <?php if(!$onlineList): ?><tr><td colspan="9" class="p-8 text-center text-slate-500">Tidak ada pengunjung online saat ini.</td></tr><?php endif; ?>
+    <?php foreach($onlineList as $i=>$o): $oi=Security::classifyVisitor($o['ua']??'', $o['page']??''); $os_=$o['status']??'manusia'; $osr=($sevRank[$os_]??0)>($sevRank[$oi['status']]??0)?$os_:$oi['status']; $om=$statusMeta[$osr]??$statusMeta['manusia']; $oLabel=$osr===$oi['status']?$oi['label']:$om[0]; $oReasons=$oi['reasons']; if(!$oReasons){ if($osr==='mencurigakan') $oReasons[]='Ditandai mencurigakan oleh sistem.'; elseif($osr==='bot') $oReasons[]='Terdeteksi sebagai bot.'; } ?>
     <tr class="border-t hover:bg-slate-50">
       <td class="p-3 text-xs whitespace-nowrap"><?= Helper::e(date('H:i:s',strtotime($o['last_seen']))) ?></td>
-      <td class="p-3 text-xs font-mono"><?= Helper::e($o['ip']??'-') ?></td>
+      <td class="p-3 text-xs font-mono break-all hidden sm:table-cell"><?= Helper::e($o['ip']??'-') ?></td>
       <td class="p-3"><span class="text-[11px] font-bold px-2 py-0.5 rounded-full <?= $om[1] ?>"><i class="fa <?= $om[2] ?> mr-1"></i><?= Helper::e($oLabel) ?></span></td>
-      <td class="p-3 text-xs max-w-[260px] truncate" title="<?= Helper::e($o['page']??'') ?>"><?= Helper::e($o['page']?:'/') ?></td>
-      <td class="p-3 text-xs"><?= Helper::e($o['device']?:'-') ?></td>
-      <td class="p-3 text-xs"><?= Helper::e($o['browser']?:'-') ?></td>
-      <td class="p-3 text-xs"><?= Helper::e($o['os']?:'-') ?></td>
-      <td class="p-3 text-xs font-bold"><?= (int)$o['hits'] ?></td>
+      <td class="p-3 text-xs break-all" title="<?= Helper::e($o['page']??'') ?>"><?= Helper::e($o['page']?:'/') ?></td>
+      <td class="p-3 text-xs hidden lg:table-cell"><?= Helper::e($o['device']?:'-') ?></td>
+      <td class="p-3 text-xs hidden lg:table-cell"><?= Helper::e($o['browser']?:'-') ?></td>
+      <td class="p-3 text-xs hidden xl:table-cell"><?= Helper::e($o['os']?:'-') ?></td>
+      <td class="p-3 text-xs font-bold hidden lg:table-cell"><?= (int)$o['hits'] ?></td>
+      <td class="p-3 text-center"><button type="button" class="btnRowMore w-7 h-7 grid place-items-center rounded-lg border bg-white text-slate-700 hover:bg-slate-50 font-bold leading-none" data-more="online-<?= $i ?>" aria-expanded="false" title="Buka rincian">+</button></td>
+    </tr>
+    <tr id="online-<?= $i ?>" class="hidden border-t bg-slate-50">
+      <td colspan="9" class="p-3">
+        <div class="grid sm:grid-cols-2 lg:grid-cols-3 gap-2 text-xs">
+          <div><span class="font-bold text-slate-500">IP:</span> <span class="font-mono break-all"><?= Helper::e($o['ip']??'-') ?></span></div>
+          <div><span class="font-bold text-slate-500">Perangkat:</span> <?= Helper::e($o['device']?:'-') ?></div>
+          <div><span class="font-bold text-slate-500">Browser:</span> <?= Helper::e($o['browser']?:'-') ?></div>
+          <div><span class="font-bold text-slate-500">OS:</span> <?= Helper::e($o['os']?:'-') ?></div>
+          <div><span class="font-bold text-slate-500">Hits:</span> <?= (int)$o['hits'] ?></div>
+          <div class="sm:col-span-2 lg:col-span-3"><span class="font-bold text-slate-500">Halaman:</span> <span class="break-all"><?= Helper::e($o['page']?:'/') ?></span></div>
+          <div class="sm:col-span-2 lg:col-span-3"><span class="font-bold text-slate-500">User-Agent:</span> <span class="break-all text-slate-600"><?= Helper::e($o['ua']?:'-') ?></span></div>
+          <div class="sm:col-span-2 lg:col-span-3"><span class="font-bold text-slate-500">Indikasi:</span> <?= $oReasons ? Helper::e(implode('; ', $oReasons)) : '<span class="text-emerald-700">Tidak ada indikasi mencurigakan.</span>' ?></div>
+        </div>
+      </td>
     </tr><?php endforeach; ?>
+    </tbody>
   </table></div>
 </div>
 
 <div class="bg-white rounded-2xl border overflow-hidden">
   <div class="px-4 py-3 font-bold border-b text-sm flex items-center gap-2"><i class="fa fa-list text-slate-500"></i>Pengunjung Terbaru <span class="text-xs font-normal text-slate-400">(25 terakhir)</span></div>
-  <div class="overflow-x-auto max-h-[520px] overflow-y-auto"><table class="w-full text-sm min-w-[900px]">
-    <tr class="text-left text-slate-500 text-xs uppercase bg-slate-50"><th class="p-3 sticky top-0 z-10 bg-slate-50">Waktu</th><th class="p-3 sticky top-0 z-10 bg-slate-50">IP</th><th class="p-3 sticky top-0 z-10 bg-slate-50">Status</th><th class="p-3 sticky top-0 z-10 bg-slate-50">Halaman</th><th class="p-3 sticky top-0 z-10 bg-slate-50">Referrer</th><th class="p-3 sticky top-0 z-10 bg-slate-50">Perangkat</th><th class="p-3 sticky top-0 z-10 bg-slate-50">Browser</th><th class="p-3 sticky top-0 z-10 bg-slate-50">OS</th><th class="p-3 sticky top-0 right-0 z-20 bg-slate-50 border-l border-slate-200">Detail</th></tr>
+  <div class="max-h-[520px] overflow-y-auto overflow-x-hidden"><table class="w-full text-sm">
+    <thead><tr class="text-left text-slate-500 text-xs uppercase bg-slate-50"><th class="p-3 sticky top-0 z-10 bg-slate-50 w-[84px]">Waktu</th><th class="p-3 sticky top-0 z-10 bg-slate-50 hidden sm:table-cell w-[110px]">IP</th><th class="p-3 sticky top-0 z-10 bg-slate-50 w-[104px]">Status</th><th class="p-3 sticky top-0 z-10 bg-slate-50">Halaman</th><th class="p-3 sticky top-0 z-10 bg-slate-50 hidden lg:table-cell">Referrer</th><th class="p-3 sticky top-0 z-10 bg-slate-50 hidden lg:table-cell">Perangkat</th><th class="p-3 sticky top-0 z-10 bg-slate-50 hidden lg:table-cell">Browser</th><th class="p-3 sticky top-0 z-10 bg-slate-50 hidden xl:table-cell">OS</th><th class="px-2 py-3 sticky top-0 z-10 bg-slate-50 w-[80px] text-center whitespace-nowrap">Rincian</th></tr></thead>
+    <tbody>
     <?php if(!$recent): ?><tr><td colspan="9" class="p-8 text-center text-slate-500">Belum ada data pengunjung.</td></tr><?php endif; ?>
-    <?php foreach($recent as $r): $ri=Security::classifyVisitor($r['user_agent']??'', $r['page']??''); $rStored=$r['status']??'manusia'; $rs=($sevRank[$rStored]??0)>($sevRank[$ri['status']]??0)?$rStored:$ri['status']; $rm=$statusMeta[$rs]??$statusMeta['manusia']; $rLabel=$rs===$ri['status']?$ri['label']:$rm[0]; $rReasons=$ri['reasons']; if(!$rReasons){ if($rs==='mencurigakan') $rReasons[]='Ditandai mencurigakan oleh sistem.'; elseif($rs==='bot') $rReasons[]='Terdeteksi sebagai bot.'; } $rowBg=$rs==='mencurigakan'?'bg-red-50':($rs==='bot'?'bg-slate-50':'bg-white'); $detail=['time'=>date('d-m-Y H:i:s',strtotime($r['created_at'])),'ip'=>$r['ip']??'-','status'=>$rLabel,'page'=>$r['page']??'/','referrer'=>$r['referrer']??'','device'=>$r['device']??'-','browser'=>$r['browser']??'-','os'=>$r['os']??'-','ua'=>$r['user_agent']??'','reasons'=>$rReasons]; ?>
+    <?php foreach($recent as $i=>$r): $ri=Security::classifyVisitor($r['user_agent']??'', $r['page']??''); $rStored=$r['status']??'manusia'; $rs=($sevRank[$rStored]??0)>($sevRank[$ri['status']]??0)?$rStored:$ri['status']; $rm=$statusMeta[$rs]??$statusMeta['manusia']; $rLabel=$rs===$ri['status']?$ri['label']:$rm[0]; $rReasons=$ri['reasons']; if(!$rReasons){ if($rs==='mencurigakan') $rReasons[]='Ditandai mencurigakan oleh sistem.'; elseif($rs==='bot') $rReasons[]='Terdeteksi sebagai bot.'; } $rowBg=$rs==='mencurigakan'?'bg-red-50':($rs==='bot'?'bg-slate-50':'bg-white'); ?>
     <tr class="border-t <?= $rowBg ?> hover:bg-slate-100">
       <td class="p-3 text-xs whitespace-nowrap"><?= Helper::e(date('d-m-Y H:i',strtotime($r['created_at']))) ?></td>
-      <td class="p-3 text-xs font-mono"><?= Helper::e($r['ip']??'-') ?></td>
+      <td class="p-3 text-xs font-mono break-all hidden sm:table-cell"><?= Helper::e($r['ip']??'-') ?></td>
       <td class="p-3"><span class="text-[11px] font-bold px-2 py-0.5 rounded-full <?= $rm[1] ?>"><i class="fa <?= $rm[2] ?> mr-1"></i><?= Helper::e($rLabel) ?></span></td>
-      <td class="p-3 text-xs max-w-[240px] truncate" title="<?= Helper::e($r['page']??'') ?>"><?= Helper::e($r['page']?:'/') ?></td>
-      <td class="p-3 text-xs max-w-[200px] truncate text-slate-500" title="<?= Helper::e($r['referrer']??'') ?>"><?= Helper::e($r['referrer']?:'-') ?></td>
-      <td class="p-3 text-xs"><?= Helper::e($r['device']?:'-') ?></td>
-      <td class="p-3 text-xs"><?= Helper::e($r['browser']?:'-') ?></td>
-      <td class="p-3 text-xs"><?= Helper::e($r['os']?:'-') ?></td>
-      <td class="p-3 sticky right-0 z-10 <?= $rowBg ?> border-l border-slate-200"><button type="button" class="btnVisitDetail whitespace-nowrap text-[11px] font-bold px-2.5 py-1 rounded-lg border bg-white text-slate-600 hover:bg-slate-50" data-item="<?= Helper::e((string)json_encode($detail, JSON_UNESCAPED_UNICODE|JSON_UNESCAPED_SLASHES|JSON_INVALID_UTF8_SUBSTITUTE)) ?>"><i class="fa fa-circle-info mr-1"></i>Detail</button></td>
+      <td class="p-3 text-xs break-all" title="<?= Helper::e($r['page']??'') ?>"><?= Helper::e($r['page']?:'/') ?></td>
+      <td class="p-3 text-xs truncate text-slate-500 hidden lg:table-cell" title="<?= Helper::e($r['referrer']??'') ?>"><?= Helper::e($r['referrer']?:'-') ?></td>
+      <td class="p-3 text-xs hidden lg:table-cell"><?= Helper::e($r['device']?:'-') ?></td>
+      <td class="p-3 text-xs hidden lg:table-cell"><?= Helper::e($r['browser']?:'-') ?></td>
+      <td class="p-3 text-xs hidden xl:table-cell"><?= Helper::e($r['os']?:'-') ?></td>
+      <td class="p-3 text-center"><button type="button" class="btnRowMore w-7 h-7 grid place-items-center rounded-lg border bg-white text-slate-700 hover:bg-slate-50 font-bold leading-none" data-more="recent-<?= $i ?>" aria-expanded="false" title="Buka rincian">+</button></td>
+    </tr>
+    <tr id="recent-<?= $i ?>" class="hidden border-t bg-slate-50">
+      <td colspan="9" class="p-3">
+        <div class="grid sm:grid-cols-2 lg:grid-cols-3 gap-2 text-xs">
+          <div><span class="font-bold text-slate-500">IP:</span> <span class="font-mono break-all"><?= Helper::e($r['ip']??'-') ?></span></div>
+          <div><span class="font-bold text-slate-500">Perangkat:</span> <?= Helper::e($r['device']?:'-') ?></div>
+          <div><span class="font-bold text-slate-500">Browser:</span> <?= Helper::e($r['browser']?:'-') ?></div>
+          <div><span class="font-bold text-slate-500">OS:</span> <?= Helper::e($r['os']?:'-') ?></div>
+          <div><span class="font-bold text-slate-500">Status:</span> <?= Helper::e($rLabel) ?></div>
+          <div class="sm:col-span-2 lg:col-span-3"><span class="font-bold text-slate-500">Halaman:</span> <span class="break-all"><?= Helper::e($r['page']?:'/') ?></span></div>
+          <div class="sm:col-span-2 lg:col-span-3"><span class="font-bold text-slate-500">Referrer:</span> <span class="break-all text-slate-600"><?= Helper::e($r['referrer']?:'-') ?></span></div>
+          <div class="sm:col-span-2 lg:col-span-3"><span class="font-bold text-slate-500">User-Agent:</span> <span class="break-all text-slate-600"><?= Helper::e($r['user_agent']?:'-') ?></span></div>
+          <div class="sm:col-span-2 lg:col-span-3"><span class="font-bold text-slate-500">Indikasi:</span> <?= $rReasons ? Helper::e(implode('; ', $rReasons)) : '<span class="text-emerald-700">Tidak ada indikasi mencurigakan.</span>' ?></div>
+        </div>
+      </td>
     </tr><?php endforeach; ?>
+    </tbody>
   </table></div>
 </div>
 
@@ -160,30 +194,17 @@ require ROOT.'/templates/admin/header.php'; ?>
 </script>
 <script>
 (()=>{
-  const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-  document.querySelectorAll('.btnVisitDetail').forEach(btn=>btn.addEventListener('click',()=>{
-    let d={}; try{ d=JSON.parse(btn.dataset.item||'{}'); }catch(_){}
-    const reasons=Array.isArray(d.reasons)?d.reasons:[];
-    const list=reasons.length
-      ? '<ul class="text-left text-sm list-disc pl-5 grid gap-1 text-red-700">'+reasons.map(r=>'<li>'+esc(r)+'</li>').join('')+'</ul>'
-      : '<p class="text-sm text-emerald-700"><i class="fa fa-circle-check mr-1"></i>Tidak ada indikasi mencurigakan.</p>';
-    const rows=[
-      ['Waktu',d.time],['IP',d.ip],['Status',d.status],['Halaman',d.page],['Referrer',d.referrer],
-      ['Perangkat',d.device],['Browser',d.browser],['OS',d.os]
-    ];
-    Swal.fire({
-      title:'Detail Pengunjung',
-      width:720,
-      html:'<div class="text-left text-sm grid gap-3">'
-        +'<table class="w-full text-sm"><tbody>'+rows.map(([k,v])=>'<tr class="border-b border-slate-100"><td class="py-1.5 pr-3 font-bold text-slate-500 whitespace-nowrap align-top">'+esc(k)+'</td><td class="py-1.5 break-all">'+esc(v||'-')+'</td></tr>').join('')+'</tbody></table>'
-        +'<div><p class="font-bold text-slate-500 mb-1">User-Agent</p><p class="text-xs bg-slate-100 rounded-lg p-2 break-all">'+esc(d.ua||'-')+'</p></div>'
-        +'<div><p class="font-bold text-slate-500 mb-1">Indikasi</p>'+list+'</div>'
-        +'</div>',
-      showCloseButton:true,
-      confirmButtonText:'Tutup',
-      confirmButtonColor:'#059669'
+  document.querySelectorAll('.btnRowMore').forEach(btn=>{
+    btn.addEventListener('click',()=>{
+      const row=document.getElementById(btn.dataset.more||'');
+      if(!row) return;
+      row.classList.toggle('hidden');
+      const open=!row.classList.contains('hidden');
+      btn.textContent=open?'−':'+';
+      btn.setAttribute('aria-expanded', open?'true':'false');
+      btn.title=open?'Tutup rincian':'Buka rincian';
     });
-  }));
+  });
 })();
 </script>
 <?php require ROOT.'/templates/admin/footer.php'; ?>
