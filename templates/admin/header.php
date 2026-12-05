@@ -99,7 +99,7 @@ window.RichEditorCreate=function(el,options){
   return window.tinymce.init(Object.assign({
     target:el,base_url:'https://cdn.jsdelivr.net/npm/tinymce@7.6.1',suffix:'.min',license_key:'gpl',height:460,menubar:'file edit view insert format tools table help',toolbar_mode:'wrap',
     plugins:'advlist autolink autoresize lists link image charmap preview anchor searchreplace visualblocks code fullscreen insertdatetime media table help wordcount codesample directionality emoticons',
-    toolbar:['undo redo | blocks fontfamily fontsize | bold italic underline strikethrough | forecolor backcolor removeformat','alignleft aligncenter alignright alignjustify | bullist numlist outdent indent | link insertbutton bacajuga image imageleft imagecenter imageright media table | blockquote hr charmap emoticons codesample | searchreplace visualblocks code preview fullscreen help'],
+    toolbar:['undo redo | blocks fontfamily fontsize | bold italic underline strikethrough | forecolor backcolor removeformat','aligntext | bullist numlist outdent indent | link insertbutton bacajuga image imageleft imagecenter imageright media table | blockquote hr charmap emoticons codesample | searchreplace visualblocks code preview fullscreen help'],
      branding:false,promotion:false,convert_urls:false,relative_urls:false,remove_script_host:false,entity_encoding:'raw',verify_html:false,allow_unsafe_link_target:true,automatic_uploads:true,file_picker_types:'image',media_live_embeds:true,extended_valid_elements:'iframe[*],embed[*],object[*],param[*],video[*],source[*],div[*],section[*],figure[*],figcaption[*],p[*],h1[*],h2[*],h3[*],h4[*],span[*],i[*],img[*],a[*],table[*],thead[*],tbody[*],tfoot[*],tr[*],td[*],th[*],caption[*],colgroup[*],col[*],script[*],style[*]',valid_children:'+body[style|script|iframe|embed|object],+div[iframe|embed|object|style|script],+p[iframe|embed|object]',invalid_elements:'',sandbox_iframes:false,table_default_styles:{},table_default_attributes:{},table_advtab:true,table_cell_advtab:true,table_row_advtab:true,table_class_list:[{title:'Default',value:''},{title:'Garis',value:'tbl-line'}],
     image_advtab:true,autoresize_min_height:320,autoresize_bottom_margin:16,autoresize_overflow_padding:8,
     content_style:'body{font-family:"Plus Jakarta Sans",sans-serif;font-size:14px;line-height:1.65;padding:12px 16px}ul,ol{padding-left:2rem;margin:.75rem 0;list-style-position:outside}ul{list-style-type:disc}ol{list-style-type:decimal}img{max-width:100%;height:auto;border-radius:8px}figure.image{display:table;margin:1rem 0;clear:both}figure.image.align-center{margin-left:auto;margin-right:auto}figure.image.align-left{margin-left:0;margin-right:auto}figure.image.align-right{margin-left:auto;margin-right:0}figure.image img{display:block;max-width:100%;height:auto}table{width:100%;border-collapse:collapse;margin:1rem 0;table-layout:auto}thead th,thead td{background:#f1f5f9;font-weight:700}th,td{border:1px solid #cbd5e1;padding:8px 10px;vertical-align:top}tbody tr:nth-child(even){background:#f8fafc}.mce-item-table,.mce-item-table td,.mce-item-table th,.mce-item-table caption{border:1px dashed #94a3b8}.overflow-x-auto{padding:12px 16px}iframe,embed,object{display:block;max-width:100%;min-height:220px;margin:1rem 0;border:1px dashed #94a3b8;border-radius:8px;background:#f8fafc}.mce-object-iframe,.mce-preview-object{display:block;margin:1rem 0}.baca-juga-box{margin:1.25rem 0;padding:1rem 1.25rem;border-left:4px solid #059669;background:#ecfdf5;border-radius:0 12px 12px 0}.baca-juga-box .baca-juga-label{margin:0;font-weight:800;font-size:12px;letter-spacing:.04em;text-transform:uppercase;color:#059669}.baca-juga-box .baca-juga-link{margin:.4rem 0 0;font-weight:700}.baca-juga-box .baca-juga-link a{color:#0f172a;text-decoration:underline;text-decoration-color:#059669}',
@@ -111,6 +111,7 @@ window.RichEditorCreate=function(el,options){
         if(b.lastElementChild && tags.includes(b.lastElementChild.nodeName)){ b.appendChild(editor.dom.create('p',{},'<br data-mce-bogus="1">')); }
       };
       editor.on('init SetContent',()=>setTimeout(ensureEmbedPads,0));
+      editor.on('init',()=>setTimeout(()=>{const first=editor.getBody().querySelector('p,li,h1,h2,h3,h4,h5,h6,div');if(first){try{editor.selection.setCursorLocation(first,0);editor.nodeChanged()}catch(_){}}},0));
       const alignImage=position=>{
         let node=editor.selection.getNode();
         if(!node||node===editor.getBody())return;
@@ -129,6 +130,24 @@ window.RichEditorCreate=function(el,options){
       editor.ui.registry.addButton('imagecenter',{icon:'align-center',tooltip:'Gambar rata tengah',onAction:()=>alignImage('center')});
       editor.ui.registry.addButton('imageright',{icon:'align-right',tooltip:'Gambar rata kanan',onAction:()=>alignImage('right')});
       editor.ui.registry.addContextToolbar('imagealignment',{predicate:node=>node&&(node.nodeName==='IMG'||node.nodeName==='FIGURE'),items:'imageleft imagecenter imageright | imageoptions',position:'node',scope:'node'});
+      const alignMap={left:'JustifyLeft',center:'JustifyCenter',right:'JustifyRight',justify:'JustifyFull'};
+      const alignLabels={left:'Kiri',center:'Tengah',right:'Kanan',justify:'Rata Penuh'};
+      const currentAlign=()=>{
+        const node=editor.selection.getNode();
+        const el=editor.dom.getParent(node,'p,h1,h2,h3,h4,h5,h6,li,div,td,th')||editor.getBody();
+        let a=(editor.dom.getStyle(el,'text-align')||'').toLowerCase();
+        if(a==='start'||a==='')a='left'; if(a==='end')a='right';
+        return Object.prototype.hasOwnProperty.call(alignMap,a)?a:'left';
+      };
+      editor.ui.registry.addMenuButton('aligntext',{
+        text:'Kiri',tooltip:'Perataan teks',
+        onSetup:api=>{
+          const update=()=>api.setText(alignLabels[currentAlign()]);
+          editor.on('NodeChange',update); update();
+          return ()=>editor.off('NodeChange',update);
+        },
+        fetch:cb=>cb(['left','center','right','justify'].map(v=>({type:'menuitem',text:alignLabels[v],onAction:()=>editor.execCommand(alignMap[v])})))
+      });
       const themePrimary=<?= json_encode($themePrimary ?? '#059669') ?>;
       const themeAccent=<?= json_encode($themeAccent ?? '#f59e0b') ?>;
       const btnStyles=[
