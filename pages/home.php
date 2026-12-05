@@ -401,7 +401,7 @@ $fx=$s['effect']??'fade-up'; $fxCls=$fx==='none'?'fx-none':'fx fx-'.$fx;
 </div><?php endforeach; ?></div>
 <?php if($pkTotalGroups>0): ?><div class="mt-4"><a href="<?= Helper::url('program-kerja') ?>" class="inline-flex items-center gap-2 text-sm font-bold text-emerald-700 dark:text-emerald-400 hover:underline">Lihat semua program kerja <i class="fa fa-arrow-right text-xs"></i></a></div><?php endif; ?>
 <?php endif; ?>
-<?php elseif($type==='prestasi'): $rows=array_slice($prestasi,0,$lim); $presGrid=$s['grid']??'cards-3'; $presCols=$presGrid==='cards-2'?'md:grid-cols-2':($presGrid==='cards-4'?'sm:grid-cols-2 lg:grid-cols-4':($presGrid==='cards-5'?'grid-cols-2 sm:grid-cols-3 lg:grid-cols-5':($presGrid==='cards-6'?'grid-cols-2 sm:grid-cols-3 lg:grid-cols-6':'md:grid-cols-3')));
+<?php elseif($type==='prestasi'): $presGrid=$s['grid']??'cards-3'; $presMax=preg_match('/^cards-(\d+)$/',$presGrid,$pm)?max(1,(int)$pm[1]):3; $rows=array_slice($prestasi,0,min($lim,$presMax)); $presCols=$presGrid==='cards-2'?'md:grid-cols-2':($presGrid==='cards-4'?'sm:grid-cols-2 lg:grid-cols-4':($presGrid==='cards-5'?'grid-cols-2 sm:grid-cols-3 lg:grid-cols-5':($presGrid==='cards-6'?'grid-cols-2 sm:grid-cols-3 lg:grid-cols-6':'md:grid-cols-3')));
 $bjP = json_decode((string)($s['buttons_json'] ?? ''), true);
 $pColor = (is_array($bjP) && !empty($bjP['card_color'])) ? $bjP['card_color'] : Database::setting('prestasi_card_color', 'amber');
 $pCustom = (is_array($bjP) && !empty($bjP['card_color_custom'])) ? $bjP['card_color_custom'] : Database::setting('prestasi_card_custom', '');
