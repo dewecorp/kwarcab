@@ -24,15 +24,14 @@ if (!preg_match('/^#[0-9a-fA-F]{6}$/',$themePrimary)) $themePrimary='#059669';
 if (!preg_match('/^#[0-9a-fA-F]{6}$/',$themeAccent)) $themeAccent='#f59e0b';
 $themeRadius = Database::setting('theme_radius','soft');
 if (!in_array($themeRadius,['soft','square','round'],true)) $themeRadius='soft';
-// Track visitor (skip admin/api/assets/bots)
+// Track visitor (admin/api/assets dikecualikan; bot tetap dicatat dan diberi status)
 try {
   $_up = parse_url($_SERVER['REQUEST_URI'] ?? '/', PHP_URL_PATH) ?: '/';
   $_ua = substr((string)($_SERVER['HTTP_USER_AGENT'] ?? ''), 0, 500);
-  $_isBot = preg_match('/bot|crawl|spider|slurp|bingpreview|facebookexternalhit|headless|lighthouse/i', $_ua);
   $_base = rtrim(parse_url(BASE_URL, PHP_URL_PATH) ?: '', '/');
   $_upRel = $_up;
   if ($_base !== '' && str_starts_with($_up, $_base)) { $_upRel = substr($_up, strlen($_base)); if ($_upRel === '') $_upRel = '/'; }
-  if (!$_isBot && !preg_match('#^/(admin|assets|api)(/|$)#', $_upRel)) {
+  if (!preg_match('#^/(admin|assets|api)(/|$)#', $_upRel)) {
     $_ip = $_SERVER['REMOTE_ADDR'] ?? null;
     $_ref = substr((string)($_SERVER['HTTP_REFERER'] ?? ''), 0, 500);
     $_dev = preg_match('/mobile|android|iphone|ipad|ipod/i', $_ua) ? (preg_match('/ipad|tablet/i', $_ua) ? 'Tablet' : 'Mobile') : 'Desktop';
@@ -41,12 +40,23 @@ try {
     $_os = 'Lainnya';
     foreach (['Windows'=>'Windows','Android'=>'Android','iPhone|iPad|iOS'=>'iOS','Mac OS|Macintosh'=>'MacOS','Linux'=>'Linux'] as $k=>$v) { if (preg_match('/'.$k.'/i', $_ua)) { $_os=$v; break; } }
     $_page = substr($_up, 0, 500);
-    Database::conn()->prepare("INSERT INTO visitors(visit_date,ip,page,referrer,user_agent,device,browser,os) VALUES(CURDATE(),?,?,?,?,?,?,?)")
-      ->execute([$_ip, $_page, $_ref ?: null, $_ua ?: null, $_dev, $_br, $_os]);
+    $_statusInfo = Security::classifyVisitor($_ua, $_upRel, (string)($_SERVER['QUERY_STRING'] ?? ''));
+    $_status = $_statusInfo['status'];
+    if ($_status === 'bot') { $_dev = 'Bot'; $_br = $_statusInfo['bot_name'] ?: 'Bot'; }
+    $_row = [$_ip, $_page, $_ref ?: null, $_ua ?: null, $_dev, $_br, $_os, $_status];
+    try {
+      Database::conn()->prepare("INSERT INTO visitors(visit_date,ip,page,referrer,user_agent,device,browser,os,status) VALUES(CURDATE(),?,?,?,?,?,?,?,?)")->execute($_row);
+    } catch (Throwable $e) {
+      // Migrasi otomatis sekali untuk database lama yang belum punya kolom status.
+      try {
+        Database::conn()->exec("ALTER TABLE visitors ADD COLUMN status VARCHAR(20) NOT NULL DEFAULT 'manusia' AFTER os");
+        Database::conn()->prepare("INSERT INTO visitors(visit_date,ip,page,referrer,user_agent,device,browser,os,status) VALUES(CURDATE(),?,?,?,?,?,?,?,?)")->execute($_row);
+      } catch (Throwable) {}
+    }
     if (rand(1, 20) === 1) {
       $_pdo = Database::conn();
       $_pdo->exec("CREATE TABLE IF NOT EXISTS visitor_daily (visit_date DATE PRIMARY KEY,pageviews INT UNSIGNED NOT NULL DEFAULT 0,uniques INT UNSIGNED NOT NULL DEFAULT 0,updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4");
-      $_pdo->exec("INSERT INTO visitor_daily(visit_date,pageviews,uniques) SELECT visit_date,COUNT(*),COUNT(DISTINCT ip) FROM visitors WHERE created_at < (NOW() - INTERVAL 24 HOUR) GROUP BY visit_date ON DUPLICATE KEY UPDATE pageviews=GREATEST(pageviews,VALUES(pageviews)), uniques=GREATEST(uniques,VALUES(uniques))");
+      $_pdo->exec("INSERT INTO visitor_daily(visit_date,pageviews,uniques) SELECT visit_date,COUNT(*),COUNT(DISTINCT ip) FROM visitors WHERE created_at < (NOW() - INTERVAL 24 HOUR) AND status <> 'bot' GROUP BY visit_date ON DUPLICATE KEY UPDATE pageviews=GREATEST(pageviews,VALUES(pageviews)), uniques=GREATEST(uniques,VALUES(uniques))");
       $_pdo->exec("DELETE FROM visitors WHERE created_at < (NOW() - INTERVAL 24 HOUR)");
     }
   }

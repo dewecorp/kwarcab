@@ -120,6 +120,71 @@ final class Security {
         $ext = strtolower(pathinfo($orig, PATHINFO_EXTENSION));
         return date('Ymd-His') . '-' . bin2hex(random_bytes(6)) . '.' . $ext;
     }
+    /**
+     * Klasifikasi pengunjung: manusia, bot, atau mencurigakan.
+     * Alasan disimpan sebagai daftar agar bisa ditampilkan di panel admin.
+     */
+    public static function classifyVisitor(?string $ua, string $page = '', string $query = ''): array {
+        $ua = trim((string)$ua);
+        $low = strtolower($ua);
+        $reasons = [];
+        $botName = '';
+
+        $botMap = [
+            'googlebot'=>'Googlebot','bingbot'=>'Bingbot','yandex'=>'YandexBot','baiduspider'=>'Baidu Spider',
+            'duckduckbot'=>'DuckDuckBot','slurp'=>'Yahoo Slurp','facebookexternalhit'=>'Facebook Preview',
+            'twitterbot'=>'Twitterbot','linkedinbot'=>'LinkedInBot','telegrambot'=>'TelegramBot','whatsapp'=>'WhatsApp Preview',
+            'ahrefsbot'=>'AhrefsBot','semrushbot'=>'SemrushBot','mj12bot'=>'MJ12Bot','dotbot'=>'DotBot','petalbot'=>'PetalBot',
+            'applebot'=>'Applebot','screaming frog'=>'Screaming Frog','headlesschrome'=>'Headless Chrome','lighthouse'=>'Lighthouse',
+            'curl/'=>'cURL','wget/'=>'Wget','python-requests'=>'Python Requests','python-urllib'=>'Python urllib',
+            'go-http-client'=>'Go HTTP Client','okhttp'=>'OkHttp','java/'=>'Java HTTP Client','libwww-perl'=>'libwww-perl',
+            'httpclient'=>'HTTPClient','scrapy'=>'Scrapy','nmap'=>'Nmap','nikto'=>'Nikto','sqlmap'=>'sqlmap',
+            'masscan'=>'Masscan','zgrab'=>'zgrab','censys'=>'Censys','shodan'=>'Shodan','nuclei'=>'Nuclei',
+            'gobuster'=>'Gobuster','dirbuster'=>'DirBuster','wfuzz'=>'Wfuzz','ffuf'=>'ffuf','burp'=>'Burp Suite',
+            'postmanruntime'=>'Postman','insomnia'=>'Insomnia','axios/'=>'Axios','node-fetch'=>'node-fetch',
+            'uptime'=>'Uptime Monitor','pingdom'=>'Pingdom','statuscake'=>'StatusCake','zabbix'=>'Zabbix',
+        ];
+        if ($ua === '') {
+            $reasons[] = 'User-Agent kosong';
+        } else {
+            if (preg_match('~(?<!cu)bot|crawl|spider|slurp|archiver~i', $low)) $reasons[] = 'User-Agent mengandung kata bot/crawler';
+            if (preg_match('~headless|lighthouse~i', $low)) $reasons[] = 'Browser headless/otomasi';
+            if (preg_match('~curl/|wget/|python-|go-http-client|okhttp|java/|libwww-perl|httpclient|scrapy|axios/|node-fetch|postmanruntime|insomnia~i', $low)) $reasons[] = 'User-Agent library HTTP/otomasi';
+            if (preg_match('~nmap|nikto|sqlmap|masscan|zgrab|censys|shodan|nuclei|gobuster|dirbuster|wfuzz|ffuf|burp|acunetix|nessus|openvas|zap~i', $low)) $reasons[] = 'User-Agent tool pemindai keamanan';
+            foreach ($botMap as $needle => $name) {
+                if (str_contains($low, $needle)) { $botName = $name; break; }
+            }
+        }
+
+        $pagePath = '/' . ltrim($page, '/');
+        if (preg_match('~^/(wp-|xmlrpc\.php|phpmyadmin|pma|myadmin|adminer|\.env|\.git|\.svn|\.sql|\.bak|\.old|backup|shell|filemanager|vendor|server-status|actuator|cgi-bin)~i', $pagePath)) {
+            $reasons[] = 'Probe path: ' . $pagePath;
+        } elseif (preg_match('~^/(login|panel|filament|auth|portal|staff|cms|manage|backend|administrator)(/|$)~i', $pagePath)) {
+            $reasons[] = 'Probe panel/login: ' . $pagePath;
+        }
+
+        $decodedQuery = rawurldecode($query);
+        if ($decodedQuery !== '' && preg_match('~(\.\./|<script|union(\s|\+)+select|information_schema|base64_|%00|etc/passwd|cmd=|exec\(|eval\()~i', $decodedQuery)) {
+            $reasons[] = 'Query mencurigakan';
+        }
+
+        $isBot = $ua === '' || $botName !== '' || preg_match('~(?<!cu)bot|crawl|spider|slurp|archiver|headless|lighthouse|curl/|wget/|python-|go-http-client|okhttp|java/|libwww-perl|httpclient|scrapy|nmap|nikto|sqlmap|masscan|zgrab|censys|shodan|nuclei|gobuster|dirbuster|wfuzz|ffuf|burp|postmanruntime|insomnia|axios/|node-fetch~i', $low);
+        if ($isBot) {
+            $status = 'bot';
+            if ($botName !== '' && !preg_grep('~'.preg_quote($botName, '~').'~i', $reasons)) $reasons[] = 'Bot dikenali: ' . $botName;
+        } elseif ($reasons) {
+            $status = 'mencurigakan';
+        } else {
+            $status = 'manusia';
+        }
+
+        return [
+            'status' => $status,
+            'label' => $status === 'bot' ? ($botName ?: 'Bot') : ($status === 'mencurigakan' ? 'Mencurigakan' : 'Manusia'),
+            'bot_name' => $botName,
+            'reasons' => array_values(array_unique($reasons)),
+        ];
+    }
     public const COMMENT_MAX_LINKS = 2;
     public const COMMENT_MIN_SECONDS = 5;
     public const COMMENT_FLOOD_SECONDS = 30;

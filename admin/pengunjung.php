@@ -1,13 +1,15 @@
 <?php declare(strict_types=1); Auth::requireRole(['administrator','editor']); $title='Data Pengunjung';
 $today=date('Y-m-d'); $yesterday=date('Y-m-d',strtotime('-1 day')); $monthStart=date('Y-m-01'); $days=(int)($_GET['days']??30); if(!in_array($days,[7,14,30,90],true)) $days=30;
+// Migrasi kolom status untuk database lama.
+try { $db->query("SELECT status FROM visitors LIMIT 1"); } catch (Throwable) { try { $db->exec("ALTER TABLE visitors ADD COLUMN status VARCHAR(20) NOT NULL DEFAULT 'manusia' AFTER os"); } catch (Throwable) {} }
 $since=date('Y-m-d',strtotime("-".($days-1)." days"));
 $hasDaily=false; try{ $db->query("SELECT 1 FROM visitor_daily LIMIT 1"); $hasDaily=true; }catch(Throwable){}
-$tot=(int)$db->query("SELECT COUNT(*) FROM visitors")->fetchColumn();
-$st=$db->prepare("SELECT COUNT(*) FROM visitors WHERE visit_date=?"); $st->execute([$today]); $todayC=(int)$st->fetchColumn();
-$st=$db->prepare("SELECT COUNT(DISTINCT ip) FROM visitors WHERE visit_date=?"); $st->execute([$today]); $uniqToday=(int)$st->fetchColumn();
-$st=$db->prepare("SELECT COUNT(*) FROM visitors WHERE visit_date=?"); $st->execute([$yesterday]); $yestC=(int)$st->fetchColumn();
-$st=$db->prepare("SELECT COUNT(*) FROM visitors WHERE visit_date>=?"); $st->execute([$monthStart]); $monthC=(int)$st->fetchColumn();
-$uniqTot=(int)$db->query("SELECT COUNT(DISTINCT ip) FROM visitors")->fetchColumn();
+$tot=(int)$db->query("SELECT COUNT(*) FROM visitors WHERE status<>'bot'")->fetchColumn();
+$st=$db->prepare("SELECT COUNT(*) FROM visitors WHERE visit_date=? AND status<>'bot'"); $st->execute([$today]); $todayC=(int)$st->fetchColumn();
+$st=$db->prepare("SELECT COUNT(DISTINCT ip) FROM visitors WHERE visit_date=? AND status<>'bot'"); $st->execute([$today]); $uniqToday=(int)$st->fetchColumn();
+$st=$db->prepare("SELECT COUNT(*) FROM visitors WHERE visit_date=? AND status<>'bot'"); $st->execute([$yesterday]); $yestC=(int)$st->fetchColumn();
+$st=$db->prepare("SELECT COUNT(*) FROM visitors WHERE visit_date>=? AND status<>'bot'"); $st->execute([$monthStart]); $monthC=(int)$st->fetchColumn();
+$uniqTot=(int)$db->query("SELECT COUNT(DISTINCT ip) FROM visitors WHERE status<>'bot'")->fetchColumn();
 if($hasDaily){
   $tot += (int)$db->query("SELECT COALESCE(SUM(pageviews),0) FROM visitor_daily")->fetchColumn();
   $st=$db->prepare("SELECT COALESCE(SUM(pageviews),0) FROM visitor_daily WHERE visit_date=?"); $st->execute([$yesterday]); $yestC += (int)$st->fetchColumn();
@@ -15,22 +17,25 @@ if($hasDaily){
   $uniqTot += (int)$db->query("SELECT COALESCE(SUM(uniques),0) FROM visitor_daily")->fetchColumn();
 }
 $online=(int)$db->query("SELECT COUNT(DISTINCT ip) FROM visitors WHERE created_at >= (NOW() - INTERVAL 5 MINUTE)")->fetchColumn();
+$bot24=(int)$db->query("SELECT COUNT(*) FROM visitors WHERE status='bot' AND created_at > NOW() - INTERVAL 24 HOUR")->fetchColumn();
+$sus24=(int)$db->query("SELECT COUNT(*) FROM visitors WHERE status='mencurigakan' AND created_at > NOW() - INTERVAL 24 HOUR")->fetchColumn();
 
 $map=[];
-$st=$db->prepare("SELECT visit_date d, COUNT(*) c, COUNT(DISTINCT ip) u FROM visitors WHERE visit_date>=? GROUP BY visit_date ORDER BY visit_date"); $st->execute([$since]); foreach($st->fetchAll() as $r){ $map[$r['d']]=['c'=>(int)$r['c'],'u'=>(int)$r['u']]; }
+$st=$db->prepare("SELECT visit_date d, COUNT(*) c, COUNT(DISTINCT ip) u FROM visitors WHERE visit_date>=? AND status<>'bot' GROUP BY visit_date ORDER BY visit_date"); $st->execute([$since]); foreach($st->fetchAll() as $r){ $map[$r['d']]=['c'=>(int)$r['c'],'u'=>(int)$r['u']]; }
 if($hasDaily){ $st=$db->prepare("SELECT visit_date d, pageviews c, uniques u FROM visitor_daily WHERE visit_date>=?"); $st->execute([$since]); foreach($st->fetchAll() as $r){ $d=$r['d']; if(!isset($map[$d])) $map[$d]=['c'=>(int)$r['c'],'u'=>(int)$r['u']]; else { $map[$d]['c']=max($map[$d]['c'],(int)$r['c']); $map[$d]['u']=max($map[$d]['u'],(int)$r['u']); } } }
 $labels=[]; $vals=[]; $uvals=[];
 for($i=$days-1;$i>=0;$i--){ $d=date('Y-m-d',strtotime("-$i days")); $labels[]=date('d/m',strtotime($d)); $vals[]=(int)($map[$d]['c']??0); $uvals[]=(int)($map[$d]['u']??0); }
 
 $basePath=rtrim(parse_url(BASE_URL, PHP_URL_PATH) ?: '','/');
 $wartaLike=$basePath.'/warta/%'; $wartaIdx=$basePath.'/warta'; $wartaIndeks=$basePath.'/warta/indeks';
-$st=$db->prepare("SELECT page, COUNT(*) c FROM visitors WHERE visit_date>=? AND page NOT LIKE ? AND page<>? AND page<>? GROUP BY page ORDER BY c DESC LIMIT 10"); $st->execute([$since,$wartaLike,$wartaIdx,$wartaIndeks]); $topPages=$st->fetchAll();
-$st=$db->prepare("SELECT v.page, COUNT(*) c, p.title FROM visitors v LEFT JOIN posts p ON p.slug COLLATE utf8mb4_unicode_ci = SUBSTRING_INDEX(SUBSTRING_INDEX(v.page,'?',1),'/',-1) COLLATE utf8mb4_unicode_ci WHERE v.visit_date>=? AND v.page LIKE ? AND v.page<>? AND v.page<>? GROUP BY v.page, p.title ORDER BY c DESC LIMIT 10"); $st->execute([$since,$wartaLike,$wartaIdx,$wartaIndeks]); $topWarta=$st->fetchAll();
-$st=$db->prepare("SELECT browser, COUNT(*) c FROM visitors WHERE visit_date>=? GROUP BY browser ORDER BY c DESC LIMIT 8"); $st->execute([$since]); $browsers=$st->fetchAll();
-$st=$db->prepare("SELECT device, COUNT(*) c FROM visitors WHERE visit_date>=? GROUP BY device ORDER BY c DESC LIMIT 8"); $st->execute([$since]); $devices=$st->fetchAll();
-$st=$db->prepare("SELECT os, COUNT(*) c FROM visitors WHERE visit_date>=? GROUP BY os ORDER BY c DESC LIMIT 8"); $st->execute([$since]); $oses=$st->fetchAll();
-$recent=$db->query("SELECT visit_date, ip, page, referrer, browser, os, device, created_at FROM visitors ORDER BY id DESC LIMIT 25")->fetchAll();
-$onlineList=$db->query("SELECT ip, page, browser, os, device, MAX(created_at) last_seen, COUNT(*) hits FROM visitors WHERE created_at >= (NOW() - INTERVAL 5 MINUTE) GROUP BY ip, page, browser, os, device ORDER BY last_seen DESC LIMIT 30")->fetchAll();
+$st=$db->prepare("SELECT page, COUNT(*) c FROM visitors WHERE visit_date>=? AND status<>'bot' AND page NOT LIKE ? AND page<>? AND page<>? GROUP BY page ORDER BY c DESC LIMIT 10"); $st->execute([$since,$wartaLike,$wartaIdx,$wartaIndeks]); $topPages=$st->fetchAll();
+$st=$db->prepare("SELECT v.page, COUNT(*) c, p.title FROM visitors v LEFT JOIN posts p ON p.slug COLLATE utf8mb4_unicode_ci = SUBSTRING_INDEX(SUBSTRING_INDEX(v.page,'?',1),'/',-1) COLLATE utf8mb4_unicode_ci WHERE v.visit_date>=? AND v.status<>'bot' AND v.page LIKE ? AND v.page<>? AND v.page<>? GROUP BY v.page, p.title ORDER BY c DESC LIMIT 10"); $st->execute([$since,$wartaLike,$wartaIdx,$wartaIndeks]); $topWarta=$st->fetchAll();
+$st=$db->prepare("SELECT browser, COUNT(*) c FROM visitors WHERE visit_date>=? AND status<>'bot' GROUP BY browser ORDER BY c DESC LIMIT 8"); $st->execute([$since]); $browsers=$st->fetchAll();
+$st=$db->prepare("SELECT device, COUNT(*) c FROM visitors WHERE visit_date>=? AND status<>'bot' GROUP BY device ORDER BY c DESC LIMIT 8"); $st->execute([$since]); $devices=$st->fetchAll();
+$st=$db->prepare("SELECT os, COUNT(*) c FROM visitors WHERE visit_date>=? AND status<>'bot' GROUP BY os ORDER BY c DESC LIMIT 8"); $st->execute([$since]); $oses=$st->fetchAll();
+$recent=$db->query("SELECT visit_date, ip, page, referrer, browser, os, device, user_agent, status, created_at FROM visitors ORDER BY id DESC LIMIT 25")->fetchAll();
+$onlineList=$db->query("SELECT ip, page, browser, os, device, status, MAX(created_at) last_seen, COUNT(*) hits FROM visitors WHERE created_at >= (NOW() - INTERVAL 5 MINUTE) GROUP BY ip, page, browser, os, device, status ORDER BY last_seen DESC LIMIT 30")->fetchAll();
+$statusMeta=['manusia'=>['Manusia','bg-emerald-100 text-emerald-700','fa-user'],'bot'=>['Bot','bg-slate-200 text-slate-700','fa-robot'],'mencurigakan'=>['Mencurigakan','bg-red-100 text-red-700','fa-triangle-exclamation']];
 
 require ROOT.'/templates/admin/header.php'; ?>
 <div class="flex flex-wrap items-center gap-2 mb-4">
@@ -40,7 +45,7 @@ require ROOT.'/templates/admin/header.php'; ?>
   <div class="ml-auto flex gap-1"><?php foreach([7,14,30,90] as $d): ?><a href="<?= Helper::url('admin/pengunjung?days='.$d) ?>" class="px-3 py-1.5 rounded-lg text-xs font-bold border <?= $days===$d?'bg-emerald-600 text-white border-emerald-600':'bg-white text-slate-600 hover:bg-slate-50' ?>"><?= $d ?> hari</a><?php endforeach; ?></div>
 </div>
 
-<div class="grid grid-cols-2 md:grid-cols-3 xl:grid-cols-6 gap-3 mb-4">
+<div class="grid grid-cols-2 md:grid-cols-4 gap-3 mb-4">
 <?php $cards=[
   ['Hari Ini',$todayC,'fa-calendar-day','from-emerald-500 to-teal-600'],
   ['Kemarin',$yestC,'fa-clock-rotate-left','from-sky-500 to-indigo-600'],
@@ -48,6 +53,8 @@ require ROOT.'/templates/admin/header.php'; ?>
   ['Total Kunjungan',$tot,'fa-chart-column','from-amber-500 to-orange-600'],
   ['Unik Hari Ini',$uniqToday,'fa-user-clock','from-rose-500 to-pink-600'],
   ['Total Unik',$uniqTot,'fa-users','from-slate-600 to-slate-800'],
+  ['Bot 24 Jam',$bot24,'fa-robot','from-slate-500 to-slate-700'],
+  ['Mencurigakan 24 Jam',$sus24,'fa-triangle-exclamation','from-red-500 to-rose-600'],
 ]; foreach($cards as $c): ?>
 <div class="rounded-2xl p-4 text-white bg-gradient-to-br <?= $c[3] ?> shadow-sm">
   <div class="flex items-center justify-between"><i class="fa <?= $c[2] ?> text-white/70"></i></div>
@@ -95,12 +102,13 @@ require ROOT.'/templates/admin/header.php'; ?>
 <div class="bg-white rounded-2xl border overflow-hidden mb-4">
   <div class="px-4 py-3 font-bold border-b text-sm flex items-center gap-2"><i class="fa fa-signal text-emerald-500"></i>Pengunjung Online <span class="text-[11px] bg-emerald-100 text-emerald-700 px-2 py-0.5 rounded-full font-bold"><span class="inline-block w-2 h-2 rounded-full bg-emerald-500 mr-1 animate-pulse"></span><?= (int)$online ?> aktif</span><span class="text-xs font-normal text-slate-400">(5 menit terakhir)</span></div>
   <div class="overflow-x-auto"><table class="w-full text-sm min-w-[760px]">
-    <tr class="text-left text-slate-500 text-xs uppercase bg-slate-50"><th class="p-3">Terakhir Aktif</th><th class="p-3">IP</th><th class="p-3">Halaman</th><th class="p-3">Perangkat</th><th class="p-3">Browser</th><th class="p-3">OS</th><th class="p-3">Hits</th></tr>
-    <?php if(!$onlineList): ?><tr><td colspan="7" class="p-8 text-center text-slate-500">Tidak ada pengunjung online saat ini.</td></tr><?php endif; ?>
-    <?php foreach($onlineList as $o): ?>
+    <tr class="text-left text-slate-500 text-xs uppercase bg-slate-50"><th class="p-3">Terakhir Aktif</th><th class="p-3">IP</th><th class="p-3">Status</th><th class="p-3">Halaman</th><th class="p-3">Perangkat</th><th class="p-3">Browser</th><th class="p-3">OS</th><th class="p-3">Hits</th></tr>
+    <?php if(!$onlineList): ?><tr><td colspan="8" class="p-8 text-center text-slate-500">Tidak ada pengunjung online saat ini.</td></tr><?php endif; ?>
+    <?php foreach($onlineList as $o): $om=$statusMeta[$o['status']??'manusia']??$statusMeta['manusia']; ?>
     <tr class="border-t hover:bg-slate-50">
       <td class="p-3 text-xs whitespace-nowrap"><?= Helper::e(date('H:i:s',strtotime($o['last_seen']))) ?></td>
       <td class="p-3 text-xs font-mono"><?= Helper::e($o['ip']??'-') ?></td>
+      <td class="p-3"><span class="text-[11px] font-bold px-2 py-0.5 rounded-full <?= $om[1] ?>"><i class="fa <?= $om[2] ?> mr-1"></i><?= Helper::e($om[0]) ?></span></td>
       <td class="p-3 text-xs max-w-[260px] truncate" title="<?= Helper::e($o['page']??'') ?>"><?= Helper::e($o['page']?:'/') ?></td>
       <td class="p-3 text-xs"><?= Helper::e($o['device']?:'-') ?></td>
       <td class="p-3 text-xs"><?= Helper::e($o['browser']?:'-') ?></td>
@@ -113,17 +121,19 @@ require ROOT.'/templates/admin/header.php'; ?>
 <div class="bg-white rounded-2xl border overflow-hidden">
   <div class="px-4 py-3 font-bold border-b text-sm flex items-center gap-2"><i class="fa fa-list text-slate-500"></i>Pengunjung Terbaru <span class="text-xs font-normal text-slate-400">(25 terakhir)</span></div>
   <div class="overflow-x-auto"><table class="w-full text-sm min-w-[900px]">
-    <tr class="text-left text-slate-500 text-xs uppercase bg-slate-50"><th class="p-3">Waktu</th><th class="p-3">IP</th><th class="p-3">Halaman</th><th class="p-3">Referrer</th><th class="p-3">Perangkat</th><th class="p-3">Browser</th><th class="p-3">OS</th></tr>
-    <?php if(!$recent): ?><tr><td colspan="7" class="p-8 text-center text-slate-500">Belum ada data pengunjung.</td></tr><?php endif; ?>
-    <?php foreach($recent as $r): ?>
-    <tr class="border-t hover:bg-slate-50">
+    <tr class="text-left text-slate-500 text-xs uppercase bg-slate-50"><th class="p-3">Waktu</th><th class="p-3">IP</th><th class="p-3">Status</th><th class="p-3">Halaman</th><th class="p-3">Referrer</th><th class="p-3">Perangkat</th><th class="p-3">Browser</th><th class="p-3">OS</th><th class="p-3">Detail</th></tr>
+    <?php if(!$recent): ?><tr><td colspan="9" class="p-8 text-center text-slate-500">Belum ada data pengunjung.</td></tr><?php endif; ?>
+    <?php foreach($recent as $r): $ri=Security::classifyVisitor($r['user_agent']??'', $r['page']??''); $rs=$r['status']??$ri['status']; $rm=$statusMeta[$rs]??$statusMeta['manusia']; $rLabel=$rs===$ri['status']?$ri['label']:$rm[0]; $detail=['time'=>date('d-m-Y H:i:s',strtotime($r['created_at'])),'ip'=>$r['ip']??'-','status'=>$rLabel,'page'=>$r['page']??'/','referrer'=>$r['referrer']??'','device'=>$r['device']??'-','browser'=>$r['browser']??'-','os'=>$r['os']??'-','ua'=>$r['user_agent']??'','reasons'=>$ri['reasons']]; ?>
+    <tr class="border-t hover:bg-slate-50 <?= $rs==='mencurigakan'?'bg-red-50/40':'' ?>">
       <td class="p-3 text-xs whitespace-nowrap"><?= Helper::e(date('d-m-Y H:i',strtotime($r['created_at']))) ?></td>
       <td class="p-3 text-xs font-mono"><?= Helper::e($r['ip']??'-') ?></td>
+      <td class="p-3"><span class="text-[11px] font-bold px-2 py-0.5 rounded-full <?= $rm[1] ?>"><i class="fa <?= $rm[2] ?> mr-1"></i><?= Helper::e($rLabel) ?></span></td>
       <td class="p-3 text-xs max-w-[240px] truncate" title="<?= Helper::e($r['page']??'') ?>"><?= Helper::e($r['page']?:'/') ?></td>
       <td class="p-3 text-xs max-w-[200px] truncate text-slate-500" title="<?= Helper::e($r['referrer']??'') ?>"><?= Helper::e($r['referrer']?:'-') ?></td>
       <td class="p-3 text-xs"><?= Helper::e($r['device']?:'-') ?></td>
       <td class="p-3 text-xs"><?= Helper::e($r['browser']?:'-') ?></td>
       <td class="p-3 text-xs"><?= Helper::e($r['os']?:'-') ?></td>
+      <td class="p-3"><button type="button" class="btnVisitDetail text-[11px] font-bold px-2.5 py-1 rounded-lg border bg-white text-slate-600 hover:bg-slate-50" data-item="<?= Helper::e(json_encode($detail, JSON_UNESCAPED_UNICODE|JSON_UNESCAPED_SLASHES)) ?>"><i class="fa fa-circle-info mr-1"></i>Detail</button></td>
     </tr><?php endforeach; ?>
   </table></div>
 </div>
@@ -136,6 +146,34 @@ require ROOT.'/templates/admin/header.php'; ?>
     {label:'Pageview',data:<?= json_encode($vals) ?>,borderColor:'#059669',backgroundColor:'rgba(5,150,105,.12)',fill:true,tension:.35,borderWidth:2,pointRadius:2},
     {label:'Pengunjung Unik',data:<?= json_encode($uvals) ?>,borderColor:'#6366f1',backgroundColor:'rgba(99,102,241,.08)',fill:true,tension:.35,borderWidth:2,pointRadius:2}
   ]},options:{responsive:true,maintainAspectRatio:false,interaction:{mode:'index',intersect:false},plugins:{legend:{position:'bottom'}},scales:{y:{beginAtZero:true,ticks:{precision:0}}}}});
+})();
+</script>
+<script>
+(()=>{
+  const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  document.querySelectorAll('.btnVisitDetail').forEach(btn=>btn.addEventListener('click',()=>{
+    let d={}; try{ d=JSON.parse(btn.dataset.item||'{}'); }catch(_){}
+    const reasons=Array.isArray(d.reasons)?d.reasons:[];
+    const list=reasons.length
+      ? '<ul class="text-left text-sm list-disc pl-5 grid gap-1 text-red-700">'+reasons.map(r=>'<li>'+esc(r)+'</li>').join('')+'</ul>'
+      : '<p class="text-sm text-emerald-700"><i class="fa fa-circle-check mr-1"></i>Tidak ada indikasi mencurigakan.</p>';
+    const rows=[
+      ['Waktu',d.time],['IP',d.ip],['Status',d.status],['Halaman',d.page],['Referrer',d.referrer],
+      ['Perangkat',d.device],['Browser',d.browser],['OS',d.os]
+    ];
+    Swal.fire({
+      title:'Detail Pengunjung',
+      width:720,
+      html:'<div class="text-left text-sm grid gap-3">'
+        +'<table class="w-full text-sm"><tbody>'+rows.map(([k,v])=>'<tr class="border-b border-slate-100"><td class="py-1.5 pr-3 font-bold text-slate-500 whitespace-nowrap align-top">'+esc(k)+'</td><td class="py-1.5 break-all">'+esc(v||'-')+'</td></tr>').join('')+'</tbody></table>'
+        +'<div><p class="font-bold text-slate-500 mb-1">User-Agent</p><p class="text-xs bg-slate-100 rounded-lg p-2 break-all">'+esc(d.ua||'-')+'</p></div>'
+        +'<div><p class="font-bold text-slate-500 mb-1">Indikasi</p>'+list+'</div>'
+        +'</div>',
+      showCloseButton:true,
+      confirmButtonText:'Tutup',
+      confirmButtonColor:'#059669'
+    });
+  }));
 })();
 </script>
 <?php require ROOT.'/templates/admin/footer.php'; ?>
