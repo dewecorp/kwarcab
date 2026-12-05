@@ -101,8 +101,8 @@ require ROOT.'/templates/admin/header.php'; ?>
 
 <div class="bg-white rounded-2xl border overflow-hidden mb-4">
   <div class="px-4 py-3 font-bold border-b text-sm flex items-center gap-2"><i class="fa fa-signal text-emerald-500"></i>Pengunjung Online <span class="text-[11px] bg-emerald-100 text-emerald-700 px-2 py-0.5 rounded-full font-bold"><span class="inline-block w-2 h-2 rounded-full bg-emerald-500 mr-1 animate-pulse"></span><?= (int)$online ?> aktif</span><span class="text-xs font-normal text-slate-400">(5 menit terakhir)</span></div>
-  <div class="overflow-x-auto"><table class="w-full text-sm min-w-[760px]">
-    <tr class="text-left text-slate-500 text-xs uppercase bg-slate-50"><th class="p-3">Terakhir Aktif</th><th class="p-3">IP</th><th class="p-3">Status</th><th class="p-3">Halaman</th><th class="p-3">Perangkat</th><th class="p-3">Browser</th><th class="p-3">OS</th><th class="p-3">Hits</th></tr>
+  <div class="overflow-x-auto max-h-[420px] overflow-y-auto"><table class="w-full text-sm min-w-[760px]">
+    <tr class="sticky top-0 z-10 text-left text-slate-500 text-xs uppercase bg-slate-50"><th class="p-3">Terakhir Aktif</th><th class="p-3">IP</th><th class="p-3">Status</th><th class="p-3">Halaman</th><th class="p-3">Perangkat</th><th class="p-3">Browser</th><th class="p-3">OS</th><th class="p-3">Hits</th></tr>
     <?php if(!$onlineList): ?><tr><td colspan="8" class="p-8 text-center text-slate-500">Tidak ada pengunjung online saat ini.</td></tr><?php endif; ?>
     <?php foreach($onlineList as $o): $om=$statusMeta[$o['status']??'manusia']??$statusMeta['manusia']; ?>
     <tr class="border-t hover:bg-slate-50">
@@ -120,8 +120,8 @@ require ROOT.'/templates/admin/header.php'; ?>
 
 <div class="bg-white rounded-2xl border overflow-hidden">
   <div class="px-4 py-3 font-bold border-b text-sm flex items-center gap-2"><i class="fa fa-list text-slate-500"></i>Pengunjung Terbaru <span class="text-xs font-normal text-slate-400">(25 terakhir)</span></div>
-  <div class="overflow-x-auto"><table class="w-full text-sm min-w-[900px]">
-    <tr class="text-left text-slate-500 text-xs uppercase bg-slate-50"><th class="p-3">Waktu</th><th class="p-3">IP</th><th class="p-3">Status</th><th class="p-3">Halaman</th><th class="p-3">Referrer</th><th class="p-3">Perangkat</th><th class="p-3">Browser</th><th class="p-3">OS</th><th class="p-3">Detail</th></tr>
+  <div class="overflow-x-auto max-h-[520px] overflow-y-auto"><table class="w-full text-sm min-w-[900px]">
+    <tr class="sticky top-0 z-10 text-left text-slate-500 text-xs uppercase bg-slate-50"><th class="p-3">Waktu</th><th class="p-3">IP</th><th class="p-3">Status</th><th class="p-3">Halaman</th><th class="p-3">Referrer</th><th class="p-3">Perangkat</th><th class="p-3">Browser</th><th class="p-3">OS</th><th class="p-3">Detail</th></tr>
     <?php if(!$recent): ?><tr><td colspan="9" class="p-8 text-center text-slate-500">Belum ada data pengunjung.</td></tr><?php endif; ?>
     <?php foreach($recent as $r): $ri=Security::classifyVisitor($r['user_agent']??'', $r['page']??''); $rs=$r['status']??$ri['status']; $rm=$statusMeta[$rs]??$statusMeta['manusia']; $rLabel=$rs===$ri['status']?$ri['label']:$rm[0]; $detail=['time'=>date('d-m-Y H:i:s',strtotime($r['created_at'])),'ip'=>$r['ip']??'-','status'=>$rLabel,'page'=>$r['page']??'/','referrer'=>$r['referrer']??'','device'=>$r['device']??'-','browser'=>$r['browser']??'-','os'=>$r['os']??'-','ua'=>$r['user_agent']??'','reasons'=>$ri['reasons']]; ?>
     <tr class="border-t hover:bg-slate-50 <?= $rs==='mencurigakan'?'bg-red-50/40':'' ?>">
