@@ -171,6 +171,11 @@ require ROOT.'/templates/admin/header.php'; ?>
 <button type="button" id="btnAddDoc" class="bg-emerald-600 hover:bg-emerald-500 text-white px-4 py-2 rounded-xl text-sm font-bold"><i class="fa fa-plus mr-1"></i>Tambah Dokumen</button>
 </div>
 <form method="post" id="bulkForm" class="hidden"><?= Security::csrfField() ?><input type="hidden" name="act" value="bulk_delete"></form>
+<div class="flex flex-wrap items-center gap-2 text-sm">
+<span class="text-xs font-bold px-2.5 py-1 rounded-full bg-emerald-100 text-emerald-700"><i class="fa fa-file-lines mr-1"></i><?= count($rows) ?> dokumen</span>
+<span id="selCount" class="text-xs text-slate-400">0 dipilih</span>
+<button type="button" id="btnBulk" class="ml-auto text-xs font-bold text-red-600 border border-red-200 rounded-lg px-3 py-1.5 hover:bg-red-50"><i class="fa fa-trash mr-1"></i>Hapus Terpilih</button>
+</div>
 <div class="overflow-x-auto">
 <table class="w-full text-sm text-left">
 <thead class="bg-slate-50 text-xs uppercase text-slate-500"><tr><th class="p-3 w-10"><input type="checkbox" id="checkAll"></th><th class="p-3">No</th><th class="p-3">Nama Dokumen</th><th class="p-3">Ukuran</th><th class="p-3">Tanggal</th><th class="p-3">Aksi</th></tr></thead>
@@ -198,8 +203,7 @@ $previewUrl = $isPdf ? Helper::url('media-unduh/preview?file=' . urlencode($r['f
 <?php endforeach; endif; ?></tbody>
 </table>
 </div>
-<div class="flex items-center gap-2 text-sm"><span class="text-xs font-bold px-2.5 py-1 rounded-full bg-emerald-100 text-emerald-700"><i class="fa fa-file-lines mr-1"></i><?= count($rows) ?> dokumen</span><span id="selCount" class="text-xs text-slate-400">0 dipilih</span><button type="button" id="btnBulk" class="ml-auto text-xs font-bold text-red-600 border border-red-200 rounded-lg px-3 py-1.5 hover:bg-red-50"><i class="fa fa-trash mr-1"></i>Hapus Terpilih</button></div>
-<p class="text-xs text-slate-400"><i class="fa fa-circle-info mr-1"></i>Halaman publik dapat diakses di <code class="bg-slate-100 px-1 rounded">/media-unduh</code></p>
+<div class="flex items-center gap-2 text-sm"><span class="text-xs text-slate-400"><i class="fa fa-circle-info mr-1"></i>Halaman publik: <code class="bg-slate-100 px-1 rounded">/media-unduh</code></span></div>
 </section>
 <form method="post" enctype="multipart/form-data" id="docModalForm" class="hidden"><?= Security::csrfField() ?><input type="hidden" name="act" value="save"><input type="hidden" name="id" id="modalDocId" value="0"></form>
 <script>
