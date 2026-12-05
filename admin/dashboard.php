@@ -5,10 +5,9 @@ $c = [];
 foreach (['warta'=>"SELECT COUNT(*) FROM posts WHERE deleted_at IS NULL",'pages'=>"SELECT COUNT(*) FROM pages WHERE deleted_at IS NULL",'structure'=>"SELECT COUNT(*) FROM structures",'galleries'=>"SELECT COUNT(*) FROM galleries"] as $k=>$q) {
   try { $c[$k] = (int)$db->query($q)->fetchColumn(); } catch (Throwable) { $c[$k] = 0; }
 }
-// Retensi: aktivitas >24 jam hapus otomatis
-try { $db->exec("DELETE FROM activity_logs WHERE created_at < NOW() - INTERVAL 24 HOUR"); } catch (Throwable) {}
-try { $recent = $db->query("SELECT a.*, u.name uname FROM activity_logs a LEFT JOIN users u ON u.id=a.user_id ORDER BY a.created_at DESC LIMIT 50")->fetchAll(); } catch (Throwable) { $recent = []; }
-try { $total24 = (int)$db->query("SELECT COUNT(*) FROM activity_logs")->fetchColumn(); } catch (Throwable) { $total24 = count($recent); }
+// Widget dashboard: hanya aktivitas 24 jam terakhir (riwayat penuh di admin/activity)
+try { $recent = $db->query("SELECT a.*, u.name uname FROM activity_logs a LEFT JOIN users u ON u.id=a.user_id WHERE a.created_at > NOW() - INTERVAL 24 HOUR ORDER BY a.created_at DESC LIMIT 50")->fetchAll(); } catch (Throwable) { $recent = []; }
+try { $total24 = (int)$db->query("SELECT COUNT(*) FROM activity_logs WHERE created_at > NOW() - INTERVAL 24 HOUR")->fetchColumn(); } catch (Throwable) { $total24 = count($recent); }
 try { $drafts = []; } catch (Throwable) { $drafts = []; }
 try { $nDraft = 0; } catch (Throwable) { $nDraft = 0; }
 try { $upcoming = $db->query("SELECT id,title,event_date,end_date,start_time,end_time,location,description FROM agenda WHERE COALESCE(end_date,event_date)>=CURDATE() ORDER BY event_date LIMIT 5")->fetchAll(); } catch (Throwable) { $upcoming = []; }

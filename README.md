@@ -41,7 +41,8 @@
 - Admin > Section Homepage: on/off `hero,sambutan,statistik,berita,agenda,galeri,cta`. `pages/home.php` cek `$on($k)`.
 
 ## Backup
-- Admin > Log & Backup (admin only): tombol unduh `.sql` full dump, `activity_logs` catat user/aksi/modul/IP.
+- Admin > Backup & Restore (admin only): tombol unduh `.sql` full dump.
+- Admin > Log Aktivitas (admin only): riwayat aksi admin, login, backup, dan percobaan login gagal. Retensi 30 hari.
 
 ## Deployment
 - Set `APP_ENV=production`, `APP_URL` real, `DB_USER`/`DB_PASS` hosting yang kuat.

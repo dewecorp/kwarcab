@@ -48,6 +48,7 @@
 <?= $link('admin/settings', 'fa-school', 'Identitas') ?>
 <?= $link('admin/seo', 'fa-magnifying-glass', 'SEO') ?>
 <?= $link('admin/users', 'fa-users', 'User') ?>
+<?= $link('admin/activity', 'fa-clock-rotate-left', 'Log Aktivitas') ?>
 <?= $link('admin/logs', 'fa-database', 'Backup & Restore') ?>
 <?php endif; ?>
 </nav>
