@@ -391,7 +391,7 @@ $fx=$s['effect']??'fade-up'; $fxCls=$fx==='none'?'fx-none':'fx fx-'.$fx;
 <i class="fa fa-chevron-down text-slate-400 transition-transform duration-300 <?= $open?'rotate-180':'' ?>"></i>
 </button>
 <div id="<?= $gid ?>" class="<?= $open?'':'hidden' ?> border-t dark:border-slate-700">
-<div class="divide-y dark:divide-slate-700"><?php foreach($grows as $pr): $bdg=$pr['budget']; $bdgTxt=($bdg!==null&&$bdg!=='')?'Rp '.number_format((float)$bdg,0,',','.'):''; $dtTxt=!empty($pr['program_date'])?Helper::tgl($pr['program_date']):'-'; ?>
+<div class="divide-y dark:divide-slate-700"><?php foreach($grows as $pr): $bdg=$pr['budget']; $bdgTxt=($bdg!==null&&$bdg!=='')?'Rp '.number_format((float)$bdg,0,',','.'):''; $timeLabelText=trim((string)($pr['time_label']??'')); $dtTxt=$timeLabelText!==''?$timeLabelText:(!empty($pr['program_date'])?Helper::tgl($pr['program_date']):'-'); ?>
 <div class="px-4 md:px-5 py-3.5 flex flex-col sm:flex-row sm:items-center gap-2 sm:gap-4">
 <span class="w-7 h-7 rounded-lg bg-slate-100 dark:bg-slate-700 text-slate-600 dark:text-slate-300 grid place-items-center text-xs font-bold shrink-0"><?= $pkNo++ ?></span>
 <div class="min-w-0 flex-1"><p class="font-semibold text-slate-900 dark:text-slate-100"><?= Helper::e($pr['name']) ?></p><p class="text-xs text-slate-500 mt-0.5"><i class="fa fa-calendar-day mr-1 text-emerald-500"></i><?= Helper::e($dtTxt) ?></p></div>
