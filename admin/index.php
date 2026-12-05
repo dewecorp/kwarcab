@@ -28,8 +28,18 @@ if ($uri === '/admin/logout') {
     header('Location: '.BASE_URL.'/admin/login'); exit;
 }
 
+// Auto-logout karena idle: hanya menghancurkan sesi bila memang sudah lewat batas idle.
+if ($uri === '/admin/idle-logout') {
+    if (Auth::check() && Auth::isIdle()) {
+        try { Auth::logout($db); } catch (Throwable) { $_SESSION = []; if (ini_get('session.use_cookies')) setcookie(session_name(), '', Session::cookieOptions(time()-42000)); session_destroy(); }
+    }
+    header('Location: '.BASE_URL.'/admin/login'); exit;
+}
+
 // proteksi
 Auth::requireLogin();
+// Keep-alive: pengguna menekan "Tetap masuk" -> segarkan last_active di server.
+if ($uri === '/admin/ping') { http_response_code(204); exit; }
 // Retensi global: log aktivitas disimpan 30 hari di semua halaman admin
 try { $db->exec("DELETE FROM activity_logs WHERE created_at < NOW() - INTERVAL 30 DAY"); } catch (Throwable) {}
 // Notif pesan kontak hanya tampil 24 jam terakhir

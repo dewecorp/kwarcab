@@ -56,18 +56,27 @@ if(_er)Swal.fire({title:'Gagal',text:_er,icon:'error',confirmButtonColor:'#dc262
 <script>
 (function(){
   const IDLE_MS=<?= Auth::IDLE_SECONDS * 1000 ?>;
-  const WARN_MS=60000; // peringatan 1 menit sebelumnya
-  const loginUrl=<?= json_encode(Helper::url('admin/login')) ?>;
+  const WARN_MS=60000; // peringatan 1 menit sebelum logout
+  const logoutUrl=<?= json_encode(Helper::url('admin/idle-logout')) ?>;
+  const pingUrl=<?= json_encode(Helper::url('admin/ping')) ?>;
   let lastActive=Date.now(), warned=false;
   const events=['mousemove','mousedown','keydown','click','scroll','touchstart'];
   const reset=()=>{ lastActive=Date.now(); warned=false; };
   events.forEach(e=>document.addEventListener(e,reset,{passive:true}));
-  setInterval(()=>{
+  const goLogout=()=>{ window.location.href=logoutUrl; };
+  setInterval(async()=>{
     const idle=Date.now()-lastActive;
-    if(idle>=IDLE_MS){ window.location.href=loginUrl; return; }
+    if(idle>=IDLE_MS){ goLogout(); return; }
     if(idle>=IDLE_MS-WARN_MS && !warned){
       warned=true;
-      Swal.fire({title:'Sesi hampir habis',text:'Anda tidak aktif selama 2 jam. Anda akan segera diarahkan ke halaman login.',icon:'warning',showConfirmButton:true,confirmButtonText:'Tetap masuk',timer:WARN_MS,timerProgressBar:true,allowOutsideClick:false}).then(()=>{ lastActive=Date.now(); warned=false; });
+      const r=await Swal.fire({title:'Sesi hampir habis',text:'Anda tidak aktif hampir 2 jam. Klik "Tetap masuk" untuk melanjutkan, atau Anda akan otomatis logout.',icon:'warning',showCancelButton:true,confirmButtonText:'Tetap masuk',cancelButtonText:'Logout',timer:WARN_MS,timerProgressBar:true,allowOutsideClick:false,allowEscapeKey:false});
+      warned=false;
+      if(r.isConfirmed){
+        try{ await fetch(pingUrl,{credentials:'same-origin',cache:'no-store'}); }catch(_){}
+        lastActive=Date.now();
+      } else if(Date.now()-lastActive>=WARN_MS){
+        goLogout();
+      }
     }
   },10000);
 })();
