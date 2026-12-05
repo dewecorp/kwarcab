@@ -15,7 +15,14 @@ final class Session {
             @ini_set('session.use_strict_mode', '1');
             @ini_set('session.use_only_cookies', '1');
             @ini_set('session.cookie_httponly', '1');
-            session_set_cookie_params(self::cookieOptions(0));
+            // session_set_cookie_params() memakai key 'lifetime', bukan 'expires'.
+            session_set_cookie_params([
+                'lifetime' => 0,
+                'path' => '/',
+                'secure' => self::isSecure(),
+                'httponly' => true,
+                'samesite' => 'Lax',
+            ]);
             session_start();
         }
     }
