@@ -178,6 +178,7 @@ $body .= '<p class="mt-4"><span class="inline-flex items-center gap-1.5 text-xs 
 <style>.share-btn{width:2.65rem;height:2.65rem;border-radius:.8rem;color:#fff;display:grid;place-items:center;transition:.2s}.share-btn:hover{transform:translateY(-3px);box-shadow:0 8px 18px #0f172a30}</style>
 <script>document.querySelector('[data-copy-url]')?.addEventListener('click',async e=>{const b=e.currentTarget;try{await navigator.clipboard.writeText(b.dataset.copyUrl);const o=b.innerHTML;b.innerHTML='<i class="fa fa-check"></i>';setTimeout(()=>b.innerHTML=o,1200)}catch(_){prompt('Salin tautan:',b.dataset.copyUrl)}});
 const ns=document.getElementById('nativeShare');
-if(ns&&navigator.share){ns.classList.remove('hidden');ns.addEventListener('click',async()=>{try{await navigator.share({title:ns.dataset.shareTitle,text:ns.dataset.shareText,url:ns.dataset.shareUrl})}catch(err){if(err&&err.name!=='AbortError'){try{await navigator.clipboard.writeText(ns.dataset.shareUrl);const o=ns.innerHTML;ns.innerHTML='<i class="fa fa-check"></i>';setTimeout(()=>ns.innerHTML=o,1200)}catch(_){}}}})}</script>
+const isMobile=/Android|iPhone|iPad|iPod|Mobile|Windows Phone/i.test(navigator.userAgent)||(navigator.maxTouchPoints>1&&/Macintosh/i.test(navigator.userAgent));
+if(ns&&navigator.share&&isMobile){ns.classList.remove('hidden');ns.addEventListener('click',async()=>{try{await navigator.share({title:ns.dataset.shareTitle,text:ns.dataset.shareText,url:ns.dataset.shareUrl})}catch(err){if(err&&err.name!=='AbortError'){try{await navigator.clipboard.writeText(ns.dataset.shareUrl);const o=ns.innerHTML;ns.innerHTML='<i class="fa fa-check"></i>';setTimeout(()=>ns.innerHTML=o,1200)}catch(_){}}}})}</script>
 <?php require ROOT.'/templates/frontend/footer.php'; ?>
 
