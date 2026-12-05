@@ -4,7 +4,7 @@ if (Auth::check()) { header('Location: '.BASE_URL.'/admin'); exit; }
 $err = '';
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $ip = $_SERVER['REMOTE_ADDR'] ?? '127.0.0.1';
-    $id = trim($_POST['id'] ?? ''); $pw = $_POST['password'] ?? '';
+    $id = mb_substr(trim((string)($_POST['id'] ?? '')), 0, 190); $pw = mb_substr((string)($_POST['password'] ?? ''), 0, 200);
     if (!Security::loginAllowed($db, $ip, $id)) {
         $remaining = Security::remainingLockoutSeconds($db, $ip, $id);
         $err = 'Terlalu banyak percobaan gagal. Silakan tunggu ' . Helper::humanDuration(max($remaining, 60)) . ' sebelum mencoba lagi.';

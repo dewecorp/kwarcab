@@ -9,6 +9,7 @@ if (!defined('ROOT')) {
     $APP = require dirname(__DIR__) . '/config/app.php';
     if (($APP['env'] ?? 'production') === 'production') { @ini_set('display_errors', '0'); @ini_set('log_errors', '1'); }
     Session::start();
+    Security::sendHeaders();
     try { $DB = Database::conn(); } catch (Throwable $e) { http_response_code(500); echo 'DB error. Cek .env / install.'; exit; }
     try { Auth::tryRemember($DB); } catch (Throwable) {}
 }

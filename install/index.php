@@ -7,12 +7,15 @@ if (!defined('ROOT')) {
     foreach (['Database','Session','Security','Validator','Helper','Auth','Router'] as $__c) require_once dirname(__DIR__) . "/core/{$__c}.php";
     $APP = require dirname(__DIR__) . '/config/app.php';
     Session::start();
+    Security::sendHeaders();
 }
 // Installer 6 langkah: config -> test -> tables -> admin -> site -> finish
 $step = (int)($_GET['s'] ?? 1);
 $step = max(1, min(6, $step));
 $lock = ROOT . '/install/lock.php';
-if (is_file($lock)) { http_response_code(403); echo 'Installer terkunci. Hapus install/lock.php lewat file manager server jika benar-benar ingin instal ulang.'; exit; }
+$installed = is_file(ROOT . '/.env');
+$owner = !empty($_SESSION['install_owner']);
+if (is_file($lock) || ($installed && !$owner)) { http_response_code(403); echo 'Installer terkunci. Hapus install/lock.php (dan .env) lewat file manager server jika benar-benar ingin instal ulang.'; exit; }
 $err = ''; $msg = '';
 $isPost = $_SERVER['REQUEST_METHOD'] === 'POST';
 $csrfOk = Security::verifyCsrf($_POST['csrf'] ?? null);
@@ -32,6 +35,7 @@ if ($err === '' && $isPost && $step === 2) {
         $err = 'APP_URL harus diawali http:// atau https://.';
     } else {
         $env = "DB_HOST=" . $host . "\nDB_NAME=" . $name . "\nDB_USER=" . $user . "\nDB_PASS=" . $pass . "\nAPP_URL=" . $url . "\nAPP_NAME=\"" . $app . "\"\nAPP_ENV=production\n";
+        $_SESSION['install_owner'] = true;
         if (@file_put_contents(ROOT . '/.env', $env) === false) {
             $err = 'Gagal menulis .env. Periksa izin tulis folder aplikasi.';
         } else {

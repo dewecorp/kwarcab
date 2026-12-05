@@ -6,6 +6,7 @@ foreach (['Database','Session','Security','Validator','Helper','Auth','Router'] 
 $APP = require __DIR__ . '/config/app.php';
 if (($APP['env'] ?? 'production') === 'production') { @ini_set('display_errors', '0'); @ini_set('log_errors', '1'); }
 Session::start();
+Security::sendHeaders();
 $__base = rtrim(parse_url(BASE_URL, PHP_URL_PATH) ?: '', '/');
 $__ru = parse_url($_SERVER['REQUEST_URI'] ?? '/', PHP_URL_PATH) ?: '/';
 if ($__base !== '' && $__ru === $__base . '/') { $qs = $_SERVER['QUERY_STRING'] ?? ''; header('Location: ' . $__base . ($qs !== '' ? '?' . $qs : ''), true, 301); exit; }

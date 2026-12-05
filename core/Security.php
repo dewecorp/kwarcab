@@ -12,6 +12,17 @@ final class Security {
         return is_string($t) && hash_equals($_SESSION['csrf'] ?? '', $t);
     }
     /**
+     * Header keamanan respons. Dipanggil sekali di bootstrap utama.
+     */
+    public static function sendHeaders(): void {
+        if (headers_sent()) return;
+        header('X-Content-Type-Options: nosniff');
+        header('X-Frame-Options: SAMEORIGIN');
+        header('Referrer-Policy: strict-origin-when-cross-origin');
+        header('Permissions-Policy: geolocation=(), microphone=(), camera=()');
+        header('Cross-Origin-Opener-Policy: same-origin');
+    }
+    /**
      * Anti brute-force dengan lockout eksponensial.
      * Maksimal 5 percobaan gagal dalam jendela lockout.
      * Setiap kelipatan 5 gagal, durasi lockout naik: 1, 5, 15, 60 menit (maks).

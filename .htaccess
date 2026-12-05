@@ -3,8 +3,19 @@ DirectorySlash Off
 RewriteEngine On
 RewriteOptions AllowNoSlash
 
+# Header keamanan dasar (X-Content-Type-Options dll. dikirim dari PHP).
+<IfModule mod_headers.c>
+  Header always set Strict-Transport-Security "max-age=31536000" env=HTTPS
+</IfModule>
+
 # Blokir akses ke metadata repo dan file dotenv.
 RewriteRule (^|/)\.(git|svn|hg|bzr|env)(/|$) - [F,L,NC]
+
+# Tolak probe/scanner yang umum dipakai bot penyerang.
+RewriteRule ^(wp-admin|wp-content|wp-includes|wp-json|wp-login\.php|wp-config\.php|xmlrpc\.php|phpmyadmin|pma|myadmin|adminer|vendor|shell|filemanager)(/|$) - [F,L,NC]
+
+# Jangan izinkan akses web langsung ke kode internal dan data.
+RewriteRule ^(config|core|database|storage|templates|pages)(/|$) - [F,L,NC]
 
 # hapus trailing slash (kecuali root)
 RewriteCond %{REQUEST_FILENAME} !-d
