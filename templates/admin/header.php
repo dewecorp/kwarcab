@@ -24,8 +24,7 @@
 .cselect.open .cselect-btn,.cselect-btn:focus{border-color:var(--school-primary)!important;box-shadow:0 0 0 3px color-mix(in srgb,var(--school-primary),transparent 82%),0 4px 14px color-mix(in srgb,var(--school-primary),transparent 88%)!important}
 .cselect-opt:hover{background:color-mix(in srgb,var(--school-primary),white 90%)!important}
 input:not([type="checkbox"]):not([type="radio"]):not([type="file"]):focus,select:focus,textarea:focus,input:focus-visible,select:focus-visible,textarea:focus-visible{border-color:var(--school-primary)!important;box-shadow:0 0 0 3px color-mix(in srgb,var(--school-primary),transparent 82%),0 4px 14px color-mix(in srgb,var(--school-primary),transparent 88%)!important}
-.tox .tox-tbtn:hover,.tox .tox-tbtn:focus,.tox .tox-tbtn--enabled,.tox .tox-tbtn--enabled svg{color:var(--school-primary)!important}
-.tox .tox-tbtn--enabled,.tox .tox-tbtn--enabled:hover{background:color-mix(in srgb,var(--school-primary),white 85%)!important}
+.tox .tox-tbtn:hover,.tox .tox-tbtn:focus{color:var(--school-primary)!important}
 html,body,input,select,textarea,button{font-family:var(--font-body)!important}
 h1,h2,h3{font-family:var(--font-body)!important;letter-spacing:-.02em}
 .font-mono,code,kbd,pre{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace!important}
@@ -74,8 +73,9 @@ main input,main select,main textarea{max-width:100%;min-width:0}
 .tox .tox-tbtn:hover{background:#e2e8f0!important}
 .tox .tox-tbtn:hover,.tox .tox-tbtn:focus{color:#047857!important}
 .tox .tox-tbtn:hover svg,.tox .tox-tbtn:focus svg{color:#047857!important}
-.tox .tox-tbtn--enabled,.tox .tox-tbtn--enabled:hover{background:#d1fae5!important}
-.tox .tox-tbtn--enabled,.tox .tox-tbtn--enabled svg{color:#047857!important}
+.tox .tox-tbtn--enabled,.tox .tox-tbtn--enabled:hover{background:var(--school-primary)!important;color:#fff!important;box-shadow:0 2px 8px color-mix(in srgb,var(--school-primary),transparent 55%)!important}
+.tox .tox-tbtn--enabled svg,.tox .tox-tbtn--enabled:hover svg{color:#fff!important}
+.tox .tox-tbtn--enabled svg path,.tox .tox-tbtn--enabled:hover svg path{fill:#fff!important;stroke:none!important}
 .tox .tox-tbtn:disabled,.tox .tox-tbtn:disabled svg{color:#64748b!important;opacity:.85!important}
 .tox .tox-tbtn--select{width:auto!important;min-width:62px!important;padding:0 5px!important;font-size:11px!important}
 .tox .tox-tbtn__select-label{color:#0f172a!important;font-weight:600!important}
