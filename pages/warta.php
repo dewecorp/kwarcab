@@ -47,7 +47,7 @@ $heroActions='<a href="'.Helper::url('indeks-warta').'" class="inline-flex items
 require ROOT.'/templates/frontend/page-hero.php'; ?>
 <form method="get" action="<?= Helper::url('warta') ?>" class="mt-6 flex flex-wrap gap-2">
 <?php if($active): ?><input type="hidden" name="kategori" value="<?= Helper::e($active['slug']) ?>"><?php endif; ?>
-<div class="relative flex-1 min-w-[220px]"><i class="fa fa-search absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400 text-sm"></i><input name="q" value="<?= Helper::e($q) ?>" placeholder="Cari berita..." autocomplete="off" class="w-full border border-slate-200 dark:border-slate-700 rounded-xl pl-10 pr-3 py-2.5 text-sm bg-white dark:bg-slate-800 shadow-sm focus:ring-2 focus:ring-emerald-500 focus:outline-none"></div>
+<div class="relative flex-1 min-w-[220px]"><i class="fa fa-search absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400 text-sm"></i><input name="q" value="<?= Helper::e($q) ?>" placeholder="Cari warta..." autocomplete="off" class="w-full border border-slate-200 dark:border-slate-700 rounded-xl pl-10 pr-3 py-2.5 text-sm bg-white dark:bg-slate-800 shadow-sm focus:ring-2 focus:ring-emerald-500 focus:outline-none"></div>
 <button class="bg-emerald-600 hover:bg-emerald-500 text-white px-5 py-2.5 rounded-xl text-sm font-bold"><i class="fa fa-search mr-1"></i>Cari</button>
 <?php if($q!==''): ?><a href="<?= Helper::e(Helper::url('warta'.($active?'?kategori='.$active['slug']:''))) ?>" class="px-4 py-2.5 border border-slate-200 dark:border-slate-700 rounded-xl text-sm text-slate-600 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-700">Reset</a><?php endif; ?>
 </form>
