@@ -666,7 +666,7 @@ $presColorOpts = [
 <div data-f="cd"<?= ($curType==='countdown')?'':' style="display:none"' ?> class="grid gap-2 border rounded-xl p-2.5 bg-violet-50">
 <p class="text-xs font-bold"><i class="fa fa-clock mr-1 text-violet-600"></i>Countdown</p>
 <label class="grid gap-1 text-xs">Waktu target<input type="datetime-local" name="cd_target" value="<?= Helper::e($cdTarget) ?>" class="border rounded-lg p-2 bg-white"></label>
-<label class="grid gap-1 text-xs">Teks info (badge)<input name="cd_info" value="<?= Helper::e($cdInfo) ?>" placeholder="cth: PPDB 2026" class="border rounded-lg p-2 bg-white"></label>
+<label class="grid gap-1 text-xs">Teks info (badge)<input name="cd_info" value="<?= Helper::e($cdInfo) ?>" placeholder="cth: Jambore 2026" class="border rounded-lg p-2 bg-white"></label>
 <label class="grid gap-1 text-xs">Pesan saat selesai<input name="cd_msg" value="<?= Helper::e($cdEndMsg) ?>" placeholder="Acara telah dimulai!" class="border rounded-lg p-2 bg-white"></label>
 <label class="flex gap-2 items-center text-xs"><input type="checkbox" name="cd_hide_zero" value="1" <?= $cdHideZero==='1'||$cdHideZero===1?'checked':'' ?>> Sembunyikan angka nol</label>
 <label class="grid gap-1 text-xs">Gaya countdown<select name="cd_style" class="border rounded-lg p-2 bg-white"><option value="glass" <?= $cdStyle==='glass'?'selected':'' ?>>Kaca — blur + progress</option><option value="dark" <?= $cdStyle==='dark'?'selected':'' ?>>Gelap</option><option value="light" <?= $cdStyle==='light'?'selected':'' ?>>Terang</option><option value="pill" <?= $cdStyle==='pill'?'selected':'' ?>>Pill — kapsul besar</option></select></label>

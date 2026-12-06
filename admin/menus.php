@@ -148,7 +148,7 @@ require ROOT.'/templates/admin/header.php'; ?>
 <div class="bg-white rounded-2xl border p-3 text-sm">
 <p class="text-xs font-bold uppercase text-slate-400 mb-2"><i class="fa fa-link mr-1"></i>Tautan Khusus</p>
 <form method="post" data-loading class="grid gap-1.5"><?= Security::csrfField() ?><input type="hidden" name="act" value="item"><input type="hidden" name="menu_id" value="<?= $mid ?>">
-<input name="label" required placeholder="Label (mis. PPDB / Akademik)" class="border rounded-lg p-2">
+<input name="label" required placeholder="Label (mis. Kegiatan / Profil)" class="border rounded-lg p-2">
 <label class="grid gap-0.5 text-xs font-bold">Jenis Menu<select name="kind" id="addKind" class="border rounded-lg p-2 font-normal"><option value="link">Tautan biasa</option><option value="mega">Mega Menu</option></select></label>
 <span id="addUrlWrap" class="grid gap-1.5"><input name="url" placeholder="/pendaftaran atau https://contoh.or.id" class="border rounded-lg p-2 font-mono text-xs">
 <label class="flex gap-1.5 items-center text-xs"><input type="checkbox" name="new_tab" value="1"> Buka tab baru (web luar)</label></span>

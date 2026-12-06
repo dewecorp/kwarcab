@@ -214,7 +214,7 @@ function docModalHtml(item){
   return `<div class="grid gap-3 text-left text-sm" id="docModalBody">
     <input type="hidden" id="swalDocId" value="${item.id}">
     <input type="hidden" id="swalDocType" value="${item.doc_type||'file'}">
-    <label class="grid gap-1 font-semibold">Nama dokumen<input id="swalTitle" value="${item.title.replace(/"/g,'&quot;')}" placeholder="Pedoman Akademik 2026" class="border rounded-lg p-2 font-normal"></label>
+    <label class="grid gap-1 font-semibold">Nama dokumen<input id="swalTitle" value="${item.title.replace(/"/g,'&quot;')}" placeholder="Buku Panduan Pramuka 2026" class="border rounded-lg p-2 font-normal"></label>
     <div class="grid gap-1">
       <span class="font-semibold">Jenis dokumen</span>
       <div class="grid grid-cols-2 gap-2 p-1 bg-slate-100 rounded-xl">
