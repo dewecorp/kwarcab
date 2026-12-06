@@ -160,26 +160,34 @@ $w=[]; $pr=[];
 if($q){ $w[]="title LIKE ?"; $pr[]="%$q%"; }
 if($ftype){ $w[]="doc_type=?"; $pr[]=$ftype; }
 $where=$w?('WHERE '.implode(' AND ',$w)):'';
-$st=$db->prepare("SELECT * FROM downloads $where ORDER BY created_at DESC"); $st->execute($pr); $rows=$st->fetchAll();
+$perOpts=[10,25,50,100];
+$perPage=(int)($_GET['per']??25); if(!in_array($perPage,$perOpts,true))$perPage=25;
+$pageNo=max(1,(int)($_GET['page']??1));
+$cntSt=$db->prepare("SELECT COUNT(*) FROM downloads $where"); $cntSt->execute($pr); $total=(int)$cntSt->fetchColumn();
+$pages=max(1,(int)ceil($total/$perPage)); if($pageNo>$pages)$pageNo=$pages; $offset=($pageNo-1)*$perPage;
+$st=$db->prepare("SELECT * FROM downloads $where ORDER BY created_at DESC LIMIT $perPage OFFSET $offset"); $st->execute($pr); $rows=$st->fetchAll();
+$dlQs=[]; if($q!=='')$dlQs['q']=$q; if($ftype!=='')$dlQs['type']=$ftype; $dlQs['per']=$perPage;
+$dlPageUrl=fn(int $p):string=>Helper::url('admin/downloads').'?'.http_build_query(array_merge($dlQs,['page'=>$p]));
 function fmtSize(int $b):string{ if($b<1024)return $b.' B'; if($b<1024*1024)return round($b/1024,1).' KB'; return round($b/(1024*1024),1).' MB'; }
 require ROOT.'/templates/admin/header.php'; ?>
 <h1 class="text-xl font-extrabold mb-4"><i class="fa fa-file-arrow-down text-emerald-600 mr-1"></i>Media Unduh</h1>
 <section class="bg-white rounded-2xl border p-4 grid gap-3">
 <div class="flex flex-wrap items-center gap-2">
-<form method="get" id="filterForm" class="flex gap-2 flex-1"><input name="q" id="filterQ" value="<?= Helper::e($q) ?>" placeholder="Cari dokumen..." class="border rounded-lg p-2 text-sm flex-1"><select name="type" id="filterType" class="border rounded-lg p-2 text-sm"><option value="">Semua</option><option value="file" <?= $ftype==='file'?'selected':'' ?>>File</option><option value="link" <?= $ftype==='link'?'selected':'' ?>>Tautan</option></select><a href="<?= Helper::url('admin/downloads') ?>" class="px-3 py-2 border rounded-lg text-sm">Reset</a></form>
+<form method="get" id="filterForm" class="flex gap-2 flex-1"><input name="q" id="filterQ" value="<?= Helper::e($q) ?>" placeholder="Cari dokumen..." class="border rounded-lg p-2 text-sm flex-1"><select name="type" id="filterType" class="border rounded-lg p-2 text-sm"><option value="">Semua</option><option value="file" <?= $ftype==='file'?'selected':'' ?>>File</option><option value="link" <?= $ftype==='link'?'selected':'' ?>>Tautan</option></select><select name="per" id="perPage" class="border rounded-lg p-2 text-sm" title="Tampilkan per halaman"><?php foreach($perOpts as $opt): ?><option value="<?= $opt ?>" <?= $perPage===$opt?'selected':'' ?>><?= $opt ?> / hal</option><?php endforeach; ?></select><a href="<?= Helper::url('admin/downloads') ?>" class="px-3 py-2 border rounded-lg text-sm">Reset</a></form>
 <button type="button" id="btnImportDoc" class="bg-sky-600 hover:bg-sky-500 text-white px-4 py-2 rounded-xl text-sm font-bold"><i class="fa fa-file-import mr-1"></i>Impor</button>
 <button type="button" id="btnAddDoc" class="bg-emerald-600 hover:bg-emerald-500 text-white px-4 py-2 rounded-xl text-sm font-bold"><i class="fa fa-plus mr-1"></i>Tambah Dokumen</button>
 </div>
 <form method="post" id="bulkForm" class="hidden"><?= Security::csrfField() ?><input type="hidden" name="act" value="bulk_delete"></form>
 <div class="flex flex-wrap items-center gap-2 text-sm">
-<span class="text-xs font-bold px-2.5 py-1 rounded-full bg-emerald-100 text-emerald-700"><i class="fa fa-file-lines mr-1"></i><?= count($rows) ?> dokumen</span>
+<span class="text-xs font-bold px-2.5 py-1 rounded-full bg-emerald-100 text-emerald-700"><i class="fa fa-file-lines mr-1"></i><?= number_format($total,0,',','.') ?> dokumen</span>
+<span class="text-xs text-slate-400">Menampilkan <?= $total?($offset+1):0 ?>–<?= $offset+count($rows) ?> dari <?= number_format($total,0,',','.') ?></span>
 <span id="selCount" class="text-xs text-slate-400">0 dipilih</span>
 <button type="button" id="btnBulk" class="ml-auto text-xs font-bold text-red-600 border border-red-200 rounded-lg px-3 py-1.5 hover:bg-red-50"><i class="fa fa-trash mr-1"></i>Hapus Terpilih</button>
 </div>
 <div class="overflow-x-auto">
 <table class="w-full text-sm text-left">
 <thead class="bg-slate-50 text-xs uppercase text-slate-500"><tr><th class="p-3 w-10"><input type="checkbox" id="checkAll"></th><th class="p-3">No</th><th class="p-3">Nama Dokumen</th><th class="p-3">Ukuran</th><th class="p-3">Tanggal</th><th class="p-3">Aksi</th></tr></thead>
-<tbody class="divide-y"><?php if(!$rows): ?><tr><td colspan="6" class="p-6 text-center text-slate-500">Belum ada dokumen.</td></tr><?php else: $no=0; foreach($rows as $r): $no++; ?>
+<tbody class="divide-y"><?php if(!$rows): ?><tr><td colspan="6" class="p-6 text-center text-slate-500">Belum ada dokumen.</td></tr><?php else: $no=$offset; foreach($rows as $r): $no++; ?>
 <tr class="hover:bg-slate-50">
 <td class="p-3"><input type="checkbox" form="bulkForm" name="ids[]" value="<?= (int)$r['id'] ?>" class="rowcheck"></td>
 <td class="p-3"><?= $no ?></td>
@@ -203,6 +211,15 @@ $previewUrl = $isPdf ? Helper::url('media-unduh/preview?file=' . urlencode($r['f
 <?php endforeach; endif; ?></tbody>
 </table>
 </div>
+<?php if($pages>1): $winStart=max(1,$pageNo-2); $winEnd=min($pages,$pageNo+2); $pgBtn='inline-flex items-center justify-center min-w-9 h-9 px-3 rounded-lg border text-sm'; ?>
+<nav class="flex flex-wrap items-center justify-center gap-1" aria-label="Pagination">
+<?php if($pageNo>1): ?><a href="<?= Helper::e($dlPageUrl($pageNo-1)) ?>" class="<?= $pgBtn ?> bg-white text-slate-700 border-slate-200 hover:bg-emerald-50 dark:bg-slate-800 dark:text-slate-100 dark:border-slate-700" title="Sebelumnya"><i class="fa fa-chevron-left text-xs"></i></a><?php endif; ?>
+<?php if($winStart>1): ?><a href="<?= Helper::e($dlPageUrl(1)) ?>" class="<?= $pgBtn ?> bg-white text-slate-700 border-slate-200 hover:bg-emerald-50 dark:bg-slate-800 dark:text-slate-100 dark:border-slate-700">1</a><?= $winStart>2?'<span class="px-1 text-slate-400">…</span>':'' ?><?php endif; ?>
+<?php for($p=$winStart;$p<=$winEnd;$p++): ?><?= $p===$pageNo?'<span class="'.$pgBtn.' bg-emerald-600 text-white border-emerald-600 font-bold">'.$p.'</span>':'<a href="'.Helper::e($dlPageUrl($p)).'" class="'.$pgBtn.' bg-white text-slate-700 border-slate-200 hover:bg-emerald-50 dark:bg-slate-800 dark:text-slate-100 dark:border-slate-700">'.$p.'</a>' ?><?php endfor; ?>
+<?php if($winEnd<$pages): ?><?= $winEnd<$pages-1?'<span class="px-1 text-slate-400">…</span>':'' ?><a href="<?= Helper::e($dlPageUrl($pages)) ?>" class="<?= $pgBtn ?> bg-white text-slate-700 border-slate-200 hover:bg-emerald-50 dark:bg-slate-800 dark:text-slate-100 dark:border-slate-700"><?= $pages ?></a><?php endif; ?>
+<?php if($pageNo<$pages): ?><a href="<?= Helper::e($dlPageUrl($pageNo+1)) ?>" class="<?= $pgBtn ?> bg-white text-slate-700 border-slate-200 hover:bg-emerald-50 dark:bg-slate-800 dark:text-slate-100 dark:border-slate-700" title="Berikutnya"><i class="fa fa-chevron-right text-xs"></i></a><?php endif; ?>
+</nav>
+<?php endif; ?>
 <div class="flex items-center gap-2 text-sm"><span class="text-xs text-slate-400"><i class="fa fa-circle-info mr-1"></i>Halaman publik: <code class="bg-slate-100 px-1 rounded">/media-unduh</code></span></div>
 </section>
 <form method="post" enctype="multipart/form-data" id="docModalForm" class="hidden"><?= Security::csrfField() ?><input type="hidden" name="act" value="save"><input type="hidden" name="id" id="modalDocId" value="0"></form>
@@ -262,6 +279,7 @@ function saveDoc(){
   let t=null;
   f.querySelector('#filterQ')?.addEventListener('input',()=>{clearTimeout(t);t=setTimeout(()=>f.submit(),500)});
   f.querySelector('#filterType')?.addEventListener('change',()=>f.submit());
+  f.querySelector('#perPage')?.addEventListener('change',()=>f.submit());
 })();
 document.getElementById('btnImportDoc')?.addEventListener('click',()=>{
   const tpl = 'data:text/csv;charset=utf-8,'+encodeURIComponent('Nama Dokumen,URL Tautan\nPanduan Pramuka,https://drive.google.com/file/d/FILE_ID/preview\nSK Kwarcab,https://contoh.com/dokumen.pdf');

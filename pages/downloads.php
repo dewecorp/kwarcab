@@ -26,9 +26,9 @@ require ROOT.'/templates/frontend/page-hero.php'; ?>
   f.querySelector('#dlFilterQ')?.addEventListener('input',()=>{clearTimeout(t);t=setTimeout(()=>f.submit(),500)});
 })();
 </script>
-<div class="overflow-x-auto">
+<div class="max-h-[68vh] overflow-auto">
 <table class="w-full text-sm text-left">
-<thead class="bg-slate-50 text-xs uppercase text-slate-500"><tr><th class="p-3">No</th><th class="p-3">Nama Dokumen</th><th class="p-3">Ukuran</th><th class="p-3">Tanggal</th><th class="p-3">Aksi</th></tr></thead>
+<thead class="bg-slate-50 text-xs uppercase text-slate-500 dark:bg-slate-800 dark:text-slate-300"><tr><th class="p-3 sticky top-0 z-10 bg-slate-50 dark:bg-slate-800">No</th><th class="p-3 sticky top-0 z-10 bg-slate-50 dark:bg-slate-800">Nama Dokumen</th><th class="p-3 sticky top-0 z-10 bg-slate-50 dark:bg-slate-800">Ukuran</th><th class="p-3 sticky top-0 z-10 bg-slate-50 dark:bg-slate-800">Tanggal</th><th class="p-3 sticky top-0 z-10 bg-slate-50 dark:bg-slate-800">Aksi</th></tr></thead>
 <tbody class="divide-y"><?php if(!$rows): ?><tr><td colspan="5" class="p-8 text-center text-slate-500">Belum ada dokumen unduhan.</td></tr><?php else: $no=0; foreach($rows as $r): $no++; ?>
 <tr class="hover:bg-slate-50 dark:hover:bg-slate-700/50">
 <td class="p-3"><?= $no ?></td>
