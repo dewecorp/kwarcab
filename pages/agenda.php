@@ -43,6 +43,7 @@ require ROOT.'/templates/frontend/page-hero.php';
 <div class="text-center"><p class="text-xl font-extrabold bg-slate-100 dark:bg-slate-700 rounded-lg px-2 py-1" data-cd="d">0</p><p class="text-[10px] text-slate-400 mt-0.5">Hari</p></div>
 <div class="text-center"><p class="text-xl font-extrabold bg-slate-100 dark:bg-slate-700 rounded-lg px-2 py-1" data-cd="h">0</p><p class="text-[10px] text-slate-400 mt-0.5">Jam</p></div>
 <div class="text-center"><p class="text-xl font-extrabold bg-slate-100 dark:bg-slate-700 rounded-lg px-2 py-1" data-cd="m">0</p><p class="text-[10px] text-slate-400 mt-0.5">Mnt</p></div>
+<div class="text-center"><p class="text-xl font-extrabold bg-slate-100 dark:bg-slate-700 rounded-lg px-2 py-1" data-cd="s">0</p><p class="text-[10px] text-slate-400 mt-0.5">Dtk</p></div>
 </div></div>
 </div>
 </div>
@@ -105,14 +106,17 @@ require ROOT.'/templates/frontend/page-hero.php';
     b.className='fbtn px-4 py-2.5 rounded-2xl bg-slate-900 dark:bg-white dark:text-slate-900 text-white shadow';run();
   })});
   document.querySelectorAll('[data-countdown]').forEach(function(box){
-    var t=new Date(box.dataset.countdown.replace(' ','T')).getTime();
+    var t=new Date(box.dataset.countdown.replace(' ','T')+'+07:00').getTime();
+    var elD=box.querySelector('[data-cd="d"]'),elH=box.querySelector('[data-cd="h"]'),elM=box.querySelector('[data-cd="m"]'),elS=box.querySelector('[data-cd="s"]');
     function tick(){
       var d=t-Date.now();if(d<0)d=0;
-      box.querySelector('[data-cd="d"]').textContent=Math.floor(d/864e5);
-      box.querySelector('[data-cd="h"]').textContent=Math.floor(d/36e5)%24;
-      box.querySelector('[data-cd="m"]').textContent=Math.floor(d/6e4)%60;
+      elD.textContent=Math.floor(d/864e5);
+      elH.textContent=Math.floor(d/36e5)%24;
+      elM.textContent=Math.floor(d/6e4)%60;
+      elS.textContent=Math.floor(d/1e3)%60;
     }
-    tick();setInterval(tick,30000);
+    tick();
+    var iv=setInterval(function(){ tick(); if(t-Date.now()<=0) clearInterval(iv); },1000);
   });
 })();
 </script>
