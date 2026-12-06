@@ -116,8 +116,9 @@ require ROOT.'/templates/admin/header.php';
 </div>
 <div class="bg-white rounded-2xl border overflow-hidden mt-3">
   <div class="px-4 py-3 font-bold border-b text-sm flex items-center gap-2"><i class="fa fa-signal text-emerald-500"></i>Pengunjung Online <span class="text-[11px] bg-emerald-100 text-emerald-700 px-2 py-0.5 rounded-full font-bold"><span class="inline-block w-2 h-2 rounded-full bg-emerald-500 mr-1 animate-pulse"></span><?= (int)$onlineNow ?> aktif</span><span class="text-xs font-normal text-slate-400">(5 menit terakhir)</span><a href="<?= Helper::url('admin/pengunjung') ?>" class="ml-auto text-[11px] text-emerald-600 font-bold">Detail <i class="fa fa-arrow-right ml-0.5 text-[10px]"></i></a></div>
-  <div class="overflow-x-auto"><table class="w-full text-sm min-w-[760px]">
-    <tr class="text-left text-slate-500 text-xs uppercase bg-slate-50"><th class="p-3">Terakhir Aktif</th><th class="p-3">IP</th><th class="p-3">Halaman</th><th class="p-3">Perangkat</th><th class="p-3">Browser</th><th class="p-3">OS</th><th class="p-3">Hits</th></tr>
+  <div class="max-h-[60vh] overflow-y-auto overflow-x-auto"><table class="w-full text-sm min-w-[760px]">
+    <thead class="sticky top-0 z-10 bg-slate-50 shadow-[0_1px_0_0_rgb(226,232,240)]"><tr class="text-left text-slate-500 text-xs uppercase"><th class="p-3">Terakhir Aktif</th><th class="p-3">IP</th><th class="p-3">Halaman</th><th class="p-3">Perangkat</th><th class="p-3">Browser</th><th class="p-3">OS</th><th class="p-3">Hits</th></tr></thead>
+    <tbody>
     <?php if(empty($onlineList)): ?><tr><td colspan="7" class="p-8 text-center text-slate-500">Tidak ada pengunjung online saat ini.</td></tr><?php endif; ?>
     <?php foreach(($onlineList??[]) as $o): ?>
     <tr class="border-t hover:bg-slate-50">
@@ -129,6 +130,7 @@ require ROOT.'/templates/admin/header.php';
       <td class="p-3 text-xs"><?= Helper::e($o['os']?:'-') ?></td>
       <td class="p-3 text-xs font-bold"><?= (int)$o['hits'] ?></td>
     </tr><?php endforeach; ?>
+    </tbody>
   </table></div>
 </div>
 <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
