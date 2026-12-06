@@ -2,6 +2,7 @@
 try{$db->exec("ALTER TABLE categories ADD COLUMN grid_style VARCHAR(30) NOT NULL DEFAULT 'cards-3' AFTER description");}catch(Throwable){}
 $cats=$db->query("SELECT c.*,COUNT(p.id) total FROM categories c LEFT JOIN posts p ON p.category_id=c.id AND p.status='published' AND p.deleted_at IS NULL GROUP BY c.id ORDER BY c.name")->fetchAll();
 $catSlug=trim($_GET['kategori']??'');$active=null;foreach($cats as $c)if($c['slug']===$catSlug)$active=$c;
+$q=trim((string)($_GET['q']??''));
 $baseWhere="p.status='published' AND p.deleted_at IS NULL";$metaTitle=($active?$active['name'].' - ':'').'Warta '.Database::setting('school_name','Kwarcab Jepara');$newsEmpty=Database::setting('news_empty_text','Belum ada warta pada kategori ini.');require ROOT.'/templates/frontend/header.php';
 function newsCard(array $p,string $extra=''):string{$cv=Helper::cover($p['featured_image']??'','warta-'.$p['slug'],800,520);return '<article class="group bg-white dark:bg-slate-800 rounded-2xl border overflow-hidden card-hover reveal '.$extra.'"><a href="'.Helper::url('warta/'.$p['slug']).'" class="block overflow-hidden"><img src="'.Helper::e($cv).'" alt="'.Helper::e($p['title']).'" class="w-full h-48 object-cover group-hover:scale-105 transition duration-700" loading="lazy"></a><div class="p-4"><a href="'.Helper::url('warta?kategori='.($p['cat_slug']??'')).'" class="text-[10px] uppercase tracking-wider font-bold text-emerald-600">'.Helper::e($p['cat']??'Warta').'</a><h3 class="news-card-title font-extrabold text-lg leading-snug mt-1.5"><a href="'.Helper::url('warta/'.$p['slug']).'">'.Helper::e($p['title']).'</a></h3><p class="text-xs text-slate-400 mt-2">'.Helper::tgl($p['published_at']??$p['created_at']).' &bull; '.number_format((int)$p['views']).' dibaca</p><p class="news-card-excerpt text-sm text-slate-500 mt-2 line-clamp-2">'.Helper::e(Helper::excerpt($p['excerpt']?:$p['content'],100)).'</p></div></article>';}
 function newsOverlayCard(array $p):string{$cv=Helper::cover($p['featured_image']??'','warta-'.$p['slug'],800,600);return '<a href="'.Helper::url('warta/'.$p['slug']).'" class="relative rounded-3xl overflow-hidden h-64 card-hover group block"><img src="'.Helper::e($cv).'" alt="'.Helper::e($p['title']).'" class="absolute inset-0 w-full h-full object-cover group-hover:scale-105 transition duration-500" loading="lazy"><span class="absolute inset-0 bg-gradient-to-t from-slate-950/90 via-slate-900/20 to-transparent"></span><span class="absolute bottom-0 p-4 block"><span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-white/20 text-white backdrop-blur">'.Helper::e($p['cat']??'Warta').'</span><span class="block font-bold text-white mt-1.5 line-clamp-2">'.Helper::e($p['title']).'</span><span class="block text-[11px] text-slate-300 mt-1">'.Helper::tgl($p['published_at']??$p['created_at']).'</span></span></a>';}
@@ -16,6 +17,12 @@ $widgetTypes=array_column($newsWidgets,'type');$widgetAgenda=[];
 if(in_array('agenda',$widgetTypes,true)){try{$widgetAgenda=$db->query("SELECT * FROM agenda WHERE status='published' AND event_date>=DATE_FORMAT(CURDATE(),'%Y-%m-01') AND event_date<=LAST_DAY(CURDATE()) ORDER BY event_date LIMIT 5")->fetchAll();}catch(Throwable){}}
 $blnFull=[1=>'Januari',2=>'Februari',3=>'Maret',4=>'April',5=>'Mei',6=>'Juni',7=>'Juli',8=>'Agustus',9=>'September',10=>'Oktober',11=>'November',12=>'Desember'];$blnNow=$blnFull[(int)date('n')];
 if($active){$posts=$fetch('p.category_id=?',[$active['id']],12);$grid=$active['grid_style']??'cards-3';}
+$searchPosts=[];
+if($q!==''){
+  $like='%'.$q.'%'; $sw='(p.title LIKE ? OR p.excerpt LIKE ? OR p.content LIKE ?)'; $sargs=[$like,$like,$like];
+  if($active){ $sw.=' AND p.category_id=?'; $sargs[]=$active['id']; }
+  $searchPosts=$fetch($sw,$sargs,60);
+}
 $newsSecs=[];try{foreach($db->query("SELECT * FROM homepage_sections WHERE page='warta' AND is_active=1 ORDER BY sort_order,id") as $r)$newsSecs[]=$r;}catch(Throwable){}
 $newsSlides=[];try{$nids=array_column($newsSecs,'id');if($nids){$in=implode(',',array_map('intval',$nids));foreach($db->query("SELECT * FROM section_slides WHERE section_id IN ($in) AND is_active=1 ORDER BY section_id,sort_order,id") as $sl)$newsSlides[$sl['section_id']][]=$sl;}}catch(Throwable){}
 $padMap=['sm'=>'py-6','md'=>'py-10','lg'=>'py-14','xl'=>'py-20'];
@@ -38,8 +45,24 @@ $heroTheme='theme';
 $heroStats=[['icon'=>'fa-calendar-day','label'=>Helper::pageDate('posts','published_at'),'solid'=>true],['icon'=>'fa-newspaper','label'=>count($featured).' sorotan','solid'=>false],['icon'=>'fa-tags','label'=>count($cats).' kategori','solid'=>false]];
 $heroActions='<a href="'.Helper::url('indeks-warta').'" class="inline-flex items-center gap-2 bg-white text-slate-900 px-4 py-2 rounded-xl font-bold"><i class="fa fa-layer-group text-sky-600"></i>Indeks Warta</a>';
 require ROOT.'/templates/frontend/page-hero.php'; ?>
-<div class="mt-6 grid lg:grid-cols-[minmax(0,1fr)_320px] gap-6 items-start"><div class="min-w-0 grid gap-6 content-start">
-<?php if($active): ?><?php if(!$posts):?><div class="rounded-3xl border bg-white p-14 text-center text-slate-500"><?=Helper::e($newsEmpty)?></div><?php else:echo newsGrid($posts,$grid);endif;?>
+<form method="get" action="<?= Helper::url('warta') ?>" class="mt-6 flex flex-wrap gap-2">
+<?php if($active): ?><input type="hidden" name="kategori" value="<?= Helper::e($active['slug']) ?>"><?php endif; ?>
+<div class="relative flex-1 min-w-[220px]"><i class="fa fa-search absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400 text-sm"></i><input name="q" value="<?= Helper::e($q) ?>" placeholder="Cari berita..." autocomplete="off" class="w-full border border-slate-200 dark:border-slate-700 rounded-xl pl-10 pr-3 py-2.5 text-sm bg-white dark:bg-slate-800 shadow-sm focus:ring-2 focus:ring-emerald-500 focus:outline-none"></div>
+<button class="bg-emerald-600 hover:bg-emerald-500 text-white px-5 py-2.5 rounded-xl text-sm font-bold"><i class="fa fa-search mr-1"></i>Cari</button>
+<?php if($q!==''): ?><a href="<?= Helper::e(Helper::url('warta'.($active?'?kategori='.$active['slug']:''))) ?>" class="px-4 py-2.5 border border-slate-200 dark:border-slate-700 rounded-xl text-sm text-slate-600 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-700">Reset</a><?php endif; ?>
+</form>
+<div class="mt-4 grid lg:grid-cols-[minmax(0,1fr)_320px] gap-6 items-start"><div class="min-w-0 grid gap-6 content-start">
+<?php if($q!==''): ?>
+<section>
+<div class="flex flex-wrap items-start justify-between gap-3 mb-5">
+<div><h2 class="text-xl md:text-2xl font-extrabold">Hasil pencarian &ldquo;<?= Helper::e($q) ?>&rdquo;</h2><p class="text-sm text-slate-500 mt-1"><?= count($searchPosts) ?> berita ditemukan<?= $active?' di '.Helper::e($active['name']):'' ?>.</p></div>
+<a href="<?= Helper::e(Helper::url('warta'.($active?'?kategori='.$active['slug']:''))) ?>" class="text-sm font-bold text-emerald-600"><i class="fa fa-xmark mr-1"></i>Hapus pencarian</a>
+</div>
+<?php if(!$searchPosts): ?>
+<div class="rounded-3xl border bg-white dark:bg-slate-800 p-12 text-center text-slate-500"><i class="fa fa-magnifying-glass text-3xl block mb-2 text-slate-300"></i><p class="font-bold text-slate-700 dark:text-slate-200">Tidak ada berita yang cocok</p><p class="text-sm mt-1">Coba kata kunci lain atau hapus pencarian.</p></div>
+<?php else: echo newsGrid($searchPosts,'cards-3'); endif; ?>
+</section>
+<?php elseif($active): ?><?php if(!$posts):?><div class="rounded-3xl border bg-white p-14 text-center text-slate-500"><?=Helper::e($newsEmpty)?></div><?php else:echo newsGrid($posts,$grid);endif;?>
 <?php elseif($newsSecs): foreach($newsSecs as $s): $type=$s['type']??'custom'; $lim=max(1,(int)($s['items_limit']??3)); $pad='py-6'; $fx=$s['effect']??'fade-up'; $fxCls=$fx==='none'?'fx-none':'fx fx-'.$fx; $secCfg=[]; try{ $bjS=json_decode((string)($s['buttons_json']??''),true); if(is_array($bjS)){ if(!empty($bjS['news_cat']))$secCfg['cat']=$bjS['news_cat']; if(!empty($bjS['car'])&&is_array($bjS['car']))$secCfg=array_merge($secCfg,$bjS['car']); } }catch(Throwable){} $secCat=!empty($secCfg['cat'])?(int)$secCfg['cat']:0;
 if($type==='hero'){ $t=$s['title']?:'Warta'; $st=$s['subtitle']??''; $heroImg=Helper::cover($s['image']??'','nhero-'.($s['section_key']??$t),1600,900); $imgFx=$s['img_fx']??'none'; $imgFxCls=in_array($imgFx,['kenburns','kenburns-rev','zoom-slow','pan-left','pan-right','fade-zoom','float'],true)?'imgfx imgfx-'.$imgFx:'fx-zoomimg'; ?>
 <section class="relative overflow-hidden rounded-[2rem] bg-slate-900 text-white <?= $fxCls ?> fx-hero min-h-[42vh] flex items-center"><img src="<?= Helper::e($heroImg) ?>" alt="<?= Helper::e($t) ?>" class="<?= $imgFxCls ?> absolute inset-0 w-full h-full object-cover" loading="lazy"><div class="absolute inset-0 bg-slate-900/55"></div><div class="relative max-w-7xl mx-auto px-4 py-16 w-full <?= $nAl($s['align']??'left') ?>"><h2 class="text-3xl md:text-5xl font-extrabold max-w-3xl leading-tight"><?= Helper::e($t) ?></h2><?php if($st): ?><p class="mt-3 text-slate-200 max-w-2xl"><?= Helper::e($st) ?></p><?php endif; ?><div class="mt-6"><?= $nSecBtns($s) ?></div></div></section><?php continue; } ?>
@@ -67,7 +90,7 @@ $bg=$bgMap[$s['bg']??'white']??''; $box=$boxMap[$s['style']??'default']??''; $is
 <?php elseif($type==='audio'): ?><audio controls preload="none" class="w-full" src="<?= Helper::e(trim((string)($s['content']??''))) ?>"></audio>
 <?php else: if(!empty($s['content'])): ?><div class="prose max-w-none"><?= $s['content'] ?></div><?php endif; $cb=$nSecBtns($s); if($cb): ?><div class="mt-3"><?= $cb ?></div><?php endif; endif; ?>
 </div></section><?php endforeach; endif; ?>
-<?php if(!$newsSecs && !$active): ?>
+<?php if(!$newsSecs && !$active && $q===''): ?>
 <div class="grid gap-6"><div class="min-w-0">
 <?php if(false): ?>
 <?php else: ?>
