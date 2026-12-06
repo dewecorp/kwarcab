@@ -13,7 +13,7 @@ $isDate=static function(string $d):bool{return (bool)preg_match('/^\d{4}-\d{2}-\
 $err='';
 if($sd===''||!$isDate($sd)){ $err='Tanggal mulai wajib diisi dengan format valid.'; }
 elseif($sd<$mStart||$sd>$mEnd){ $err='Agenda hanya bisa dijadwalkan pada bulan berjalan ('.date('m/Y').').'; }
-if($err===''){ if($ed==='')$ed=$sd; if(!$isDate($ed)){ $err='Tanggal selesai tidak valid.'; } elseif($ed<$sd){ $err='Tanggal selesai tidak boleh sebelum tanggal mulai.'; } elseif($ed<$mStart||$ed>$mEnd){ $err='Tanggal selesai harus berada di bulan berjalan ('.date('m/Y').').'; } }
+if($err===''){ if($ed==='')$ed=$sd; if(!$isDate($ed)){ $err='Tanggal selesai tidak valid.'; } elseif($ed<$sd){ $err='Tanggal selesai tidak boleh sebelum tanggal mulai.'; } }
 if($err!==''){ Session::flash('err',$err); } else {
 $loc=trim($_POST['location']??'');
 if(!empty($_POST['id'])){ $db->prepare("UPDATE agenda SET title=?,event_date=?,end_date=?,start_time=?,end_time=?,location=?,description=?,status=? WHERE id=?")->execute([$t,$sd,$ed,$_POST['start_time']??'',$_POST['end_time']??'',$_POST['location']??'',$_POST['description']??'',$_POST['status']??'published',(int)$_POST['id']]); Auth::log($db,'update','agenda',"Ubah agenda $t ($sd)".($loc?" di $loc":'')); } else { $db->prepare("INSERT INTO agenda(title,event_date,end_date,start_time,end_time,location,description,status) VALUES(?,?,?,?,?,?,?,?)")->execute([$t,$sd,$ed,$_POST['start_time']??'',$_POST['end_time']??'',$_POST['location']??'',$_POST['description']??'',$_POST['status']??'published']); Auth::log($db,'create','agenda',"Tambah agenda $t ($sd)".($loc?" di $loc":'')); }
@@ -61,8 +61,8 @@ require ROOT.'/templates/admin/header.php'; ?>
 <input type="hidden" name="id" id="f_id" value="0">
 <label class="grid gap-1 font-semibold">Judul<input name="title" id="f_title" required placeholder="Rapat Kerja Cabang" class="border rounded-lg p-2 font-normal"></label>
 <label class="grid gap-1 font-semibold">Tanggal Mulai<input type="date" name="event_date" id="f_date" required min="<?= date('Y-m-01') ?>" max="<?= date('Y-m-t') ?>" class="border rounded-lg p-2 font-normal"></label>
-<label class="grid gap-1 font-semibold">Tanggal Selesai<input type="date" name="end_date" id="f_end_date" min="<?= date('Y-m-01') ?>" max="<?= date('Y-m-t') ?>" class="border rounded-lg p-2 font-normal"></label>
-<p class="text-[11px] text-slate-500 -mt-1"><i class="fa fa-circle-info mr-1 text-emerald-600"></i>Agenda hanya bisa dijadwalkan pada bulan berjalan (<?= date('m/Y') ?>). Agenda bulan lalu dihapus otomatis.</p>
+<label class="grid gap-1 font-semibold">Tanggal Selesai<input type="date" name="end_date" id="f_end_date" min="<?= date('Y-m-01') ?>" class="border rounded-lg p-2 font-normal"></label>
+<p class="text-[11px] text-slate-500 -mt-1"><i class="fa fa-circle-info mr-1 text-emerald-600"></i>Tanggal mulai hanya boleh bulan berjalan (<?= date('m/Y') ?>). Tanggal selesai boleh bulan berikutnya. Agenda yang sudah lewat bulan dihapus otomatis.</p>
 <label class="grid gap-1 font-semibold">Lokasi<input name="location" id="f_loc" placeholder="Aula Kwarcab" class="border rounded-lg p-2 font-normal"></label>
 <label class="grid gap-1 font-semibold">Deskripsi<textarea name="description" id="f_desc" rows="4" placeholder="Detail agenda..." class="border rounded-lg p-2 font-normal"></textarea></label>
 <label class="grid gap-1 font-semibold">Status<select name="status" id="f_status" class="border rounded-lg p-2 font-normal"><option value="published">published</option><option value="draft">draft</option></select></label>
