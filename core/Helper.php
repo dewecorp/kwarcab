@@ -181,6 +181,15 @@ final class Helper {
         $d = (int) floor($s / 86400);
         return $d . ' hari';
     }
+    public static function pruneOldAgenda(PDO $db): int {
+        try {
+            $st = $db->prepare("DELETE FROM agenda WHERE COALESCE(end_date, event_date) < ?");
+            $st->execute([date('Y-m-01')]);
+            return (int)$st->rowCount();
+        } catch (Throwable) {
+            return 0;
+        }
+    }
     public static function paginate(int $total, int $per, int $page, string $base): string {
         $pages = max(1, (int)ceil($total / $per));
         if ($pages < 2) return '';

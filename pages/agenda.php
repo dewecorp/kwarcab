@@ -1,4 +1,5 @@
 <?php
+Helper::pruneOldAgenda($db);
 $monthStart = date('Y-m-01');
 $all = $db->query("SELECT * FROM agenda WHERE status='published' AND event_date >= '$monthStart' ORDER BY event_date ASC LIMIT 100")->fetchAll();
 $today = date('Y-m-d');

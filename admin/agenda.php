@@ -1,4 +1,5 @@
 <?php declare(strict_types=1); $title='Agenda'; $edit=null;
+$prunedAgenda=Helper::pruneOldAgenda($db); if($prunedAgenda>0){ try{ Auth::log($db,'delete','agenda','Hapus otomatis '.$prunedAgenda.' agenda bulan lalu'); }catch(Throwable){} }
 if(isset($_GET['edit'])){ $s=$db->prepare("SELECT * FROM agenda WHERE id=?"); $s->execute([(int)$_GET['edit']]); $edit=$s->fetch(); }
 if($_SERVER['REQUEST_METHOD']==='POST'){ if(!Security::verifyCsrf($_POST['csrf']??null)){ Session::flash('err','CSRF tidak valid.'); header('Location: '.Helper::url('admin/agenda')); exit; }
 $act=$_POST['act']??'save';
@@ -6,10 +7,17 @@ if($act==='meta'){ foreach(['agenda_title','agenda_desc'] as $k){ if(!array_key_
 elseif($act==='bulk_delete'){ $ids=array_filter(array_map('intval',(array)($_POST['ids']??[]))); if(!$ids){ Session::flash('err','Pilih minimal 1 data.'); } else { $ph=implode(',',array_fill(0,count($ids),'?')); $st=$db->prepare("SELECT title FROM agenda WHERE id IN ($ph)"); $st->execute(array_values($ids)); $names=$st->fetchAll(PDO::FETCH_COLUMN); $db->prepare("DELETE FROM agenda WHERE id IN ($ph)")->execute(array_values($ids)); Auth::log($db,'delete','agenda','Hapus agenda: '.implode(', ',array_slice($names,0,3)).(count($names)>3?' (+'.(count($names)-3).' lain)':'')); Session::flash('ok',count($ids).' data dihapus.'); } }
 elseif($act==='delete'){ $eid=(int)$_POST['id']; $en=$db->prepare("SELECT title FROM agenda WHERE id=?"); $en->execute([$eid]); $ename=$en->fetchColumn()?:'agenda#'.$eid; $db->prepare("DELETE FROM agenda WHERE id=?")->execute([$eid]); Auth::log($db,'delete','agenda',"Hapus agenda $ename"); Session::flash('ok','Dihapus.'); }
 else{ $t=trim($_POST['title']??''); if($t===''){ Session::flash('err','Judul wajib.'); } else {
-$sd=$_POST['event_date']??date('Y-m-d'); $ed=trim($_POST['end_date']??''); if($ed===''||$ed<$sd)$ed=$sd;
+$sd=trim((string)($_POST['event_date']??'')); $ed=trim((string)($_POST['end_date']??''));
+$mStart=date('Y-m-01'); $mEnd=date('Y-m-t');
+$isDate=static function(string $d):bool{return (bool)preg_match('/^\d{4}-\d{2}-\d{2}$/',$d) && checkdate((int)substr($d,5,2),(int)substr($d,8,2),(int)substr($d,0,4));};
+$err='';
+if($sd===''||!$isDate($sd)){ $err='Tanggal mulai wajib diisi dengan format valid.'; }
+elseif($sd<$mStart||$sd>$mEnd){ $err='Agenda hanya bisa dijadwalkan pada bulan berjalan ('.date('m/Y').').'; }
+if($err===''){ if($ed==='')$ed=$sd; if(!$isDate($ed)){ $err='Tanggal selesai tidak valid.'; } elseif($ed<$sd){ $err='Tanggal selesai tidak boleh sebelum tanggal mulai.'; } elseif($ed<$mStart||$ed>$mEnd){ $err='Tanggal selesai harus berada di bulan berjalan ('.date('m/Y').').'; } }
+if($err!==''){ Session::flash('err',$err); } else {
 $loc=trim($_POST['location']??'');
 if(!empty($_POST['id'])){ $db->prepare("UPDATE agenda SET title=?,event_date=?,end_date=?,start_time=?,end_time=?,location=?,description=?,status=? WHERE id=?")->execute([$t,$sd,$ed,$_POST['start_time']??'',$_POST['end_time']??'',$_POST['location']??'',$_POST['description']??'',$_POST['status']??'published',(int)$_POST['id']]); Auth::log($db,'update','agenda',"Ubah agenda $t ($sd)".($loc?" di $loc":'')); } else { $db->prepare("INSERT INTO agenda(title,event_date,end_date,start_time,end_time,location,description,status) VALUES(?,?,?,?,?,?,?,?)")->execute([$t,$sd,$ed,$_POST['start_time']??'',$_POST['end_time']??'',$_POST['location']??'',$_POST['description']??'',$_POST['status']??'published']); Auth::log($db,'create','agenda',"Tambah agenda $t ($sd)".($loc?" di $loc":'')); }
-Session::flash('ok','Disimpan.'); } }
+Session::flash('ok','Disimpan.'); } } }
 header('Location: '.Helper::url('admin/agenda')); exit; }
 $rows=$db->query("SELECT * FROM agenda ORDER BY event_date DESC LIMIT 100")->fetchAll();
 $agSets=[]; foreach($db->query("SELECT `key`,`value` FROM settings WHERE `key` IN ('agenda_title','agenda_desc')") as $r) $agSets[$r['key']]=$r['value'];
@@ -52,8 +60,9 @@ require ROOT.'/templates/admin/header.php'; ?>
 <form method="post" data-loading class="p-4 grid gap-2.5 text-sm bg-white"><?= Security::csrfField() ?>
 <input type="hidden" name="id" id="f_id" value="0">
 <label class="grid gap-1 font-semibold">Judul<input name="title" id="f_title" required placeholder="Rapat Kerja Cabang" class="border rounded-lg p-2 font-normal"></label>
-<label class="grid gap-1 font-semibold">Tanggal Mulai<input type="date" name="event_date" id="f_date" class="border rounded-lg p-2 font-normal"></label>
-<label class="grid gap-1 font-semibold">Tanggal Selesai<input type="date" name="end_date" id="f_end_date" class="border rounded-lg p-2 font-normal"></label>
+<label class="grid gap-1 font-semibold">Tanggal Mulai<input type="date" name="event_date" id="f_date" required min="<?= date('Y-m-01') ?>" max="<?= date('Y-m-t') ?>" class="border rounded-lg p-2 font-normal"></label>
+<label class="grid gap-1 font-semibold">Tanggal Selesai<input type="date" name="end_date" id="f_end_date" min="<?= date('Y-m-01') ?>" max="<?= date('Y-m-t') ?>" class="border rounded-lg p-2 font-normal"></label>
+<p class="text-[11px] text-slate-500 -mt-1"><i class="fa fa-circle-info mr-1 text-emerald-600"></i>Agenda hanya bisa dijadwalkan pada bulan berjalan (<?= date('m/Y') ?>). Agenda bulan lalu dihapus otomatis.</p>
 <label class="grid gap-1 font-semibold">Lokasi<input name="location" id="f_loc" placeholder="Aula Kwarcab" class="border rounded-lg p-2 font-normal"></label>
 <label class="grid gap-1 font-semibold">Deskripsi<textarea name="description" id="f_desc" rows="4" placeholder="Detail agenda..." class="border rounded-lg p-2 font-normal"></textarea></label>
 <label class="grid gap-1 font-semibold">Status<select name="status" id="f_status" class="border rounded-lg p-2 font-normal"><option value="published">published</option><option value="draft">draft</option></select></label>
