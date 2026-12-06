@@ -89,7 +89,8 @@ $rawContent = (string)($p['content'] ?? '');
 if (trim((string)($p['author_name'] ?? '')) !== '') $rawContent = Security::sanitizeUserHtml($rawContent);
 $body = Helper::contentHtml($rawContent);
 $prefix = '<strong style="font-weight:800">' . Helper::e($webName) . '</strong> - ';
-// Normalisasi awal konten: buang paragraf kosong, spasi, dan <br> pembuka agar konten utama selalu menempel setelah nama web.
+// Normalisasi: nama web selalu menempel di awal paragraf konten pertama yang berisi teks,
+// termasuk saat konten dibungkus <div> bertingkat. Paragraf kosong / hanya media dilewati.
 $body = ltrim($body);
 $blankP = static function (string $html): bool {
     if (!preg_match('/^<p\b[^>]*>(.*?)<\/p>/is', $html, $mm)) return false;
@@ -103,15 +104,16 @@ while ($guard++ < 50 && $blankP($body)) {
     $body = ltrim($body);
 }
 $body = preg_replace('/^(?:<br\s*\/?>|&nbsp;|\s)+/i', '', $body) ?? $body;
-$lead = trim(html_entity_decode(strip_tags($body), ENT_QUOTES, 'UTF-8'));
-if ($lead !== '' && mb_stripos($lead, $webName) === 0) {
-    // Sudah diawali nama web, biarkan agar tidak dobel.
-} elseif (preg_match('/^<p\b[^>]*>/i', $body, $m, PREG_OFFSET_CAPTURE)) {
-    $pos = (int)$m[0][1] + strlen($m[0][0]);
-    $body = substr($body, 0, $pos) . $prefix . substr($body, $pos);
-} else {
-    $body = '<p>' . $prefix . '</p>' . $body;
-}
+$prefixed = false;
+$body = preg_replace_callback('/<p\b[^>]*>.*?<\/p>/is', static function (array $mm) use ($prefix, $webName, &$prefixed): string {
+    if ($prefixed) return $mm[0];
+    $txt = trim(str_replace(["\xC2\xA0", "\xE2\x80\x8B"], ' ', html_entity_decode(strip_tags($mm[0]), ENT_QUOTES, 'UTF-8')));
+    if ($txt === '') return $mm[0];
+    if (mb_stripos($txt, $webName) === 0) { $prefixed = true; return $mm[0]; }
+    $prefixed = true;
+    return preg_replace_callback('/^<p\b[^>]*>/i', static fn(array $x): string => $x[0] . $prefix, $mm[0], 1) ?? $mm[0];
+}, $body) ?? $body;
+if (!$prefixed) $body = '<p>' . $prefix . '</p>' . $body;
 $bacaJugaSrc = array_merge(!empty($related)?$related:[], !empty($latest)?$latest:[]);
 $seenBj=[]; $bjCand=[];
 foreach ($bacaJugaSrc as $bj) {
