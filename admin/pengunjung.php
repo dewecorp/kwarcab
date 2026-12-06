@@ -80,7 +80,6 @@ require ROOT.'/templates/admin/header.php'; ?>
 </div>
 
 <div class="grid lg:grid-cols-2 gap-4 mb-4">
-  <div class="grid gap-4">
   <div class="bg-white rounded-2xl border overflow-hidden">
     <div class="px-4 py-3 font-bold border-b text-sm"><i class="fa fa-fire text-orange-500 mr-1"></i>Halaman Terpopuler</div>
     <div class="divide-y"><?php if(!$topPages): ?><p class="p-4 text-sm text-slate-500">Belum ada data.</p><?php endif; foreach($topPages as $i=>$p): $pct=$tot>0?round($p['c']/max(1,array_sum(array_column($topPages,'c')))*100):0; ?>
@@ -88,23 +87,20 @@ require ROOT.'/templates/admin/header.php'; ?>
     <?php endforeach; ?></div>
   </div>
   <div class="bg-white rounded-2xl border overflow-hidden">
+    <div class="px-4 py-3 font-bold border-b text-sm"><i class="fa fa-globe text-sky-500 mr-1"></i>Browser</div>
+    <div class="p-4 grid gap-2"><?php $bSum=max(1,array_sum(array_column($browsers,'c'))); foreach($browsers as $b): $bp=round($b['c']/$bSum*100); ?><div><div class="flex justify-between text-xs mb-1"><span class="font-semibold"><?= Helper::e($b['browser']?:'Lainnya') ?></span><span class="text-slate-500"><?= number_format((int)$b['c'],0,',','.') ?> (<?= $bp ?>%)</span></div><div class="h-2 bg-slate-100 rounded-full overflow-hidden"><div class="h-full bg-emerald-500 rounded-full" style="width:<?= $bp ?>%"></div></div></div><?php endforeach; if(!$browsers): ?><p class="text-sm text-slate-500">Belum ada data.</p><?php endif; ?></div>
+  </div>
+  <div class="bg-white rounded-2xl border overflow-hidden">
     <div class="px-4 py-3 font-bold border-b text-sm"><i class="fa fa-newspaper text-emerald-600 mr-1"></i>Warta Terpopuler</div>
     <div class="divide-y"><?php if(!$topWarta): ?><p class="p-4 text-sm text-slate-500">Belum ada data warta.</p><?php endif; foreach($topWarta as $i=>$w): $wTitle=$w['title']?:basename($w['page']); ?>
       <div class="px-4 py-2.5 flex items-center gap-3 text-sm"><span class="w-6 h-6 rounded-full bg-emerald-100 text-emerald-700 grid place-items-center text-xs font-bold shrink-0"><?= $i+1 ?></span><span class="min-w-0 flex-1"><span class="block truncate font-medium"><?= Helper::e($wTitle) ?></span><span class="block text-[11px] text-slate-400 truncate"><?= Helper::e($w['page']) ?></span></span><span class="text-xs font-bold text-slate-500 shrink-0"><?= number_format((int)$w['c'],0,',','.') ?></span></div>
     <?php endforeach; ?></div>
   </div>
-  </div>
-  <div class="grid gap-4">
-    <div class="bg-white rounded-2xl border overflow-hidden">
-      <div class="px-4 py-3 font-bold border-b text-sm"><i class="fa fa-globe text-sky-500 mr-1"></i>Browser</div>
-      <div class="p-4 grid gap-2"><?php $bSum=max(1,array_sum(array_column($browsers,'c'))); foreach($browsers as $b): $bp=round($b['c']/$bSum*100); ?><div><div class="flex justify-between text-xs mb-1"><span class="font-semibold"><?= Helper::e($b['browser']?:'Lainnya') ?></span><span class="text-slate-500"><?= number_format((int)$b['c'],0,',','.') ?> (<?= $bp ?>%)</span></div><div class="h-2 bg-slate-100 rounded-full overflow-hidden"><div class="h-full bg-emerald-500 rounded-full" style="width:<?= $bp ?>%"></div></div></div><?php endforeach; if(!$browsers): ?><p class="text-sm text-slate-500">Belum ada data.</p><?php endif; ?></div>
-    </div>
-    <div class="bg-white rounded-2xl border overflow-hidden">
-      <div class="px-4 py-3 font-bold border-b text-sm"><i class="fa fa-mobile-screen text-violet-500 mr-1"></i>Perangkat & OS</div>
-      <div class="p-4 grid sm:grid-cols-2 gap-4 text-sm">
-        <div><p class="text-xs font-bold text-slate-400 uppercase mb-2">Perangkat</p><?php foreach($devices as $d): ?><div class="flex justify-between py-1 border-b border-slate-50 last:border-0"><span><?= Helper::e($d['device']?:'Lainnya') ?></span><b><?= number_format((int)$d['c'],0,',','.') ?></b></div><?php endforeach; if(!$devices): ?><p class="text-slate-500 text-xs">Belum ada data.</p><?php endif; ?></div>
-        <div><p class="text-xs font-bold text-slate-400 uppercase mb-2">OS</p><?php foreach($oses as $o): ?><div class="flex justify-between py-1 border-b border-slate-50 last:border-0"><span><?= Helper::e($o['os']?:'Lainnya') ?></span><b><?= number_format((int)$o['c'],0,',','.') ?></b></div><?php endforeach; if(!$oses): ?><p class="text-slate-500 text-xs">Belum ada data.</p><?php endif; ?></div>
-      </div>
+  <div class="bg-white rounded-2xl border overflow-hidden">
+    <div class="px-4 py-3 font-bold border-b text-sm"><i class="fa fa-mobile-screen text-violet-500 mr-1"></i>Perangkat &amp; OS</div>
+    <div class="p-4 grid sm:grid-cols-2 gap-4 text-sm">
+      <div><p class="text-xs font-bold text-slate-400 uppercase mb-2">Perangkat</p><?php foreach($devices as $d): ?><div class="flex justify-between py-1 border-b border-slate-50 last:border-0"><span><?= Helper::e($d['device']?:'Lainnya') ?></span><b><?= number_format((int)$d['c'],0,',','.') ?></b></div><?php endforeach; if(!$devices): ?><p class="text-slate-500 text-xs">Belum ada data.</p><?php endif; ?></div>
+      <div><p class="text-xs font-bold text-slate-400 uppercase mb-2">OS</p><?php foreach($oses as $o): ?><div class="flex justify-between py-1 border-b border-slate-50 last:border-0"><span><?= Helper::e($o['os']?:'Lainnya') ?></span><b><?= number_format((int)$o['c'],0,',','.') ?></b></div><?php endforeach; if(!$oses): ?><p class="text-slate-500 text-xs">Belum ada data.</p><?php endif; ?></div>
     </div>
   </div>
 </div>
