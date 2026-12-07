@@ -109,7 +109,25 @@ document.getElementById('widgetForm').addEventListener('submit',()=>{
   if(t==='links'){hd.disabled=false;hd.value=serializeLinks();}else hd.disabled=true;
   if(t==='image'){im.disabled=false;im.value=document.getElementById('f_old_src').value||'';}else im.disabled=true;
 });
-function buildLinkRow(label='',url='',blank=false){const list=document.getElementById('linksList');const div=document.createElement('div');div.className='grid gap-1.5 border rounded-xl p-2 bg-slate-50';div.innerHTML='<div class="flex gap-1.5 items-center"><input name="link_label[]" placeholder="Nama" value="'+label.replace(/"/g,'&quot;')+'" class="border rounded-lg p-1.5 flex-1 min-w-0 bg-white"><input name="link_url[]" value="'+url.replace(/"/g,'&quot;')+'" placeholder="/halaman atau https://..." class="border rounded-lg p-1.5 flex-1 min-w-0 font-mono text-xs bg-white"><button type="button" class="linkDel w-7 h-7 border rounded-lg grid place-items-center bg-white text-red-600 shrink-0" title="Hapus"><i class="fa fa-trash text-[10px]"></i></button></div><label class="flex gap-1.5 items-center text-[11px] font-normal text-slate-500"><input type="checkbox" name="link_blank[]" '+(blank?'checked':'')+'> Buka di tab baru</label>';list.appendChild(div);div.querySelector('.linkDel').addEventListener('click',()=>div.remove());}
+function buildLinkRow(label='',url='',blank=false){
+  const list=document.getElementById('linksList');
+  const div=document.createElement('div');
+  div.className='grid gap-1.5 border rounded-xl p-2 bg-slate-50';
+  div.innerHTML='<div class="flex gap-1.5 items-center">'
+    +'<div class="flex flex-col gap-0.5 shrink-0">'
+      +'<button type="button" class="linkUp w-7 h-6 border rounded-md grid place-items-center bg-white hover:text-emerald-600 hover:border-emerald-300" title="Naik"><i class="fa fa-chevron-up text-[10px]"></i></button>'
+      +'<button type="button" class="linkDown w-7 h-6 border rounded-md grid place-items-center bg-white hover:text-emerald-600 hover:border-emerald-300" title="Turun"><i class="fa fa-chevron-down text-[10px]"></i></button>'
+    +'</div>'
+    +'<input name="link_label[]" placeholder="Nama" value="'+label.replace(/"/g,'&quot;')+'" class="border rounded-lg p-1.5 flex-1 min-w-0 bg-white">'
+    +'<input name="link_url[]" value="'+url.replace(/"/g,'&quot;')+'" placeholder="/halaman atau https://..." class="border rounded-lg p-1.5 flex-1 min-w-0 font-mono text-xs bg-white">'
+    +'<button type="button" class="linkDel w-7 h-7 border rounded-lg grid place-items-center bg-white text-red-600 shrink-0" title="Hapus"><i class="fa fa-trash text-[10px]"></i></button>'
+  +'</div>'
+  +'<label class="flex gap-1.5 items-center text-[11px] font-normal text-slate-500 pl-9"><input type="checkbox" name="link_blank[]" '+(blank?'checked':'')+'> Buka di tab baru</label>';
+  list.appendChild(div);
+  div.querySelector('.linkDel').addEventListener('click',()=>div.remove());
+  div.querySelector('.linkUp').addEventListener('click',()=>{ const p=div.previousElementSibling; if(p) list.insertBefore(div,p); });
+  div.querySelector('.linkDown').addEventListener('click',()=>{ const n=div.nextElementSibling; if(n) list.insertBefore(n,div); });
+}
 function loadLinks(json){const list=document.getElementById('linksList');list.innerHTML='';let parsed=[];try{parsed=JSON.parse(json||'[]');}catch(_){if(json&&json.trim())parsed=json.split('\n').map(l=>{const p=l.split('|');return{label:p[0]||'',url:p[1]||'',target:p[2]||''};});}
 if(!parsed.length){buildLinkRow();return;}parsed.forEach((l,i)=>buildLinkRow(l.label||'',l.url||'',(l.target||'')==='_blank'||document.querySelectorAll('input[name="link_blank[]"]')[i]?.checked));}
 function serializeLinks(){const rows=document.querySelectorAll('#linksList > div');const data=[];rows.forEach(r=>{const l=r.querySelector('input[name="link_label[]"]')?.value||'';const u=r.querySelector('input[name="link_url[]"]')?.value||'';const b=r.querySelector('input[name="link_blank[]"]')?.checked;if(l||u)data.push({label:l,url:u,target:b?'_blank':'_self'});});return JSON.stringify(data);}
