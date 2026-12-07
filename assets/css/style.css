@@ -16,10 +16,12 @@ h1,h2,h3,h4{font-family:var(--font-body)!important;letter-spacing:-.02em;font-we
 .fx-hero .fx-zoomimg{animation:heroCinema 14s ease-out both}
 @keyframes heroCinema{from{transform:scale(1.08)}to{transform:scale(1)}}
 .hero-title, .fx-hero h1, [data-carousel] h2 { color: #0f172a !important; }
-.hero-subtitle, .fx-hero p, [data-carousel] p { color: #334155 !important; }
+.hero-subtitle, .fx-hero p, [data-carousel]:not(.text-white):not(.bg-slate-900):not(.bg-slate-950) p { color: #334155 !important; }
+[data-carousel].text-white p, [data-carousel].bg-slate-900 p, [data-carousel].bg-slate-950 p { color: rgba(255,255,255,.92) !important; }
 .hero-highlight { color: var(--school-primary, #7c3aed) !important; font-weight: 900; text-shadow: 0 1px 0 rgba(0,0,0,.04); }
 .dark .hero-title, .dark .fx-hero h1, .dark [data-carousel] h2 { color: #ffffff !important; }
-.dark .hero-subtitle, .dark .fx-hero p, .dark [data-carousel] p { color: #cbd5e1 !important; }
+.dark .hero-subtitle, .dark .fx-hero p, .dark [data-carousel]:not(.text-white):not(.bg-slate-900):not(.bg-slate-950) p { color: #cbd5e1 !important; }
+.dark [data-carousel].text-white p, .dark [data-carousel].bg-slate-900 p, .dark [data-carousel].bg-slate-950 p { color: rgba(255,255,255,.92) !important; }
 .dark .hero-highlight { color: color-mix(in srgb, var(--school-primary, #a78bfa), #fff 28%) !important; font-weight: 900; }
 .hero-btn-primary {
   background-color: var(--school-primary, #059669) !important;
