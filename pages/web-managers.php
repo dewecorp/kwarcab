@@ -29,7 +29,7 @@ $total=count($srows);
 <article class="srow group relative rounded-3xl overflow-hidden border bg-white dark:bg-slate-800 dark:border-slate-700 card-hover reveal flex flex-col" data-t="<?= Helper::e(strtolower(($r['name']??'').' '.($r['position']??''))) ?>">
 <div class="bg-gradient-to-r from-violet-600 via-indigo-600 to-sky-500 p-5 md:p-6 flex items-center gap-4 min-h-[120px]">
 <?php if($rPhoto): ?><img src="<?= Helper::e($rPhoto) ?>" alt="<?= Helper::e($r['name']?:'') ?>" class="w-24 h-24 md:w-28 md:h-28 rounded-2xl object-cover shrink-0 shadow bg-white"><?php else: ?><span class="w-24 h-24 md:w-28 md:h-28 rounded-2xl bg-white text-violet-700 grid place-items-center font-extrabold text-3xl md:text-4xl shrink-0 shadow"><?= Helper::e($initials) ?></span><?php endif; ?>
-<div class="min-w-0 flex-1"><h2 class="font-extrabold text-white leading-tight truncate"><?= Helper::e($r['name']?:'-') ?></h2><span class="inline-flex items-center gap-1.5 text-xs font-extrabold tracking-wide px-3 py-1 rounded-full bg-white text-violet-700 shadow mt-2 ring-2 ring-white/60"><i class="fa fa-id-badge"></i><?= Helper::e($r['position']) ?></span></div>
+<div class="min-w-0 flex-1"><h2 class="font-extrabold text-white leading-tight break-words"><?= Helper::e($r['name']?:'-') ?></h2><span class="inline-flex items-center gap-1.5 max-w-full text-xs font-extrabold tracking-wide px-3 py-1 rounded-full bg-white text-violet-700 shadow mt-2 ring-2 ring-white/60 break-words"><i class="fa fa-id-badge shrink-0"></i><span class="min-w-0"><?= Helper::e($r['position']) ?></span></span></div>
 </div>
 </article>
 <?php endforeach; ?>
