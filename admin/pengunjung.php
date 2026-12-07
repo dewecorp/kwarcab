@@ -102,7 +102,10 @@ require ROOT.'/templates/admin/header.php'; ?>
   </div>
   <div class="bg-white rounded-2xl border overflow-hidden">
     <div class="px-4 py-3 font-bold border-b text-sm"><i class="fa fa-globe text-sky-500 mr-1"></i>Browser</div>
-    <div class="p-4 grid gap-2"><?php $bSum=max(1,array_sum(array_column($browsers,'c'))); foreach($browsers as $b): $bp=round($b['c']/$bSum*100); ?><div><div class="flex justify-between text-xs mb-1"><span class="font-semibold"><?= Helper::e($b['browser']?:'Lainnya') ?></span><span class="text-slate-500"><?= number_format((int)$b['c'],0,',','.') ?> (<?= $bp ?>%)</span></div><div class="h-2 bg-slate-100 rounded-full overflow-hidden"><div class="h-full bg-emerald-500 rounded-full" style="width:<?= $bp ?>%"></div></div></div><?php endforeach; if(!$browsers): ?><p class="text-sm text-slate-500">Belum ada data.</p><?php endif; ?></div>
+    <div class="p-4 flex items-center justify-center min-h-[260px]">
+      <?php if(!$browsers): ?><p class="text-sm text-slate-500">Belum ada data.</p>
+      <?php else: ?><div class="w-full max-w-[340px] mx-auto"><canvas id="browserChart"></canvas></div><?php endif; ?>
+    </div>
   </div>
   <div class="bg-white rounded-2xl border overflow-hidden">
     <div class="px-4 py-3 font-bold border-b text-sm"><i class="fa fa-newspaper text-emerald-600 mr-1"></i>Warta Terpopuler</div>
@@ -112,9 +115,17 @@ require ROOT.'/templates/admin/header.php'; ?>
   </div>
   <div class="bg-white rounded-2xl border overflow-hidden">
     <div class="px-4 py-3 font-bold border-b text-sm"><i class="fa fa-mobile-screen text-violet-500 mr-1"></i>Perangkat &amp; OS</div>
-    <div class="p-4 grid sm:grid-cols-2 gap-4 text-sm">
-      <div><p class="text-xs font-bold text-slate-400 uppercase mb-2">Perangkat</p><?php foreach($devices as $d): ?><div class="flex justify-between py-1 border-b border-slate-50 last:border-0"><span><?= Helper::e($d['device']?:'Lainnya') ?></span><b><?= number_format((int)$d['c'],0,',','.') ?></b></div><?php endforeach; if(!$devices): ?><p class="text-slate-500 text-xs">Belum ada data.</p><?php endif; ?></div>
-      <div><p class="text-xs font-bold text-slate-400 uppercase mb-2">OS</p><?php foreach($oses as $o): ?><div class="flex justify-between py-1 border-b border-slate-50 last:border-0"><span><?= Helper::e($o['os']?:'Lainnya') ?></span><b><?= number_format((int)$o['c'],0,',','.') ?></b></div><?php endforeach; if(!$oses): ?><p class="text-slate-500 text-xs">Belum ada data.</p><?php endif; ?></div>
+    <div class="p-4 grid sm:grid-cols-2 gap-4 items-start">
+      <div class="min-w-0">
+        <p class="text-xs font-bold text-slate-400 uppercase mb-2 text-center">Perangkat</p>
+        <?php if(!$devices): ?><p class="text-sm text-slate-500 text-center py-8">Belum ada data.</p>
+        <?php else: ?><div class="w-full max-w-[220px] mx-auto"><canvas id="deviceChart"></canvas></div><?php endif; ?>
+      </div>
+      <div class="min-w-0">
+        <p class="text-xs font-bold text-slate-400 uppercase mb-2 text-center">OS</p>
+        <?php if(!$oses): ?><p class="text-sm text-slate-500 text-center py-8">Belum ada data.</p>
+        <?php else: ?><div class="w-full max-w-[220px] mx-auto"><canvas id="osChart"></canvas></div><?php endif; ?>
+      </div>
     </div>
   </div>
 </div>
@@ -190,11 +201,21 @@ require ROOT.'/templates/admin/header.php'; ?>
 <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
 <script>
 (()=>{
-  const ctx=document.getElementById('visChart'); if(!ctx) return;
-  new Chart(ctx,{type:'line',data:{labels:<?= json_encode($labels) ?>,datasets:[
+  const ctx=document.getElementById('visChart');
+  if(ctx) new Chart(ctx,{type:'line',data:{labels:<?= json_encode($labels) ?>,datasets:[
     {label:'Pageview',data:<?= json_encode($vals) ?>,borderColor:'#059669',backgroundColor:'rgba(5,150,105,.12)',fill:true,tension:.35,borderWidth:2,pointRadius:2},
     {label:'Pengunjung Unik',data:<?= json_encode($uvals) ?>,borderColor:'#6366f1',backgroundColor:'rgba(99,102,241,.08)',fill:true,tension:.35,borderWidth:2,pointRadius:2}
   ]},options:{responsive:true,maintainAspectRatio:false,interaction:{mode:'index',intersect:false},plugins:{legend:{position:'bottom'}},scales:{y:{beginAtZero:true,ticks:{precision:0}}}}});
+
+  const palette=['#10b981','#6366f1','#f59e0b','#06b6d4','#f43f5e','#8b5cf6','#84cc16','#fb7185','#14b8a6','#f97316'];
+  function pie(id, labels, values){
+    const el=document.getElementById(id); if(!el||!values.length) return;
+    const total=values.reduce((a,b)=>a+b,0)||1;
+    new Chart(el,{type:'doughnut',data:{labels,datasets:[{data:values,backgroundColor:labels.map((_,i)=>palette[i%palette.length]),borderColor:'#ffffff',borderWidth:3,borderRadius:6,spacing:2,hoverOffset:8}]},options:{responsive:true,maintainAspectRatio:true,cutout:'64%',plugins:{legend:{position:'bottom',labels:{usePointStyle:true,pointStyle:'circle',boxWidth:8,boxHeight:8,padding:12,font:{size:11,weight:'600'},color:'#475569'}},tooltip:{backgroundColor:'#0f172a',padding:10,cornerRadius:8,callbacks:{label:(c)=>{const v=c.parsed||0; const p=Math.round(v/total*100); return ' '+c.label+': '+v.toLocaleString('id-ID')+' ('+p+'%)';}}}}}});
+  }
+  pie('browserChart', <?= json_encode(array_map(fn($r)=>(string)($r['browser']?:'Lainnya'), $browsers), JSON_UNESCAPED_UNICODE) ?>, <?= json_encode(array_map(fn($r)=>(int)$r['c'], $browsers)) ?>);
+  pie('deviceChart', <?= json_encode(array_map(fn($r)=>(string)($r['device']?:'Lainnya'), $devices), JSON_UNESCAPED_UNICODE) ?>, <?= json_encode(array_map(fn($r)=>(int)$r['c'], $devices)) ?>);
+  pie('osChart', <?= json_encode(array_map(fn($r)=>(string)($r['os']?:'Lainnya'), $oses), JSON_UNESCAPED_UNICODE) ?>, <?= json_encode(array_map(fn($r)=>(int)$r['c'], $oses)) ?>);
 })();
 </script>
 <script>
