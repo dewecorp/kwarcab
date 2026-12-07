@@ -190,6 +190,17 @@ final class Helper {
             return 0;
         }
     }
+    /** Nilai > 0 pertama yang muncul lebih dari sekali; 0 bila tidak ada duplikat. */
+    public static function firstDuplicatePositive(array $values): int {
+        $seen = [];
+        foreach ($values as $v) {
+            $v = (int)$v;
+            if ($v <= 0) continue;
+            if (isset($seen[$v])) return $v;
+            $seen[$v] = 1;
+        }
+        return 0;
+    }
     /** Cek apakah file sudah tercatat di pustaka Media (jangan hapus filenya). */
     public static function mediaFileExists(string $filename): bool {
         if ($filename === '') return false;

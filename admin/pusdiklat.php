@@ -13,7 +13,10 @@ if($_SERVER['REQUEST_METHOD']==='POST'){
   } else {
     $nmIn=trim($_POST['name']??''); $pos=trim($_POST['position']??''); $ord=(int)($_POST['sort_order']??0);
     if($act==='reorder'){
-      $ordMap=(array)($_POST['ord']??[]); $upd=$db->prepare("UPDATE pusdiklat_structures SET sort_order=? WHERE id=?"); $n=0;
+      $ordMap=(array)($_POST['ord']??[]);
+      $dup=Helper::firstDuplicatePositive(array_map('intval',$ordMap));
+      if($dup>0){ Session::flash('err',"Nomor urut $dup dipakai lebih dari satu data. Gunakan angka berbeda, atau 0 untuk otomatis."); header('Location: '.Helper::url('admin/pusdiklat')); exit; }
+      $upd=$db->prepare("UPDATE pusdiklat_structures SET sort_order=? WHERE id=?"); $n=0;
       foreach($ordMap as $rid=>$rval){ $rid=(int)$rid; if($rid<1) continue; $upd->execute([max(0,(int)$rval),$rid]); $n++; }
       Auth::log($db,'update','structure',"Ubah urutan pengurus pusdiklat ($n data)"); Session::flash('ok','Urutan disimpan.');
       header('Location: '.Helper::url('admin/pusdiklat')); exit;
@@ -24,6 +27,7 @@ if($_SERVER['REQUEST_METHOD']==='POST'){
     elseif($nmIn===''){ Session::flash('err','Nama pengurus wajib diisi.'); }
     else{
       $id=(int)($_POST['id']??0); $oldPhoto=null;
+      if($ord>0){ $dupCk=$db->prepare("SELECT COUNT(*) FROM pusdiklat_structures WHERE sort_order=? AND id<>?"); $dupCk->execute([$ord,$id]); if((int)$dupCk->fetchColumn()>0){ Session::flash('err',"Nomor urut $ord sudah dipakai data lain. Pilih angka lain atau 0 untuk otomatis."); header('Location: '.Helper::url('admin/pusdiklat')); exit; } }
       if($id>0){ $st=$db->prepare("SELECT photo FROM pusdiklat_structures WHERE id=?"); $st->execute([$id]); $oldPhoto=$st->fetchColumn()?:null; }
       $up=$upPhoto($oldPhoto); if(!empty($up['err'])){ Session::flash('err',$up['err']); header('Location: '.Helper::url('admin/pusdiklat')); exit; }
       $photo=$up['v'];
@@ -107,6 +111,7 @@ modal.querySelectorAll('[data-close]').forEach(b=>b.addEventListener('click',clo
 document.addEventListener('keydown',e=>{if(e.key==='Escape')closeModal()});
 </script>
 <?php require ROOT.'/templates/admin/media-picker.php'; ?>
+<?php require ROOT.'/templates/admin/ord-guard.php'; ?>
 <?php require ROOT.'/templates/admin/footer.php'; ?>
 
 
