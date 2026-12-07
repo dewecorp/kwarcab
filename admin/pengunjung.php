@@ -115,16 +115,16 @@ require ROOT.'/templates/admin/header.php'; ?>
   </div>
   <div class="bg-white rounded-2xl border overflow-hidden">
     <div class="px-4 py-3 font-bold border-b text-sm"><i class="fa fa-mobile-screen text-violet-500 mr-1"></i>Perangkat &amp; OS</div>
-    <div class="p-4 grid sm:grid-cols-2 gap-4 items-start">
+    <div class="p-4 grid gap-5">
       <div class="min-w-0">
         <p class="text-xs font-bold text-slate-400 uppercase mb-2 text-center">Perangkat</p>
-        <?php if(!$devices): ?><p class="text-sm text-slate-500 text-center py-8">Belum ada data.</p>
-        <?php else: ?><div class="w-full max-w-[220px] mx-auto"><canvas id="deviceChart"></canvas></div><?php endif; ?>
+        <?php if(!$devices): ?><p class="text-sm text-slate-500 text-center py-6">Belum ada data.</p>
+        <?php else: ?><div class="w-full max-w-[280px] mx-auto"><canvas id="deviceChart"></canvas></div><?php endif; ?>
       </div>
-      <div class="min-w-0">
+      <div class="min-w-0 border-t pt-4">
         <p class="text-xs font-bold text-slate-400 uppercase mb-2 text-center">OS</p>
-        <?php if(!$oses): ?><p class="text-sm text-slate-500 text-center py-8">Belum ada data.</p>
-        <?php else: ?><div class="w-full max-w-[220px] mx-auto"><canvas id="osChart"></canvas></div><?php endif; ?>
+        <?php if(!$oses): ?><p class="text-sm text-slate-500 text-center py-6">Belum ada data.</p>
+        <?php else: ?><div class="w-full max-w-[280px] mx-auto"><canvas id="osChart"></canvas></div><?php endif; ?>
       </div>
     </div>
   </div>
