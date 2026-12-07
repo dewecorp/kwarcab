@@ -38,7 +38,21 @@ for($i=$days-1;$i>=0;$i--){ $d=date('Y-m-d',strtotime("-$i days")); $labels[]=da
 
 $basePath=rtrim(parse_url(BASE_URL, PHP_URL_PATH) ?: '','/');
 $wartaLike=$basePath.'/warta/%'; $wartaIdx=$basePath.'/warta'; $wartaIndeks=$basePath.'/warta/indeks';
-$st=$db->prepare("SELECT page, COUNT(*) c FROM visitors WHERE visit_date>=? AND status<>'bot' AND page NOT LIKE ? AND page<>? AND page<>? GROUP BY page ORDER BY c DESC LIMIT 10"); $st->execute([$since,$wartaLike,$wartaIdx,$wartaIndeks]); $topPages=$st->fetchAll();
+$st=$db->prepare("SELECT page, COUNT(*) c FROM visitors WHERE visit_date>=? AND status<>'bot' AND page NOT LIKE ? AND page<>? AND page<>? GROUP BY page ORDER BY c DESC LIMIT 60"); $st->execute([$since,$wartaLike,$wartaIdx,$wartaIndeks]); $rawTopPages=$st->fetchAll();
+// Hanya tampilkan halaman yang benar-benar ada (bukan probe/scanner 404 seperti /panel atau /575/feed).
+$validStatic=['/','/visi-misi','/warta','/indeks-warta','/warta/indeks','/galeri','/media-unduh','/prestasi','/struktur-organisasi','/pusdiklat','/pengurus-pusdiklat','/pengelola-website','/agenda','/program-kerja','/kontak','/kirim-warta','/kirim-berita'];
+$validWarta=[]; try{ foreach($db->query("SELECT slug FROM posts WHERE status='published' AND deleted_at IS NULL") as $r) $validWarta[(string)$r['slug']]=1; }catch(Throwable){}
+$validPages=[]; try{ foreach($db->query("SELECT slug FROM pages WHERE status='published' AND deleted_at IS NULL") as $r) $validPages[(string)$r['slug']]=1; }catch(Throwable){}
+$topPages=[];
+foreach($rawTopPages as $r){
+  $rel=(string)($r['page']??'/');
+  if($basePath!=='' && str_starts_with($rel,$basePath)){ $rel=substr($rel,strlen($basePath)); if($rel==='') $rel='/'; }
+  $rel='/'.trim((string)(parse_url($rel,PHP_URL_PATH)?:'/'),'/');
+  $ok=in_array($rel,$validStatic,true);
+  if(!$ok && preg_match('#^/warta/([^/]+)$#',$rel,$m)) $ok=isset($validWarta[$m[1]]);
+  if(!$ok){ $slug=trim($rel,'/'); if($slug!=='' && !str_contains($slug,'/') && isset($validPages[$slug])) $ok=true; }
+  if($ok){ $topPages[]=$r; if(count($topPages)>=10) break; }
+}
 $st=$db->prepare("SELECT v.page, COUNT(*) c, p.title FROM visitors v LEFT JOIN posts p ON p.slug COLLATE utf8mb4_unicode_ci = SUBSTRING_INDEX(SUBSTRING_INDEX(v.page,'?',1),'/',-1) COLLATE utf8mb4_unicode_ci WHERE v.visit_date>=? AND v.status<>'bot' AND v.page LIKE ? AND v.page<>? AND v.page<>? GROUP BY v.page, p.title ORDER BY c DESC LIMIT 10"); $st->execute([$since,$wartaLike,$wartaIdx,$wartaIndeks]); $topWarta=$st->fetchAll();
 $st=$db->prepare("SELECT browser, COUNT(*) c FROM visitors WHERE visit_date>=? AND status<>'bot' GROUP BY browser ORDER BY c DESC LIMIT 8"); $st->execute([$since]); $browsers=$st->fetchAll();
 $st=$db->prepare("SELECT device, COUNT(*) c FROM visitors WHERE visit_date>=? AND status<>'bot' GROUP BY device ORDER BY c DESC LIMIT 8"); $st->execute([$since]); $devices=$st->fetchAll();

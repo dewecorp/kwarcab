@@ -32,6 +32,10 @@ try {
   $_upRel = $_up;
   if ($_base !== '' && str_starts_with($_up, $_base)) { $_upRel = substr($_up, strlen($_base)); if ($_upRel === '') $_upRel = '/'; }
   if (!preg_match('#^/(admin|assets|api)(/|$)#', $_upRel)) {
+    // Jangan catat respons error (404/403/500): halaman yang tidak ada bukan kunjungan sah.
+    $_code = (int)http_response_code();
+    if ($_code >= 400) { /* skip tracking */ }
+    else {
     $_ip = $_SERVER['REMOTE_ADDR'] ?? null;
     $_ref = substr((string)($_SERVER['HTTP_REFERER'] ?? ''), 0, 500);
     $_dev = preg_match('/mobile|android|iphone|ipad|ipod/i', $_ua) ? (preg_match('/ipad|tablet/i', $_ua) ? 'Tablet' : 'Mobile') : 'Desktop';
@@ -58,6 +62,7 @@ try {
       $_pdo->exec("CREATE TABLE IF NOT EXISTS visitor_daily (visit_date DATE PRIMARY KEY,pageviews INT UNSIGNED NOT NULL DEFAULT 0,uniques INT UNSIGNED NOT NULL DEFAULT 0,updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4");
       $_pdo->exec("INSERT INTO visitor_daily(visit_date,pageviews,uniques) SELECT visit_date,COUNT(*),COUNT(DISTINCT ip) FROM visitors WHERE created_at < (NOW() - INTERVAL 24 HOUR) AND status <> 'bot' GROUP BY visit_date ON DUPLICATE KEY UPDATE pageviews=GREATEST(pageviews,VALUES(pageviews)), uniques=GREATEST(uniques,VALUES(uniques))");
       $_pdo->exec("DELETE FROM visitors WHERE created_at < (NOW() - INTERVAL 24 HOUR)");
+    }
     }
   }
 } catch (Throwable) {}
