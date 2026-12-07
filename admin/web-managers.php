@@ -12,6 +12,12 @@ if($_SERVER['REQUEST_METHOD']==='POST'){
     Auth::log($db,'update','web_managers','Ubah meta pengelola website'); Session::flash('ok','Pengaturan pengelola website disimpan.');
   } else {
     $nmIn=trim($_POST['name']??''); $pos=trim($_POST['position']??''); $ord=(int)($_POST['sort_order']??0);
+    if($act==='reorder'){
+      $ordMap=(array)($_POST['ord']??[]); $upd=$db->prepare("UPDATE web_managers SET sort_order=? WHERE id=?"); $n=0;
+      foreach($ordMap as $rid=>$rval){ $rid=(int)$rid; if($rid<1) continue; $upd->execute([(int)$rval,$rid]); $n++; }
+      Auth::log($db,'update','web_managers',"Ubah urutan pengelola ($n data)"); Session::flash('ok','Urutan disimpan.');
+      header('Location: '.Helper::url('admin/web-managers')); exit;
+    }
     $upPhoto=function(?string $old) use($APP){ if(!empty($_POST['clear_photo'])){ if($old && is_file(ROOT.'/assets/uploads/'.$old)) @unlink(ROOT.'/assets/uploads/'.$old); return ['v'=>null]; } if(empty($_FILES['photo']['name']??'')) return ['v'=>$old]; $e=Security::validImage($_FILES['photo'],$APP); if($e) return ['err'=>$e]; $n=Security::safeName($_FILES['photo']['name']); if(!move_uploaded_file($_FILES['photo']['tmp_name'],ROOT.'/assets/uploads/'.$n)) return ['err'=>'Gagal upload foto.']; try{ $fi=new finfo(FILEINFO_MIME_TYPE); $mime=(string)($fi->file(ROOT.'/assets/uploads/'.$n)?:'image/jpeg'); $db=Database::conn(); $ck=$db->prepare("SELECT id FROM media WHERE filename=? OR filepath=? LIMIT 1"); $ck->execute([$n,'assets/uploads/'.$n]); if(!$ck->fetch()){ $db->prepare("INSERT INTO media(filename,filepath,mime,extension,size_bytes,alt,uploaded_by) VALUES(?,?,?,?,?,?,?)")->execute([$n,'assets/uploads/'.$n,$mime,strtolower(pathinfo($n,PATHINFO_EXTENSION)),(int)@filesize(ROOT.'/assets/uploads/'.$n),trim($_POST['name']??''),$_SESSION['user']['id']??null]); } }catch(Throwable){} if($old && $old!==$n && is_file(ROOT.'/assets/uploads/'.$old)) @unlink(ROOT.'/assets/uploads/'.$old); return ['v'=>$n]; };
     if($act==='bulk_delete'){ $ids=array_filter(array_map('intval',(array)($_POST['ids']??[]))); if(!$ids){ Session::flash('err','Pilih minimal 1 data.'); } else { $ph=implode(',',array_fill(0,count($ids),'?')); $st=$db->prepare("SELECT position,name,photo FROM web_managers WHERE id IN ($ph)"); $st->execute(array_values($ids)); $rowsD=$st->fetchAll(); $names=array_map(fn($x)=>trim(($x['name']??'').' - '.($x['position']??'')),$rowsD); foreach($rowsD as $rd){ if(!empty($rd['photo']) && is_file(ROOT.'/assets/uploads/'.$rd['photo'])) @unlink(ROOT.'/assets/uploads/'.$rd['photo']); } $db->prepare("DELETE FROM web_managers WHERE id IN ($ph)")->execute(array_values($ids)); Auth::log($db,'delete','web_managers','Hapus jabatan: '.implode(', ',array_slice($names,0,3)).(count($names)>3?' (+'.(count($names)-3).' lain)':'')); Session::flash('ok',count($ids).' data dihapus.'); } }
     elseif($act==='delete'){ $eid=(int)$_POST['id']; $en=$db->prepare("SELECT position,name,photo FROM web_managers WHERE id=?"); $en->execute([$eid]); $er=$en->fetch(); $ename=trim(($er['name']??'').' - '.($er['position']??''))?:'jabatan#'.$eid; if(!empty($er['photo']) && is_file(ROOT.'/assets/uploads/'.$er['photo'])) @unlink(ROOT.'/assets/uploads/'.$er['photo']); $db->prepare("DELETE FROM web_managers WHERE id=?")->execute([$eid]); Auth::log($db,'delete','web_managers',"Hapus jabatan $ename"); Session::flash('ok','Dihapus.'); }
@@ -22,14 +28,14 @@ if($_SERVER['REQUEST_METHOD']==='POST'){
       $up=$upPhoto($oldPhoto); if(!empty($up['err'])){ Session::flash('err',$up['err']); header('Location: '.Helper::url('admin/web-managers')); exit; }
       $photo=$up['v'];
       if($id>0){ $db->prepare("UPDATE web_managers SET name=?,position=?,photo=?,sort_order=? WHERE id=?")->execute([$nmIn,$pos,$photo,$ord,$id]); Auth::log($db,'update','web_managers',"Ubah jabatan $nmIn - $pos"); }
-      else { $db->prepare("INSERT INTO web_managers(name,position,photo,sort_order) VALUES(?,?,?,?)")->execute([$nmIn,$pos,$photo,$ord]); Auth::log($db,'create','web_managers',"Tambah jabatan $nmIn - $pos"); }
+      else { if($ord<=0){ $ord=(int)$db->query("SELECT COALESCE(MAX(sort_order),0)+1 FROM web_managers")->fetchColumn(); } $db->prepare("INSERT INTO web_managers(name,position,photo,sort_order) VALUES(?,?,?,?)")->execute([$nmIn,$pos,$photo,$ord]); Auth::log($db,'create','web_managers',"Tambah jabatan $nmIn - $pos"); }
       Session::flash('ok','Disimpan.');
     }
   }
   header('Location: '.Helper::url('admin/web-managers')); exit;
 }
 $sets=[]; foreach($db->query("SELECT `key`,`value` FROM settings") as $r) $sets[$r['key']]=$r['value'];
-$rows=$db->query("SELECT * FROM web_managers ORDER BY sort_order,id")->fetchAll();
+$rows=$db->query("SELECT * FROM web_managers ORDER BY CAST(COALESCE(sort_order,0) AS SIGNED),id")->fetchAll();
 require ROOT.'/templates/admin/header.php'; ?>
 <div class="flex flex-wrap items-center gap-2 mb-4">
 <h1 class="text-xl font-extrabold"><i class="fa fa-globe text-emerald-600 mr-1"></i>Pengelola Website</h1>
@@ -45,16 +51,18 @@ require ROOT.'/templates/admin/header.php'; ?>
 <button class="md:col-span-4 bg-slate-800 hover:bg-slate-700 text-white rounded-xl py-2 font-bold text-sm"><i class="fa fa-floppy-disk mr-1"></i>Simpan Pengaturan</button>
 </form>
 <form method="post" id="bulkForm"><?= Security::csrfField() ?><input type="hidden" name="act" value="bulk_delete"></form>
+<form method="post" id="ordForm"><?= Security::csrfField() ?><input type="hidden" name="act" value="reorder"></form>
 <div class="bg-white rounded-2xl border overflow-hidden">
-<div class="flex items-center gap-2 px-3 py-2 bg-slate-50 border-b text-sm"><span id="selCount" class="text-slate-500">0 dipilih</span><button type="button" id="btnBulk" class="ml-auto bg-red-600 hover:bg-red-500 text-white text-xs font-bold px-3 py-1.5 rounded-lg"><i class="fa fa-trash mr-1"></i>Hapus Terpilih</button></div>
-<div class="overflow-x-auto"><table class="w-full text-sm min-w-[640px]">
-<tr class="text-left text-slate-500 text-xs uppercase bg-slate-50"><th class="p-3 w-8"><input type="checkbox" id="checkAll"></th><th class="p-3 w-10">No</th><th class="p-3">Nama Pengelola</th><th class="p-3">Jabatan</th><th class="p-3 text-right">Aksi</th></tr>
-<?php if(!$rows): ?><tr><td colspan="5" class="p-10 text-center text-slate-500"><i class="fa fa-globe text-3xl block mb-2"></i>Belum ada data. Klik Tambah Pengelola.</td></tr><?php endif; ?>
+<div class="flex items-center gap-2 px-3 py-2 bg-slate-50 border-b text-sm"><span id="selCount" class="text-slate-500">0 dipilih</span><button type="submit" form="ordForm" class="ml-auto bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold px-3 py-1.5 rounded-lg"><i class="fa fa-arrow-down-1-9 mr-1"></i>Simpan Urutan</button><button type="button" id="btnBulk" class="bg-red-600 hover:bg-red-500 text-white text-xs font-bold px-3 py-1.5 rounded-lg"><i class="fa fa-trash mr-1"></i>Hapus Terpilih</button></div>
+<div class="overflow-x-auto"><table class="w-full text-sm min-w-[720px]">
+<tr class="text-left text-slate-500 text-xs uppercase bg-slate-50"><th class="p-3 w-8"><input type="checkbox" id="checkAll"></th><th class="p-3 w-10">No</th><th class="p-3">Nama Pengelola</th><th class="p-3">Jabatan</th><th class="p-3 w-24">Urutan</th><th class="p-3 text-right">Aksi</th></tr>
+<?php if(!$rows): ?><tr><td colspan="6" class="p-10 text-center text-slate-500"><i class="fa fa-globe text-3xl block mb-2"></i>Belum ada data. Klik Tambah Pengelola.</td></tr><?php endif; ?>
 <?php $no=1; foreach($rows as $r): $sinits=implode('',array_map(fn($w)=>mb_strtoupper(mb_substr($w,0,1)),array_slice(preg_split('/\s+/',trim($r['name']??'?')),0,2))); $photo=!empty($r['photo'])?Helper::upload($r['photo']):''; ?>
 <tr class="border-t hover:bg-slate-50">
 <td class="p-3"><input type="checkbox" form="bulkForm" name="ids[]" value="<?= $r['id'] ?>" class="rowcheck"></td><td class="p-3 text-slate-500"><?= $no++ ?></td>
 <td class="p-3 font-semibold"><span class="flex items-center gap-2"><?php if($photo): ?><img src="<?= Helper::e($photo) ?>" alt="" class="w-8 h-8 rounded-full object-cover border shadow"><?php else: ?><span class="w-8 h-8 rounded-full bg-gradient-to-br from-violet-600 to-indigo-600 text-white grid place-items-center font-extrabold text-xs shadow"><?= Helper::e($sinits) ?></span><?php endif; ?><?= Helper::e($r['name']?:'-') ?></span></td>
 <td class="p-3"><?= Helper::e($r['position']) ?></td>
+<td class="p-3"><input type="number" form="ordForm" name="ord[<?= (int)$r['id'] ?>]" value="<?= (int)$r['sort_order'] ?>" min="0" step="1" class="w-20 border rounded-lg p-1.5 text-sm" title="Urutan tampil (angka kecil tampil lebih dulu)"></td>
 <td class="p-3"><span class="flex gap-1 justify-end">
 <button class="btn-edit w-8 h-8 border rounded-lg grid place-items-center bg-white hover:text-emerald-600" title="Edit" data-row='<?= htmlspecialchars(json_encode(['id'=>$r['id'],'name'=>$r['name'],'position'=>$r['position'],'photo'=>$photo,'sort_order'=>$r['sort_order']]),ENT_QUOTES) ?>'><i class="fa fa-pen text-xs"></i></button>
 <form method="post" data-confirm><?= Security::csrfField() ?><input type="hidden" name="act" value="delete"><input type="hidden" name="id" value="<?= $r['id'] ?>"><button class="w-8 h-8 border rounded-lg grid place-items-center bg-white text-red-600" title="Hapus"><i class="fa fa-trash text-xs"></i></button></form>

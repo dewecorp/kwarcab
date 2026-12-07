@@ -1,6 +1,6 @@
 ﻿<?php
 if((Database::setting('webmanagers_show','1')==='0')){ http_response_code(404); require ROOT.'/templates/error/404.php'; exit; }
-try{ $srows=$db->query("SELECT * FROM web_managers ORDER BY sort_order,id")->fetchAll(); }catch(Throwable){ $srows=[]; }
+try{ $srows=$db->query("SELECT * FROM web_managers ORDER BY CAST(COALESCE(sort_order,0) AS SIGNED),id")->fetchAll(); }catch(Throwable){ $srows=[]; }
 $title=Database::setting('webmanagers_title','Pengelola Website'); $desc=Database::setting('webmanagers_desc','');
 $metaTitle=$title.' - '.Database::setting('school_name','Kwarcab Jepara'); require ROOT.'/templates/frontend/header.php';
 $total=count($srows);
