@@ -7,6 +7,27 @@ try { $db->exec("CREATE TABLE IF NOT EXISTS post_comments (id INT UNSIGNED AUTO_
 if($_SERVER['REQUEST_METHOD']==='POST'){
   if(!Security::verifyCsrf($_POST['csrf']??null)){ Session::flash('err','CSRF tidak valid.'); header('Location: '.Helper::url('admin/comments')); exit; }
   $act=$_POST['act']??'';
+  if($act==='reply'){
+    $to=(int)($_POST['reply_to']??0);
+    $txt=trim((string)($_POST['reply_text']??''));
+    if($to<1){ Session::flash('err','Komentar induk tidak valid.'); header('Location: '.Helper::url('admin/comments')); exit; }
+    if(mb_strlen($txt)<1||mb_strlen($txt)>2000){ Session::flash('err','Balasan 1-2000 karakter.'); header('Location: '.Helper::url('admin/comments')); exit; }
+    try{
+      $ps=$db->prepare("SELECT id,post_id,status FROM post_comments WHERE id=? LIMIT 1"); $ps->execute([$to]); $parent=$ps->fetch();
+      if(!$parent){ Session::flash('err','Komentar induk tidak ditemukan.'); }
+      else{
+        // Membalas komentar berarti menyetujuinya, agar balasan ikut tampil di publik.
+        if(($parent['status']??'')!=='approved'){ $db->prepare("UPDATE post_comments SET status='approved',note=NULL WHERE id=?")->execute([$to]); }
+        $u=Auth::user();
+        $nm=trim((string)($u['name']??'')) ?: 'Admin';
+        $em=(string)Database::setting('email','info@kwarcabjepara.or.id');
+        $db->prepare("INSERT INTO post_comments(post_id,parent_id,name,email,website,comment,status,ip,user_agent) VALUES(?,?,?,?,?,?,'approved',?,?)")->execute([(int)$parent['post_id'],$to,mb_substr($nm,0,100),mb_substr($em,0,190),null,mb_substr($txt,0,2000),$_SERVER['REMOTE_ADDR']??null,mb_substr($_SERVER['HTTP_USER_AGENT']??'',0,255)]);
+        Session::flash('ok','Balasan terkirim.');
+        Auth::log($db,'create','comments','Balas komentar #'.$to);
+      }
+    }catch(Throwable $e){ Session::flash('err','Gagal mengirim balasan.'); }
+    header('Location: '.Helper::url('admin/comments')); exit;
+  }
   $ids=array_values(array_unique(array_filter(array_map('intval',(array)($_POST['ids']??(isset($_POST['id'])?[$_POST['id']]:[]))))));
   if($ids){
     $in=implode(',',array_fill(0,count($ids),'?'));
@@ -26,7 +47,7 @@ $q=trim($_GET['q']??'');
 $w=[]; $p=[];
 if($f!=='all'){ $w[]="c.status=?"; $p[]=$f; }
 if($q!==''){ $w[]="(c.name LIKE ? OR c.email LIKE ? OR c.comment LIKE ? OR p.title LIKE ?)"; array_push($p,"%$q%","%$q%","%$q%","%$q%"); }
-$sql="SELECT c.*,p.title post_title,p.slug post_slug FROM post_comments c LEFT JOIN posts p ON p.id=c.post_id".($w?' WHERE '.implode(' AND ',$w):'')." ORDER BY c.created_at DESC LIMIT 200";
+$sql="SELECT c.*,p.title post_title,p.slug post_slug,pc.name parent_name FROM post_comments c LEFT JOIN posts p ON p.id=c.post_id LEFT JOIN post_comments pc ON pc.id=c.parent_id".($w?' WHERE '.implode(' AND ',$w):'')." ORDER BY c.created_at DESC LIMIT 200";
 $st=$db->prepare($sql); $st->execute($p); $rows=$st->fetchAll();
 $cnt=[]; try { foreach($db->query("SELECT status,COUNT(*) n FROM post_comments GROUP BY status") as $r)$cnt[$r['status']]=(int)$r['n']; } catch (Throwable) {}
 $total=array_sum($cnt);
@@ -58,9 +79,11 @@ require ROOT.'/templates/admin/header.php'; ?>
 <tr class="border-t hover:bg-slate-50">
 <td class="p-3 text-slate-500"><input type="checkbox" form="bulkForm" name="ids[]" value="<?= (int)$r['id'] ?>" class="rowcheck"> <?= $no++ ?></td>
 <td class="p-3"><span class="inline-block text-[10px] font-bold px-2 py-0.5 rounded-full <?= $stBadge[$r['status']]??'bg-slate-100' ?>"><?= Helper::e($r['status']) ?></span>
+<?php if(!empty($r['parent_id'])): ?><span class="inline-block ml-1 text-[10px] font-bold px-2 py-0.5 rounded-full bg-sky-100 text-sky-700"><i class="fa fa-reply mr-1"></i>Balasan<?= !empty($r['parent_name'])?' untuk '.Helper::e(mb_strimwidth($r['parent_name'],0,20,'...')):'' ?></span><?php endif; ?>
 <p class="mt-1 text-sm"><?= Helper::e(Helper::excerpt($r['comment']??'',180)) ?></p>
 <p class="text-xs text-slate-400 mt-1">pada <a href="<?= Helper::url('warta/'.$r['post_slug']) ?>" target="_blank" class="text-emerald-700 hover:underline font-bold"><?= Helper::e(mb_strimwidth($r['post_title']??'(warta dihapus)',0,60,'...')) ?></a><?php if(!empty($r['note'])): ?> • <?= Helper::e($r['note']) ?><?php endif; ?></p>
-<button type="button" class="c-view text-emerald-700 text-xs font-bold mt-1 hover:underline" data-c='<?= htmlspecialchars(json_encode($r,JSON_UNESCAPED_UNICODE),ENT_QUOTES) ?>'><i class="fa fa-eye mr-1"></i>Lihat penuh</button></td>
+<button type="button" class="c-view text-emerald-700 text-xs font-bold mt-1 hover:underline" data-c='<?= htmlspecialchars(json_encode($r,JSON_UNESCAPED_UNICODE),ENT_QUOTES) ?>'><i class="fa fa-eye mr-1"></i>Lihat penuh</button>
+<button type="button" class="c-reply text-sky-700 text-xs font-bold mt-1 ml-3 hover:underline" data-id="<?= (int)$r['id'] ?>" data-name="<?= Helper::e($r['name']) ?>" title="Balas komentar ini"><i class="fa fa-reply mr-1"></i>Balas</button></td>
 <td class="p-3 text-xs"><b class="block"><?= Helper::e($r['name']) ?></b><a href="mailto:<?= Helper::e($r['email']) ?>" class="text-emerald-700 hover:underline break-all"><?= Helper::e($r['email']) ?></a><?php if(!empty($r['website'])): ?><a href="<?= Helper::e($r['website']) ?>" target="_blank" class="block text-slate-400 hover:underline truncate"><?= Helper::e($r['website']) ?></a><?php endif; ?><span class="block text-slate-400 mt-0.5 font-mono"><?= Helper::e($r['ip']??'') ?></span></td>
 <td class="p-3 text-xs text-slate-500 whitespace-nowrap"><?= Helper::e(Helper::tgl($r['created_at']??'now').' '.substr((string)($r['created_at']??''),11,5)) ?></td>
 <td class="p-3"><span class="flex gap-1 justify-end">
@@ -78,6 +101,20 @@ document.querySelectorAll('.c-view').forEach(b=>b.addEventListener('click',()=>{
   Swal.fire({title:'<span class="text-base font-extrabold">Detail Komentar</span>',
     html:'<div class="text-left"><div class="flex items-center gap-3 rounded-2xl bg-slate-50 border p-3"><span class="w-11 h-11 rounded-full bg-emerald-600 text-white grid place-items-center font-extrabold text-lg shrink-0">'+esc((d.name||'?').trim().charAt(0).toUpperCase())+'</span><span class="min-w-0 flex-1"><b class="block truncate">'+esc(d.name)+'</b><span class="block text-xs text-slate-500 truncate">'+esc(d.email)+'</span><span class="block text-xs text-slate-400">'+esc(d.created_at||'')+'</span></span></div><div class="mt-3 rounded-2xl border bg-white p-3 text-sm leading-relaxed whitespace-pre-wrap max-h-64 overflow-y-auto">'+esc(d.comment)+'</div>'+(d.website?'<div class="mt-2 text-xs">Situs: <span class="text-emerald-700">'+esc(d.website)+'</span></div>':'')+(d.ip?'<div class="mt-1 text-xs text-slate-400 font-mono">IP: '+esc(d.ip)+'</div>':'')+'</div>',
     showConfirmButton:false,showCloseButton:true,width:600});
+}));
+document.querySelectorAll('.c-reply').forEach(b=>b.addEventListener('click',()=>{
+  Swal.fire({title:'Balas Komentar',html:'<div class="text-left text-xs text-slate-500 mb-2">Membalas <b>'+String(b.dataset.name||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;')+'</b></div>',
+    input:'textarea',inputPlaceholder:'Tulis balasan...',inputAttributes:{rows:4,'aria-label':'Balasan'},
+    showCancelButton:true,confirmButtonText:'<i class="fa fa-paper-plane mr-1"></i>Kirim',cancelButtonText:'Batal',confirmButtonColor:'#0284c7',
+    inputValidator:v=>{if(!v||!String(v).trim())return 'Balasan tidak boleh kosong.';if(String(v).length>2000)return 'Maksimal 2000 karakter.';return undefined;}
+  }).then(r=>{
+    if(!r.isConfirmed) return;
+    const f=document.createElement('form'); f.method='post'; f.action=location.href; f.style.display='none';
+    const add=(n,v)=>{const i=document.createElement('input');i.type='hidden';i.name=n;i.value=v;f.appendChild(i);};
+    add('csrf',document.querySelector('#bulkForm input[name=csrf]').value);
+    add('act','reply'); add('reply_to',b.dataset.id); add('reply_text',String(r.value).trim());
+    document.body.appendChild(f); f.submit();
+  });
 }));
 (function(){
   const all=document.getElementById('checkAll'),rows=[...document.querySelectorAll('.rowcheck')],cnt=document.getElementById('selCount'),form=document.getElementById('bulkForm'),act=document.getElementById('bulkAct');
