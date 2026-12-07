@@ -16,28 +16,10 @@ try {
 
 $rows = [];
 try {
-    $rows = $db->query("SELECT * FROM pusdiklat_structures ORDER BY sort_order,id")->fetchAll();
+    $rows = $db->query("SELECT * FROM pusdiklat_structures ORDER BY CAST(COALESCE(sort_order,0) AS SIGNED),id")->fetchAll();
+    $rows = Helper::orderOfficials($rows);
 } catch (Throwable) {
 }
-$pdRank = function (array $r): int {
-    $p = strtolower(trim((string)($r['position'] ?? '')));
-    if ($p === '') return 9;
-    if (preg_match('/\b(wakil|wapala|wakil kepala|wakil ketua)\b/', $p)) return 1;
-    if (preg_match('/\b(kepala|ketua)\b/', $p)) return 0;
-    if (str_contains($p, 'sekretaris')) return 2;
-    if (str_contains($p, 'bagian') || str_contains($p, 'kurikulum') || str_contains($p, 'fasilitasi')) return 3;
-    if (str_contains($p, 'urusan') || str_contains($p, 'tata usaha') || str_contains($p, 'keuangan') || str_contains($p, 'bendahara') || str_contains($p, 'rumah tangga') || str_contains($p, 'perpustakaan')) return 4;
-    return 9;
-};
-usort($rows, function (array $a, array $b) use ($pdRank): int {
-    $oa = (int)($a['sort_order'] ?? 0);
-    $ob = (int)($b['sort_order'] ?? 0);
-    if ($oa !== $ob) return $oa <=> $ob;
-    $ra = $pdRank($a);
-    $rb = $pdRank($b);
-    if ($ra !== $rb) return $ra <=> $rb;
-    return (int)($a['id'] ?? 0) <=> (int)($b['id'] ?? 0);
-});
 $leader = null;
 $members = [];
 foreach ($rows as $r) {

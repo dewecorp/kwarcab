@@ -1,6 +1,6 @@
 <?php
 if((Database::setting('struktur_show','1')==='0')){ http_response_code(404); require ROOT.'/templates/error/404.php'; exit; }
-try{ $srows=$db->query("SELECT * FROM structures ORDER BY sort_order,id")->fetchAll(); }catch(Throwable){ $srows=[]; }
+try{ $srows=$db->query("SELECT * FROM structures ORDER BY CAST(COALESCE(sort_order,0) AS SIGNED),id")->fetchAll(); $srows=Helper::orderOfficials($srows); }catch(Throwable){ $srows=[]; }
 $prof=$db->query("SELECT org_chart FROM school_profile LIMIT 1")->fetch();
 $title=Database::setting('struktur_title','Pengurus Kwarcab'); $desc=Database::setting('struktur_desc','');
 $metaTitle=$title.' - '.Database::setting('school_name','Kwarcab Jepara'); require ROOT.'/templates/frontend/header.php';
@@ -27,8 +27,8 @@ $total=count($srows);
 <div class="mt-4 flex justify-end"><div class="relative w-full sm:w-72"><i class="fa fa-search absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400 text-sm"></i><input id="qStr" placeholder="Cari nama / jabatan..." class="w-full border dark:border-slate-700 rounded-xl pl-10 pr-3 py-2.5 text-sm bg-white dark:bg-slate-800 shadow-sm focus:ring-2 focus:ring-violet-500 focus:outline-none"></div></div>
 <?php if(!$srows): ?><div class="mt-4 rounded-3xl border border-dashed p-12 text-center text-slate-500"><span class="w-14 h-14 rounded-2xl bg-violet-100 dark:bg-violet-900 grid place-items-center mx-auto text-2xl">🏛️</span><p class="font-bold mt-3">Belum ada data struktur</p><p class="text-xs">Admin dapat menambah via Kwarcab &gt; Pengurus Kwarcab.</p></div><?php else: ?>
 <?php $strCols=Database::setting('struktur_cols','4'); $strGrid=$strCols==='2'?'sm:grid-cols-2':($strCols==='3'?'sm:grid-cols-2 lg:grid-cols-3':'sm:grid-cols-2 lg:grid-cols-4');
-$ketua=null; $wakil=[]; $staff=[]; foreach($srows as $r){ $pos=(string)($r['position']??''); if($ketua===null && stripos($pos,'ketua')!==false && stripos($pos,'wakil')===false){ $ketua=$r; } elseif(stripos($pos,'wakil')!==false){ $wakil[]=$r; } else { $staff[]=$r; } }
-if($ketua===null && $srows){ $ketua=array_shift($srows); $staff=array_values($srows); } // fallback shouldn't happen
+$ketua=null; $order=[]; foreach($srows as $r){ $pos=(string)($r['position']??''); if($ketua===null && stripos($pos,'ketua')!==false && stripos($pos,'wakil')===false){ $ketua=$r; } else { $order[]=$r; } }
+if($ketua===null && $order){ $ketua=array_shift($order); } // fallback: kartu pertama
 ?>
 <div class="mt-4" id="strGrid">
 <?php if($ketua): $initials=implode('',array_map(fn($w)=>mb_strtoupper(mb_substr($w,0,1)),array_slice(preg_split('/\s+/',trim($ketua['name']??'?')),0,2))); $kPhoto=!empty($ketua['photo'])?Helper::upload($ketua['photo']):''; ?>
@@ -39,7 +39,7 @@ if($ketua===null && $srows){ $ketua=array_shift($srows); $staff=array_values($sr
 </div>
 </article>
 <?php endif; ?>
-<?php $order=array_merge($wakil,$staff); if($order): ?><div class="grid <?= $strGrid ?> gap-4">
+<?php if($order): ?><div class="grid <?= $strGrid ?> gap-4">
 <?php foreach($order as $ri=>$r): $initials=implode('',array_map(fn($w)=>mb_strtoupper(mb_substr($w,0,1)),array_slice(preg_split('/\s+/',trim($r['name']??'?')),0,2))); $rPhoto=!empty($r['photo'])?Helper::upload($r['photo']):''; ?>
 <article class="srow group relative rounded-3xl overflow-hidden border bg-white dark:bg-slate-800 dark:border-slate-700 card-hover reveal flex flex-col" data-t="<?= Helper::e(strtolower(($r['name']??'').' '.($r['position']??''))) ?>">
 <div class="bg-gradient-to-r from-violet-600 via-indigo-600 to-sky-500 p-5 md:p-6 flex items-center gap-4 min-h-[120px]">

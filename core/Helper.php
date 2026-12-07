@@ -190,6 +190,46 @@ final class Helper {
             return 0;
         }
     }
+    /** Cek apakah file sudah tercatat di pustaka Media (jangan hapus filenya). */
+    public static function mediaFileExists(string $filename): bool {
+        if ($filename === '') return false;
+        try {
+            $st = Database::conn()->prepare("SELECT 1 FROM media WHERE filename=? LIMIT 1");
+            $st->execute([$filename]);
+            return (bool)$st->fetchColumn();
+        } catch (Throwable) {
+            return false;
+        }
+    }
+    /**
+     * Urutkan pengurus/staff.
+     * - sort_order > 0 dipakai apa adanya (angka kecil lebih dulu).
+     * - sort_order 0 / kosong diurutkan otomatis menurut jabatan:
+     *   Ketua/Kepala, Wakil, Sekretaris, Bagian/Kurikulum, Urusan/Keuangan, lainnya.
+     */
+    public static function orderOfficials(array $rows): array {
+        $rank = static function (array $r): int {
+            $p = strtolower(trim((string)($r['position'] ?? '')));
+            if ($p === '') return 9;
+            if (preg_match('/\b(wakil|wapala)\b/', $p)) return 1;
+            if (preg_match('/\b(kepala|ketua)\b/', $p)) return 0;
+            if (str_contains($p, 'sekretaris')) return 2;
+            if (str_contains($p, 'bagian') || str_contains($p, 'kurikulum') || str_contains($p, 'fasilitasi')) return 3;
+            if (str_contains($p, 'urusan') || str_contains($p, 'tata usaha') || str_contains($p, 'keuangan') || str_contains($p, 'bendahara') || str_contains($p, 'rumah tangga') || str_contains($p, 'perpustakaan')) return 4;
+            return 9;
+        };
+        usort($rows, static function (array $a, array $b) use ($rank): int {
+            $oa = (int)($a['sort_order'] ?? 0);
+            $ob = (int)($b['sort_order'] ?? 0);
+            $ea = $oa > 0; $eb = $ob > 0;
+            if ($ea !== $eb) return $ea ? -1 : 1;      // urutan manual lebih dulu
+            if ($ea && $oa !== $ob) return $oa <=> $ob;
+            $ra = $rank($a); $rb = $rank($b);
+            if ($ra !== $rb) return $ra <=> $rb;
+            return (int)($a['id'] ?? 0) <=> (int)($b['id'] ?? 0);
+        });
+        return $rows;
+    }
     public static function paginate(int $total, int $per, int $page, string $base): string {
         $pages = max(1, (int)ceil($total / $per));
         if ($pages < 2) return '';
