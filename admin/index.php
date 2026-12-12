@@ -40,8 +40,8 @@ if ($uri === '/admin/idle-logout') {
 Auth::requireLogin();
 // Keep-alive: pengguna menekan "Tetap masuk" -> segarkan last_active di server.
 if ($uri === '/admin/ping') { http_response_code(204); exit; }
-// Retensi global: log aktivitas disimpan 30 hari di semua halaman admin
-try { $db->exec("DELETE FROM activity_logs WHERE created_at < NOW() - INTERVAL 30 DAY"); } catch (Throwable) {}
+// Retensi global: log aktivitas disimpan 24 jam di semua halaman admin
+try { $db->exec("DELETE FROM activity_logs WHERE created_at < NOW() - INTERVAL 24 HOUR"); } catch (Throwable) {}
 // Notif pesan kontak hanya tampil 24 jam terakhir
 try { $db->exec("CREATE TABLE IF NOT EXISTS contact_messages(id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,name VARCHAR(150) NOT NULL,email VARCHAR(190) NOT NULL,subject VARCHAR(190) NOT NULL DEFAULT '',message MEDIUMTEXT NOT NULL,is_read TINYINT(1) NOT NULL DEFAULT 0,created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,KEY idx_read_created (is_read,created_at)) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4"); } catch (Throwable) {}
 $role = $_SESSION['user']['role'] ?? 'author';

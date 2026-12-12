@@ -7,7 +7,7 @@ $pageNo = max(1, (int)($_GET['page'] ?? 1));
 $perPage = 50;
 $offset = ($pageNo - 1) * $perPage;
 
-$where = ['a.created_at > NOW() - INTERVAL 30 DAY'];
+$where = ['a.created_at > NOW() - INTERVAL 24 HOUR'];
 $args = [];
 if ($q !== '') {
     $like = '%' . $q . '%';
@@ -48,7 +48,7 @@ $pages = max(1, (int)ceil($total / $perPage));
 require ROOT.'/templates/admin/header.php'; ?>
 <div class="flex flex-wrap items-center gap-2 mb-4">
   <h1 class="text-xl font-extrabold"><i class="fa fa-clock-rotate-left text-emerald-600 mr-1"></i>Log Aktivitas</h1>
-  <span class="text-[11px] bg-emerald-100 text-emerald-700 px-2.5 py-0.5 rounded-full font-bold">30 hari terakhir</span>
+  <span class="text-[11px] bg-emerald-100 text-emerald-700 px-2.5 py-0.5 rounded-full font-bold">24 jam terakhir</span>
   <span class="text-[11px] text-slate-400">Setiap aksi admin, login, dan backup tercatat di sini.</span>
 </div>
 
