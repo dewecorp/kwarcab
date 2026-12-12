@@ -54,6 +54,9 @@ if(preg_match('/^\d{4}-\d{2}$/',$fmonth)){$w.=" AND DATE_FORMAT(COALESCE(p.publi
 if(preg_match('/^\d{4}$/',$fyear)){$w.=" AND YEAR(COALESCE(p.published_at,p.created_at))=?";$pr[]=$fyear;}
 if ($isAuthor) { $w .= " AND p.author_id=$uid"; }
 $st=$db->prepare("SELECT COUNT(*) FROM posts p $w"); $st->execute($pr); $total=(int)$st->fetchColumn();
+$pages=max(1,(int)ceil($total/$per)); if($page>$pages){$page=$pages;$off=($page-1)*$per;}
+$pagQs=array_filter(['q'=>$q,'cat'=>$fcat,'date'=>$fdate,'month'=>$fmonth,'year'=>$fyear],fn($v)=>$v!=='');
+$pagBase=Helper::url('admin/warta').($pagQs?'?'.http_build_query($pagQs):'');
 $st=$db->prepare("SELECT p.*,c.name cat FROM posts p LEFT JOIN categories c ON c.id=p.category_id $w ORDER BY p.id DESC LIMIT $per OFFSET $off"); $st->execute($pr); $rows=$st->fetchAll();
 require ROOT.'/templates/admin/header.php'; ?>
 <div class="flex flex-wrap items-center gap-2 mb-4">
@@ -90,7 +93,7 @@ require ROOT.'/templates/admin/header.php'; ?>
     <form method="post" data-confirm class="inline"><?= Security::csrfField() ?><input type="hidden" name="act" value="delete"><input type="hidden" name="id" value="<?= $r['id'] ?>"><button class="w-8 h-8 border rounded-lg grid place-items-center bg-white text-red-600" title="Hapus"><i class="fa fa-trash text-xs"></i></button></form>
     </span></td></tr><?php endforeach; ?></table></div>
 </div>
-<div class="mt-3 text-sm"><?= Helper::paginate($total,$per,$page,Helper::url('admin/warta')) ?></div>
+<div class="mt-3 text-sm"><?= Helper::paginate($total,$per,$page,$pagBase) ?></div>
 
 <script>
 (function(){const ca=document.getElementById('checkAllPosts'),sc=document.getElementById('selCount'),bb=document.getElementById('btnBulk'),bf=document.getElementById('bulkForm');if(!ca||!bb||!bf)return;const up=()=>{sc.textContent=document.querySelectorAll('.rowcheck:checked').length+' dipilih'};ca.addEventListener('change',()=>{document.querySelectorAll('.rowcheck').forEach(c=>c.checked=ca.checked);up()});document.addEventListener('change',e=>{if(e.target.classList&&e.target.classList.contains('rowcheck'))up()});bb.addEventListener('click',()=>{const n=document.querySelectorAll('.rowcheck:checked').length;if(!n){Swal.fire('Pilih dulu','Centang minimal 1 data.','warning');return}Swal.fire({title:'Hapus '+n+' data?',text:'Tidak dapat dikembalikan.',icon:'warning',showCancelButton:true,confirmButtonText:'Ya Hapus',cancelButtonText:'Batal',confirmButtonColor:'#dc2626'}).then(r=>{if(r.isConfirmed)bf.submit()})});})();

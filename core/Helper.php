@@ -244,10 +244,11 @@ final class Helper {
     public static function paginate(int $total, int $per, int $page, string $base): string {
         $pages = max(1, (int)ceil($total / $per));
         if ($pages < 2) return '';
+        $sep = str_contains($base, '?') ? '&' : '?';
         $h = '<nav class="flex gap-1 justify-center mt-6">';
         for ($i = 1; $i <= $pages; $i++) {
             $a = $i === $page ? 'bg-emerald-600 text-white border-emerald-600' : 'bg-white text-slate-700 border-slate-200 hover:bg-emerald-50 dark:bg-slate-800 dark:text-slate-100 dark:border-slate-700 dark:hover:bg-slate-700';
-            $h .= '<a href="' . $base . '?page=' . $i . '" class="px-3 py-1.5 rounded-lg border text-sm ' . $a . '">' . $i . '</a>';
+            $h .= '<a href="' . $base . $sep . 'page=' . $i . '" class="px-3 py-1.5 rounded-lg border text-sm ' . $a . '">' . $i . '</a>';
         }
         return $h . '</nav>';
     }
