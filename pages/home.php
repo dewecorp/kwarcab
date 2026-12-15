@@ -285,13 +285,14 @@ $fx=$s['effect']??'fade-up'; $fxCls=$fx==='none'?'fx-none':'fx fx-'.$fx;
 <?php if(!$stats): ?><p class="opacity-70 text-sm">Belum ada data. Tambah via Kwarcab &gt; Data Pramuka.</p><?php else: ?>
 <div class="grid <?= $stCols ?> gap-3">
 <?php $gradMap=['from-emerald-500 to-teal-600'=>'#10b981,#0d9488','from-sky-500 to-indigo-600'=>'#0ea5e9,#4f46e5','from-amber-500 to-orange-600'=>'#f59e0b,#ea580c','from-violet-500 to-fuchsia-600'=>'#8b5cf6,#c026d3','from-rose-500 to-pink-600'=>'#f43f5e,#db2777','from-yellow-400 to-amber-500'=>'#facc15,#f59e0b','from-amber-800 to-yellow-900'=>'#92400e,#713f12','from-slate-600 to-slate-800'=>'#475569,#1e293b']; foreach($stats as $stt): $gk=(string)($stt['gradient']??'from-emerald-500 to-teal-600'); $gc=$gradMap[$gk]??$gradMap['from-emerald-500 to-teal-600']; $ic=Helper::e($stt['icon']??'fa-chart-simple'); $suf=Helper::e($stt['suffix']??''); ?>
-<div class="group relative overflow-hidden rounded-2xl bg-gradient-to-br <?= Helper::e($gk) ?> text-white px-4 py-5 min-h-[112px] flex items-center card-hover shadow-sm" style="background:linear-gradient(to bottom right,<?= $gc ?>)">
+<div class="group relative overflow-hidden rounded-2xl bg-gradient-to-br <?= Helper::e($gk) ?> text-white px-3 py-4 sm:px-4 sm:py-5 min-h-[112px] flex items-center card-hover shadow-sm" style="background:linear-gradient(to bottom right,<?= $gc ?>)">
   <span class="absolute -right-4 -top-4 w-16 h-16 rounded-full bg-white/10 group-hover:scale-110 transition-transform duration-500"></span>
-  <div class="relative flex items-center gap-3 w-full">
-    <span class="w-11 h-11 shrink-0 rounded-xl bg-white/20 grid place-items-center text-base ring-1 ring-white/20"><i class="fa <?= $ic ?>"></i></span>
-    <div class="min-w-0">
+  <span class="sm:hidden absolute top-2.5 right-2.5 w-7 h-7 rounded-lg bg-white/20 grid place-items-center text-[11px] ring-1 ring-white/20"><i class="fa <?= $ic ?>"></i></span>
+  <div class="relative flex flex-col items-center gap-1.5 sm:flex-row sm:items-center sm:gap-3 w-full min-w-0">
+    <span class="hidden sm:grid w-11 h-11 shrink-0 rounded-xl bg-white/20 place-items-center text-base ring-1 ring-white/20"><i class="fa <?= $ic ?>"></i></span>
+    <div class="min-w-0 flex-1 text-center sm:text-left">
       <p class="text-2xl font-extrabold leading-none tracking-tight"><span data-count="<?= (int)$stt['value'] ?>" data-suffix="<?= $suf ?>">0</span></p>
-      <p class="text-sm font-bold text-white/95 mt-1.5 leading-snug"><?= Helper::e($stt['name']) ?></p>
+      <p class="text-sm font-bold text-white/95 mt-1.5 leading-snug break-words"><?= Helper::e($stt['name']) ?></p>
     </div>
   </div>
 </div><?php endforeach; ?>
