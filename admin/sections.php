@@ -42,6 +42,37 @@ $effectPrev = ['none'=>'—','fade-up'=>'↑','fade-down'=>'↓','fade-left'=>'�
 $effectPrev += ['light-left'=>'<<','light-right'=>'>>','back-in'=>'<)','roll-in'=>'@','elastic-in'=>'()','swing-in'=>'~','blur-in'=>'O','pop-in'=>'+','skew-in'=>'/'];
 $grids = ['cards-2'=>'Kartu 2 Kolom','cards-3'=>'Kartu 3 Kolom','cards-4'=>'Kartu 4 Kolom','cards-5'=>'Kartu 5 Kolom','cards-6'=>'Kartu 6 Kolom','featured'=>'Sorotan + List','magazine'=>'Magazine Grid','masonry'=>'Masonry Cards','horizontal'=>'Kartu Horizontal','timeline'=>'Timeline Warta','list'=>'List Horizontal','overlay'=>'Overlay Gambar','minimal'=>'Minimal Teks'];
 $edit = null;
+if (!function_exists('section_oembed_title')) {
+  function section_oembed_title(array $apiList): string {
+    foreach ($apiList as $api) {
+      $raw = false;
+      if (function_exists('curl_init')) {
+        $ch = curl_init($api);
+        curl_setopt_array($ch, [
+          CURLOPT_RETURNTRANSFER => true,
+          CURLOPT_FOLLOWLOCATION => true,
+          CURLOPT_MAXREDIRS => 3,
+          CURLOPT_CONNECTTIMEOUT => 5,
+          CURLOPT_TIMEOUT => 8,
+          CURLOPT_USERAGENT => 'Mozilla/5.0 (compatible; KwarcabCMS/1.0)',
+          CURLOPT_HTTPHEADER => ['Accept: application/json'],
+        ]);
+        $raw = curl_exec($ch);
+        $code = (int)curl_getinfo($ch, CURLINFO_HTTP_CODE);
+        curl_close($ch);
+        if ($code < 200 || $code >= 300) $raw = false;
+      }
+      if (!$raw && ini_get('allow_url_fopen')) {
+        $ctx = stream_context_create(['http' => ['timeout' => 6, 'header' => "User-Agent: Mozilla/5.0 (compatible; KwarcabCMS/1.0)\r\nAccept: application/json\r\n"]]);
+        $raw = @file_get_contents($api, false, $ctx);
+      }
+      if (!$raw) continue;
+      $dd = json_decode((string)$raw, true);
+      if (is_array($dd) && !empty($dd['title'])) return trim((string)$dd['title']);
+    }
+    return '';
+  }
+}
 if (isset($_GET['edit'])) { $s = $db->prepare("SELECT * FROM homepage_sections WHERE id=?"); $s->execute([(int)$_GET['edit']]); $edit = $s->fetch(); }
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
   if (!Security::verifyCsrf($_POST['csrf'] ?? null)) {
@@ -62,14 +93,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     elseif (preg_match('~dailymotion\.com/embed/video/([\w]+)~', $emb, $mm)) { $cands[] = 'https://www.dailymotion.com/services/oembed?url=' . urlencode('https://www.dailymotion.com/video/' . $mm[1]) . '&format=json'; $cands[] = 'https://noembed.com/embed?url=' . urlencode($u); }
     elseif (preg_match('~player\.vimeo\.com/video/(\d+)~', $emb, $mm)) { $cands[] = 'https://vimeo.com/api/oembed.json?url=' . urlencode('https://vimeo.com/' . $mm[1]); $cands[] = 'https://noembed.com/embed?url=' . urlencode($u); }
     else $cands[] = 'https://noembed.com/embed?url=' . urlencode($u);
-    $t = '';
-    foreach ($cands as $api) {
-      $ctx = stream_context_create(['http' => ['timeout' => 6, 'header' => "User-Agent: SchoolCMS/1.0\r\n"]]);
-      $json = @file_get_contents($api, false, $ctx);
-      if (!$json) continue;
-      $d = json_decode($json, true);
-      if (is_array($d) && !empty($d['title'])) { $t = trim((string)$d['title']); break; }
-    }
+    $t = section_oembed_title($cands);
     echo json_encode($t !== '' ? ['ok' => true, 'title' => $t] : ['ok' => false, 'msg' => 'Judul tidak ditemukan (video privat / dibatasi / tanpa oEmbed)']);
     exit;
   }
@@ -296,14 +320,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
           elseif (preg_match('~dailymotion\.com/embed/video/([\w]+)~', $embedUrl, $m)) { $cands[] = 'https://www.dailymotion.com/services/oembed?url=' . urlencode('https://www.dailymotion.com/video/' . $m[1]) . '&format=json'; $cands[] = 'https://noembed.com/embed?url=' . urlencode($origUrl); }
           elseif (preg_match('~player\.vimeo\.com/video/(\d+)~', $embedUrl, $m)) { $cands[] = 'https://vimeo.com/api/oembed.json?url=' . urlencode('https://vimeo.com/' . $m[1]); $cands[] = 'https://noembed.com/embed?url=' . urlencode($origUrl); }
           else $cands[] = 'https://noembed.com/embed?url=' . urlencode($origUrl !== '' ? $origUrl : $embedUrl);
-          foreach ($cands as $api) {
-            $ctx = stream_context_create(['http' => ['timeout' => 6, 'header' => "User-Agent: SchoolCMS/1.0\r\n"]]);
-            $json = @file_get_contents($api, false, $ctx);
-            if (!$json) continue;
-            $dd = json_decode($json, true);
-            if (is_array($dd) && !empty($dd['title'])) return trim((string)$dd['title']);
-          }
-          return '';
+          return section_oembed_title($cands);
         };
         $ids = (array)($_POST['vids_id'] ?? []);
         $titles = (array)($_POST['vids_title'] ?? []);
@@ -456,9 +473,9 @@ $limitLabel = ['carousel' => 'Jumlah slide', 'warta' => 'Jumlah warta', 'carouse
 <label class="grid gap-0.5 text-xs">Efek hover tombol<select name="cta_btn_hover" class="border rounded-lg p-1.5 bg-white"><option value="auto" <?= $ctaHover==='auto'?'selected':'' ?>>Otomatis (ikut style)</option><option value="darken" <?= $ctaHover==='darken'?'selected':'' ?>>Gelapkan</option><option value="lift" <?= $ctaHover==='lift'?'selected':'' ?>>Naik + bayangan</option><option value="glow" <?= $ctaHover==='glow'?'selected':'' ?>>Bersinar</option><option value="zoom" <?= $ctaHover==='zoom'?'selected':'' ?>>Membesar</option></select></label>
 <label class="grid gap-0.5 text-xs">Posisi konten<select name="cta_align" class="border rounded-lg p-1.5 bg-white"><option value="center" <?= $ctaAlign==='center'?'selected':'' ?>>Tengah</option><option value="left" <?= $ctaAlign==='left'?'selected':'' ?>>Kiri</option></select></label>
 </div>
-<?php if($showVideo): $vids=$editSlides; ?>
+<?php if($showVideo): $vids=$editSlides; usort($vids, fn($a,$b)=>(int)($b['id']??0)<=>(int)($a['id']??0)); ?>
 <div class="border rounded-xl p-2.5 bg-slate-50 grid gap-1.5">
-<p class="text-xs font-bold"><i class="fa fa-video mr-1 text-emerald-600"></i>Daftar Video (<?= count($vids) ?>) <span class="font-normal text-slate-400">— upload / tautan, edit judul, hapus per baris</span></p>
+<p class="text-xs font-bold"><i class="fa fa-video mr-1 text-emerald-600"></i>Daftar Video (<?= count($vids) ?>) <span class="font-normal text-slate-400">— urut dari yang terbaru; teratas = video utama di player besar</span></p>
 <div id="vidList" class="grid gap-1.5">
 <?php foreach($vids as $vi=>$vv): $vvFile=trim((string)($vv['subheading']??'')); $vvHasFile=$vvFile!==''&&!preg_match('~^https?://~i',$vvFile); $vvLink=trim((string)($vv['image']??'')); if(!preg_match('~^https?://~i',$vvLink))$vvLink=''; ?>
 <div class="flex items-center gap-2 border rounded-xl p-1.5 bg-white text-xs" data-vidrow>
@@ -911,7 +928,7 @@ document.getElementById('vidAdd')?.addEventListener('click',()=>{
   +'<span class="w-9 h-9 rounded-lg bg-slate-900 text-white grid place-items-center shrink-0"><i class="fa fa-play text-[10px]"></i></span>'
   +'<span class="flex-1 min-w-0 grid gap-1"><span class="flex gap-1.5"><input name="vids_title[]" placeholder="Judul video (auto bila kosong)" class="border rounded-lg p-1.5 flex-1 min-w-0"><input type="hidden" name="vids_fetched[]"><button type="button" class="vidFetch border rounded-lg px-2 text-xs font-bold hover:border-emerald-400 whitespace-nowrap" title="Ambil judul otomatis"><i class="fa fa-wand-magic-sparkles"></i></button></span>'
   +'<span class="flex gap-1.5"><input type="file" name="vids_file[]" accept="video/mp4,video/webm,video/ogg" class="border rounded-lg p-1.5 bg-white flex-1 min-w-0 text-[11px]" title="Upload MP4/WebM"><input name="vids_url[]" placeholder="ATAU tautan YouTube/Dailymotion/Vimeo/MP4" class="border rounded-lg p-1.5 bg-white font-mono flex-1 min-w-0"></span></span>'
-  +'<button type="button" class="vidDel w-7 h-7 border rounded-lg bg-white grid place-items-center text-red-600 shrink-0" title="Hapus video ini"><i class="fa fa-trash text-[10px]"></i></button>';
+  +'<button type="button" class="vidFetch w-7 h-7 border rounded-lg bg-white grid place-items-center hover:text-emerald-600" title="Ambil judul otomatis"><i class="fa fa-wand-magic-sparkles text-[10px]"></i></button><button type="button" class="vidDel w-7 h-7 border rounded-lg bg-white grid place-items-center text-red-600" title="Hapus video ini"><i class="fa fa-trash text-[10px]"></i></button>';
   list.appendChild(div);wireVidRow(div);
 });
 function wireVidRow(row){
