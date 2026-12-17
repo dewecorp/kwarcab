@@ -1,4 +1,4 @@
-<?php
+﻿<?php
 $profile = $db->query("SELECT * FROM school_profile LIMIT 1")->fetch() ?: [];
 $postsAll = $db->query("SELECT p.*, c.name cat FROM posts p LEFT JOIN categories c ON c.id=p.category_id WHERE p.status='published' AND p.deleted_at IS NULL ORDER BY published_at DESC")->fetchAll();
 $agendas = $db->query("SELECT * FROM agenda WHERE status='published' AND (event_date>=CURDATE() OR (end_date IS NOT NULL AND end_date>=CURDATE())) ORDER BY event_date ASC")->fetchAll();
@@ -177,7 +177,7 @@ if ($type==='hero'):
   $imgFx = $s['img_fx'] ?? 'none';
   $imgFxCls = in_array($imgFx, ['kenburns','kenburns-rev','zoom-slow','pan-left','pan-right','fade-zoom','float'], true) ? 'imgfx imgfx-'.$imgFx : 'fx-zoomimg';
 ?>
-<section class="mobile-center-section relative overflow-hidden bg-slate-100 dark:bg-slate-950 text-slate-800 dark:text-white <?= $fxCls ?> fx-hero min-h-[78vh] md:min-h-[90vh] flex items-center">
+<section class="mobile-center-section relative overflow-hidden bg-slate-100 dark:bg-slate-950 text-slate-800 dark:text-white <?= $fxCls ?> fx-hero min-h-[420px] md:min-h-[520px] flex items-center">
   <img src="<?= Helper::e($heroImg) ?>" alt="<?= Helper::e(strip_tags($t)) ?>" fetchpriority="high" class="<?= $imgFxCls ?> absolute inset-0 w-full h-full object-cover <?= $hPos==='right'?'object-left':'object-right' ?>" loading="eager">
   
   <?php if ($hPos === 'right'): ?>
@@ -204,7 +204,7 @@ if ($type==='hero'):
         <?= $heroBtnsRenderer($s) ?>
       </div>
     </div>
-  </div>
+    </div>
 </section>
 <?php continue; endif;
 
@@ -215,7 +215,7 @@ if ($type==='carousel'):
   $items = array_slice($myItems, 0, $lim);
   $hPos = in_array($s['align'] ?? 'left', ['left', 'right', 'center'], true) ? $s['align'] : 'left';
 ?>
-<section class="mobile-center-section relative overflow-hidden bg-slate-100 dark:bg-slate-950 text-slate-800 dark:text-white <?= $fxCls ?> min-h-[78vh] md:min-h-[90vh] grid -mt-px" data-carousel>
+<section class="mobile-center-section relative overflow-hidden bg-slate-100 dark:bg-slate-950 text-slate-800 dark:text-white <?= $fxCls ?> min-h-[420px] md:min-h-[520px] grid -mt-px" data-carousel>
 <?php foreach($items as $i=>$sl): 
   $slImg = Helper::cover($sl['image'] ?? '', 'slide-' . ($sl['heading'] ?? $i), 1600, 900);
   $slBtns = [];
@@ -255,7 +255,7 @@ if ($type==='carousel'):
       <?php endif; ?>
     </div>
   </div>
-</div>
+  </div>
 <?php endforeach; ?>
 <button data-prev aria-label="Sebelumnya" class="absolute left-4 top-1/2 -translate-y-1/2 w-11 h-11 rounded-full bg-white/80 hover:bg-white text-slate-800 shadow-md grid place-items-center transition z-10"><i class="fa fa-chevron-left"></i></button>
 <button data-next aria-label="Berikutnya" class="absolute right-4 top-1/2 -translate-y-1/2 w-11 h-11 rounded-full bg-white/80 hover:bg-white text-slate-800 shadow-md grid place-items-center transition z-10"><i class="fa fa-chevron-right"></i></button>
@@ -306,11 +306,11 @@ $fx=$s['effect']??'fade-up'; $fxCls=$fx==='none'?'fx-none':'fx fx-'.$fx;
 <span class="absolute inset-0 bg-gradient-to-t from-slate-950/90 via-slate-900/30 to-transparent"></span>
 <span class="relative p-5 block"><span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-emerald-500 text-white"><?= Helper::e($f['cat']??'Warta') ?></span>
 <span class="block font-extrabold text-white text-xl mt-2"><?= Helper::e($f['title']) ?></span>
-<span class="block text-xs text-slate-300 mt-1"><?= Helper::tgl($f['published_at']??$f['created_at']) ?> • <?= Helper::e(Helper::excerpt($f['excerpt']?:$f['content'],90)) ?></span></span></a>
+<span class="block text-xs text-slate-300 mt-1"><?= Helper::tgl($f['published_at']??$f['created_at']) ?> â€¢ <?= Helper::e(Helper::excerpt($f['excerpt']?:$f['content'],90)) ?></span></span></a>
 <div class="grid gap-3"><?php foreach($rows as $p): $cv=Helper::cover($p['featured_image']??'', 'warta-'.$p['slug'], 400, 260); ?>
 <a href="<?= Helper::url('warta/'.$p['slug']) ?>" class="flex gap-3 rounded-2xl border overflow-hidden bg-white dark:bg-slate-800 card-hover p-2.5">
 <img src="<?= Helper::e($cv) ?>" alt="<?= Helper::e($p['title']) ?>" class="w-28 h-20 rounded-xl object-cover shrink-0" loading="lazy">
-<span class="min-w-0"><span class="block font-bold text-sm line-clamp-2"><?= Helper::e($p['title']) ?></span><span class="block text-[11px] opacity-60 mt-1"><?= Helper::e($f['cat']??$p['cat']??'Warta') ?> • <?= Helper::tgl($p['published_at']??$p['created_at']) ?></span></span></a>
+<span class="min-w-0"><span class="block font-bold text-sm line-clamp-2"><?= Helper::e($p['title']) ?></span><span class="block text-[11px] opacity-60 mt-1"><?= Helper::e($f['cat']??$p['cat']??'Warta') ?> â€¢ <?= Helper::tgl($p['published_at']??$p['created_at']) ?></span></span></a>
 <?php endforeach; ?></div></div>
 <?php elseif($grid==='magazine'): $lead=array_shift($rows); $leadImg=Helper::cover($lead['featured_image']??'', 'warta-'.$lead['slug'], 1000, 700); ?>
 <div class="grid lg:grid-cols-5 gap-4"><a href="<?= Helper::url('warta/'.$lead['slug']) ?>" class="lg:col-span-3 relative min-h-[360px] rounded-3xl overflow-hidden group card-hover"><img src="<?= Helper::e($leadImg) ?>" alt="<?= Helper::e($lead['title']) ?>" class="absolute inset-0 w-full h-full object-cover group-hover:scale-105 transition duration-700"><span class="absolute inset-0 bg-gradient-to-t from-slate-950 via-slate-900/25 to-transparent"></span><span class="absolute bottom-0 p-6 text-white"><span class="text-[10px] font-bold bg-emerald-600 px-2 py-1 rounded-full"><?= Helper::e($lead['cat']??'Warta') ?></span><strong class="block text-2xl md:text-3xl mt-3 leading-tight"><?= Helper::e($lead['title']) ?></strong><small class="block mt-2 text-slate-300"><?= Helper::tgl($lead['published_at']??$lead['created_at']) ?></small></span></a><div class="lg:col-span-2 grid auto-rows-fr gap-4"><?php foreach($rows as $p): $cv=Helper::cover($p['featured_image']??'', 'warta-'.$p['slug'],500,300); ?><a href="<?= Helper::url('warta/'.$p['slug']) ?>" class="flex gap-3 rounded-2xl border bg-white dark:bg-slate-800 p-2.5 card-hover"><img src="<?= Helper::e($cv) ?>" alt="<?= Helper::e($p['title']) ?>" class="w-28 h-24 rounded-xl object-cover"><span class="min-w-0"><small class="text-emerald-600 font-bold"><?= Helper::e($p['cat']??'Warta') ?></small><b class="block line-clamp-2 mt-1"><?= Helper::e($p['title']) ?></b><small class="text-slate-400"><?= Helper::tgl($p['published_at']??$p['created_at']) ?></small></span></a><?php endforeach; ?></div></div>
@@ -326,8 +326,8 @@ $fx=$s['effect']??'fade-up'; $fxCls=$fx==='none'?'fx-none':'fx fx-'.$fx;
 <img src="<?= Helper::e($cv) ?>" alt="<?= Helper::e($p['title']) ?>" class="w-24 h-24 md:w-28 md:h-24 rounded-xl object-cover shrink-0" loading="lazy">
 <span class="min-w-0 flex-1"><span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-emerald-100 dark:bg-emerald-900 text-emerald-700 dark:text-emerald-200"><?= Helper::e($p['cat']??'Warta') ?></span>
 <span class="block font-bold mt-1 line-clamp-2"><?= Helper::e($p['title']) ?></span>
-<span class="block text-xs opacity-60 mt-0.5"><?= Helper::tgl($p['published_at']??$p['created_at']) ?> • <?= Helper::e(Helper::excerpt($p['excerpt']?:$p['content'],80)) ?></span></span>
-<span class="text-emerald-600 font-bold text-sm shrink-0 hidden sm:block">→</span></a>
+<span class="block text-xs opacity-60 mt-0.5"><?= Helper::tgl($p['published_at']??$p['created_at']) ?> â€¢ <?= Helper::e(Helper::excerpt($p['excerpt']?:$p['content'],80)) ?></span></span>
+<span class="text-emerald-600 font-bold text-sm shrink-0 hidden sm:block">â†’</span></a>
 <?php endforeach; ?></div>
 <?php elseif($grid==='overlay'): ?>
 <div class="grid sm:grid-cols-2 <?= count($rows)>3?'lg:grid-cols-4':'md:grid-cols-3' ?> gap-4"><?php foreach($rows as $p): $cv=Helper::cover($p['featured_image']??'', 'warta-'.$p['slug'], 800, 600); ?>
@@ -344,30 +344,30 @@ $fx=$s['effect']??'fade-up'; $fxCls=$fx==='none'?'fx-none':'fx fx-'.$fx;
 <span class="text-xs font-mono text-slate-400 shrink-0"><?= Helper::tgl($p['published_at']??$p['created_at']) ?></span>
 <span class="font-bold flex-1 group-hover:text-emerald-600 transition-colors"><?= Helper::e($p['title']) ?></span>
 <span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-slate-100 dark:bg-slate-700 shrink-0"><?= Helper::e($p['cat']??'Warta') ?></span>
-<span class="text-emerald-600 font-bold group-hover:translate-x-1 transition-transform">→</span></a>
+<span class="text-emerald-600 font-bold group-hover:translate-x-1 transition-transform">â†’</span></a>
 <?php endforeach; ?></div>
 <?php elseif(in_array($grid,['cards-2','cards-3','cards-4','cards-5','cards-6'],true)): $cc=$grid==='cards-2'?'md:grid-cols-2':($grid==='cards-4'?'sm:grid-cols-2 lg:grid-cols-4':($grid==='cards-5'?'grid-cols-2 sm:grid-cols-3 lg:grid-cols-5':($grid==='cards-6'?'grid-cols-2 sm:grid-cols-3 lg:grid-cols-6':'md:grid-cols-3'))); $hh=in_array($grid,['cards-4','cards-5','cards-6'],true)?'h-36':'h-44'; ?>
 <div class="grid <?= $cc ?> gap-4"><?php foreach($rows as $p): $cv=Helper::cover($p['featured_image']??'', 'warta-'.$p['slug'], 800, 500); ?>
 <article class="rounded-2xl border overflow-hidden card-hover bg-white dark:bg-slate-800"><img src="<?= Helper::e($cv) ?>" alt="<?= Helper::e($p['title']) ?>" class="<?= $hh ?> w-full object-cover" loading="lazy">
 <div class="p-4"><span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-emerald-100 dark:bg-emerald-900 text-emerald-700 dark:text-emerald-200"><?= Helper::e($p['cat']??'Warta') ?></span>
-<h3 class="font-bold mt-2 line-clamp-2"><?= Helper::e($p['title']) ?></h3><p class="text-xs opacity-60 mt-1"><?= Helper::tgl($p['published_at']??$p['created_at']) ?></p><a href="<?= Helper::url('warta/'.$p['slug']) ?>" class="text-emerald-600 text-sm font-semibold mt-2 inline-block">Baca →</a></div></article>
+<h3 class="font-bold mt-2 line-clamp-2"><?= Helper::e($p['title']) ?></h3><p class="text-xs opacity-60 mt-1"><?= Helper::tgl($p['published_at']??$p['created_at']) ?></p><a href="<?= Helper::url('warta/'.$p['slug']) ?>" class="text-emerald-600 text-sm font-semibold mt-2 inline-block">Baca â†’</a></div></article>
 <?php endforeach; ?></div>
 <?php else: ?>
 <div class="grid md:grid-cols-3 gap-4"><?php foreach($rows as $p): $cv=Helper::cover($p['featured_image']??'', 'warta-'.$p['slug'], 800, 500); ?>
 <article class="rounded-2xl border overflow-hidden card-hover bg-white dark:bg-slate-800"><img src="<?= Helper::e($cv) ?>" alt="<?= Helper::e($p['title']) ?>" class="h-44 w-full object-cover" loading="lazy">
 <div class="p-4"><span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-emerald-100 dark:bg-emerald-900 text-emerald-700 dark:text-emerald-200"><?= Helper::e($p['cat']??'Warta') ?></span>
-<h3 class="font-bold mt-2 line-clamp-2"><?= Helper::e($p['title']) ?></h3><p class="text-xs opacity-60 mt-1"><?= Helper::tgl($p['published_at']??$p['created_at']) ?></p><a href="<?= Helper::url('warta/'.$p['slug']) ?>" class="text-emerald-600 text-sm font-semibold mt-2 inline-block">Baca →</a></div></article>
+<h3 class="font-bold mt-2 line-clamp-2"><?= Helper::e($p['title']) ?></h3><p class="text-xs opacity-60 mt-1"><?= Helper::tgl($p['published_at']??$p['created_at']) ?></p><a href="<?= Helper::url('warta/'.$p['slug']) ?>" class="text-emerald-600 text-sm font-semibold mt-2 inline-block">Baca â†’</a></div></article>
 <?php endforeach; ?></div>
 <?php endif; ?>
 <?php elseif($type==='agenda'): $rows=array_slice($agendas,0,$lim); $blnA=[1=>'Jan',2=>'Feb',3=>'Mar',4=>'Apr',5=>'Mei',6=>'Jun',7=>'Jul',8=>'Agu',9=>'Sep',10=>'Okt',11=>'Nov',12=>'Des']; $today=date('Y-m-d'); ?>
-<div class="flex flex-wrap items-center justify-between gap-2 mb-3"><div class="flex items-center gap-2"><?php if(empty($s['title'])): ?><h3 class="font-extrabold text-lg text-slate-900 dark:text-slate-100"><i class="fa fa-calendar-days text-violet-500 mr-1.5"></i>Agenda Terdekat</h3><?php endif; ?><span class="text-xs bg-violet-100 dark:bg-violet-900 text-violet-800 dark:text-violet-200 px-2.5 py-0.5 rounded-full font-bold"><?= count($rows) ?> agenda</span></div><a href="<?= Helper::url('agenda') ?>" class="text-xs text-emerald-600 dark:text-emerald-400 font-bold hover:underline">Semua Agenda →</a></div>
+<div class="flex flex-wrap items-center justify-between gap-2 mb-3"><div class="flex items-center gap-2"><?php if(empty($s['title'])): ?><h3 class="font-extrabold text-lg text-slate-900 dark:text-slate-100"><i class="fa fa-calendar-days text-violet-500 mr-1.5"></i>Agenda Terdekat</h3><?php endif; ?><span class="text-xs bg-violet-100 dark:bg-violet-900 text-violet-800 dark:text-violet-200 px-2.5 py-0.5 rounded-full font-bold"><?= count($rows) ?> agenda</span></div><a href="<?= Helper::url('agenda') ?>" class="text-xs text-emerald-600 dark:text-emerald-400 font-bold hover:underline">Semua Agenda â†’</a></div>
 <?php if(!$rows): ?><div class="relative pl-6 md:pl-8"><div class="absolute left-[11px] md:left-[15px] top-2 bottom-2 w-px bg-slate-200 dark:bg-slate-700"></div><div class="relative"><span class="absolute -left-6 md:-left-8 top-5 w-[22px] h-[22px] md:w-[30px] md:h-[30px] rounded-full bg-slate-300 dark:bg-slate-600 border-4 border-white dark:border-slate-950"></span><div class="border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 rounded-2xl px-4 py-4 text-slate-800 dark:text-slate-100"><div class="flex gap-3 items-start"><span class="w-14 shrink-0 text-center bg-slate-50 dark:bg-slate-700 border dark:border-slate-600 rounded-xl py-2"><span class="block text-sm font-extrabold text-violet-600 uppercase leading-tight"><?= $blnA[(int)date('n')] ?></span><span class="block text-[11px] font-bold text-slate-500 mt-0.5"><?= date('Y') ?></span></span><span class="min-w-0 flex-1"><b class="text-base block text-slate-900 dark:text-slate-100">Belum ada agenda</b><span class="text-sm text-slate-500 block mt-1">Agenda akan tampil di sini setelah ditambahkan admin.</span></span></div></div></div></div><?php else: ?><div class="relative pl-6 md:pl-8"><div class="absolute left-[11px] md:left-[15px] top-2 bottom-2 w-px bg-gradient-to-b from-violet-300 via-slate-200 to-slate-200 dark:from-violet-700 dark:via-slate-700 dark:to-slate-700"></div><div class="grid gap-4"><?php foreach($rows as $a): $edEnd=(($a['end_date']??'')!=='')?$a['end_date']:$a['event_date']; $dd=(int)floor((strtotime($a['event_date'])-strtotime($today))/86400); $ddEnd=(int)floor((strtotime($edEnd)-strtotime($today))/86400); $when=$ddEnd<0?'Selesai':(($dd<=0&&$ddEnd>=0)?'Berlangsung':($dd===1?'Besok':($dd<=0?'Hari ini':"H-$dd"))); $dot=!($ddEnd<0)?(($dd<=0&&$ddEnd>=0)?'bg-emerald-500 ring-4 ring-emerald-100 dark:ring-emerald-900':'bg-violet-500 ring-4 ring-violet-100 dark:ring-violet-900'):'bg-slate-400'; ?>
 <article class="relative">
 <span class="absolute -left-6 md:-left-8 top-5 w-[22px] h-[22px] md:w-[30px] md:h-[30px] rounded-full <?= $dot ?> border-4 border-white dark:border-slate-950 shadow-sm"></span>
 <div class="flex gap-3 items-start border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 rounded-2xl px-4 py-4 card-hover text-slate-800 dark:text-slate-100 <?= $ddEnd<0?'opacity-75':'' ?>">
 <span class="w-14 shrink-0 text-center bg-slate-50 dark:bg-slate-700 border dark:border-slate-600 rounded-xl py-2"><span class="block text-2xl font-extrabold text-violet-600 leading-none"><?= date('d',strtotime($a['event_date'])) ?></span><span class="block text-[10px] font-bold text-slate-500 uppercase mt-1"><?= $blnA[(int)date('n',strtotime($a['event_date']))] ?></span></span>
 <span class="min-w-0 flex-1"><b class="text-base md:text-lg block truncate text-slate-900 dark:text-slate-100"><?= Helper::e($a['title']) ?></b>
-<span class="text-xs md:text-sm text-slate-500 block mt-1"><i class="fa fa-calendar-day mr-1 text-violet-500"></i><?= Helper::tgl($a['event_date']) ?><?= ($edEnd!==$a['event_date'])?' – '.Helper::tgl($edEnd):'' ?> • <i class="fa fa-location-dot mr-1 text-violet-500"></i><?= Helper::e($a['location']?:'Lokasi TBD') ?><?php if(!empty($a['start_time'])): ?> • <i class="fa fa-clock mr-1 text-violet-500"></i><?= Helper::e($a['start_time']) ?><?php endif; ?></span>
+<span class="text-xs md:text-sm text-slate-500 block mt-1"><i class="fa fa-calendar-day mr-1 text-violet-500"></i><?= Helper::tgl($a['event_date']) ?><?= ($edEnd!==$a['event_date'])?' â€“ '.Helper::tgl($edEnd):'' ?> â€¢ <i class="fa fa-location-dot mr-1 text-violet-500"></i><?= Helper::e($a['location']?:'Lokasi TBD') ?><?php if(!empty($a['start_time'])): ?> â€¢ <i class="fa fa-clock mr-1 text-violet-500"></i><?= Helper::e($a['start_time']) ?><?php endif; ?></span>
 <?php if(!empty($a['description'])): ?><span class="text-sm text-slate-500 block truncate mt-1"><?= Helper::e($a['description']) ?></span><?php endif; ?></span>
 <span class="text-[10px] font-extrabold px-2.5 py-1 rounded-full shrink-0 <?= $ddEnd<0?'bg-slate-200 dark:bg-slate-700 text-slate-600 dark:text-slate-300':(($dd<=0&&$ddEnd>=0)?'bg-emerald-100 dark:bg-emerald-900 text-emerald-700 dark:text-emerald-200':($dd===0?'bg-red-500 text-white animate-pulse':'bg-violet-100 dark:bg-violet-900 text-violet-700 dark:text-violet-200')) ?>"><?= $when ?></span>
 </div>
@@ -408,8 +408,8 @@ $pColor = (is_array($bjP) && !empty($bjP['card_color'])) ? $bjP['card_color'] : 
 $pCustom = (is_array($bjP) && !empty($bjP['card_color_custom'])) ? $bjP['card_color_custom'] : Database::setting('prestasi_card_custom', '');
 $pSt = Helper::prestasiCardStyle($pColor, $pCustom);
 ?>
-<div class="flex flex-wrap items-center justify-between gap-2 mb-4"><div class="flex items-center gap-2"><?php if(empty($s['title'])): ?><h3 class="font-extrabold text-lg text-slate-900 dark:text-slate-100"><i class="fa fa-trophy mr-1.5" style="<?= $pSt['title_icon_style'] ?>"></i>Prestasi</h3><?php endif; ?><span class="text-xs px-2.5 py-1 rounded-full font-bold <?= $pSt['count_pill_cls'] ?>" style="<?= $pSt['count_pill_style'] ?>"><?= count($rows) ?> prestasi</span></div><a href="<?= Helper::url('prestasi') ?>" class="text-xs text-emerald-600 dark:text-emerald-400 font-bold hover:underline">Semua Prestasi →</a></div>
-<?php if(!$rows): ?><div class="text-center border border-dashed rounded-2xl p-8"><span class="w-12 h-12 rounded-2xl bg-amber-100 dark:bg-amber-900 grid place-items-center mx-auto text-xl">🏆</span><p class="font-bold mt-2 text-sm text-slate-900 dark:text-slate-100">Belum ada prestasi</p><p class="text-xs opacity-60">Prestasi tampil di sini setelah ditambah admin.</p></div><?php else: ?><div class="grid <?= $presCols ?> gap-4"><?php foreach($rows as $r): ?>
+<div class="flex flex-wrap items-center justify-between gap-2 mb-4"><div class="flex items-center gap-2"><?php if(empty($s['title'])): ?><h3 class="font-extrabold text-lg text-slate-900 dark:text-slate-100"><i class="fa fa-trophy mr-1.5" style="<?= $pSt['title_icon_style'] ?>"></i>Prestasi</h3><?php endif; ?><span class="text-xs px-2.5 py-1 rounded-full font-bold <?= $pSt['count_pill_cls'] ?>" style="<?= $pSt['count_pill_style'] ?>"><?= count($rows) ?> prestasi</span></div><a href="<?= Helper::url('prestasi') ?>" class="text-xs text-emerald-600 dark:text-emerald-400 font-bold hover:underline">Semua Prestasi â†’</a></div>
+<?php if(!$rows): ?><div class="text-center border border-dashed rounded-2xl p-8"><span class="w-12 h-12 rounded-2xl bg-amber-100 dark:bg-amber-900 grid place-items-center mx-auto text-xl">ðŸ†</span><p class="font-bold mt-2 text-sm text-slate-900 dark:text-slate-100">Belum ada prestasi</p><p class="text-xs opacity-60">Prestasi tampil di sini setelah ditambah admin.</p></div><?php else: ?><div class="grid <?= $presCols ?> gap-4"><?php foreach($rows as $r): ?>
 <article class="rounded-2xl overflow-hidden border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 card-hover flex flex-col text-slate-800 dark:text-slate-100">
 <div class="<?= $pSt['header_cls'] ?> p-4 flex items-center gap-3" style="<?= $pSt['header_style'] ?>">
 <span class="w-11 h-11 rounded-xl bg-white/25 grid place-items-center text-white text-xl shrink-0"><i class="fa fa-trophy"></i></span>
