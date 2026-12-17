@@ -82,7 +82,7 @@ if (trim($mainSrc) === '') {
 }
 if (trim($mainSrc) === '') $mainSrc = Helper::cover('', 'warta-'.$p['slug'], 1200, 630);
 ?>
-<img src="<?= Helper::e($mainSrc) ?>" alt="<?= Helper::e($p['title']) ?>" class="rounded-2xl w-full aspect-[16/9] object-cover" loading="lazy">
+<img src="<?= Helper::e($mainSrc) ?>" alt="<?= Helper::e($p['title']) ?>" class="rounded-2xl w-full h-auto" loading="lazy">
 <?php
 $webName = Database::setting('school_name', 'Kwarcab Jepara');
 $rawContent = (string)($p['content'] ?? '');
