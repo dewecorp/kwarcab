@@ -120,8 +120,8 @@ final class Helper {
         return mb_strlen($t) > $len ? mb_substr($t, 0, $len) . '...' : $t;
     }
     public static function tgl(string $d): string {
-        $b = ['Jan'=>'Jan','Feb'=>'Feb','Mar'=>'Mar','Apr'=>'Apr','May'=>'Mei','Jun'=>'Jun','Jul'=>'Jul','Aug'=>'Agu','Sep'=>'Sep','Oct'=>'Okt','Nov'=>'Nov','Dec'=>'Des'];
-        return strtr(date('d M Y', strtotime($d)), $b);
+        $b = ['January'=>'Januari','February'=>'Februari','March'=>'Maret','April'=>'April','May'=>'Mei','June'=>'Juni','July'=>'Juli','August'=>'Agustus','September'=>'September','October'=>'Oktober','November'=>'November','December'=>'Desember'];
+        return strtr(date('d F Y', strtotime($d)), $b);
     }
     public static function pageDate(string $table = '', string $dateCol = 'updated_at'): string {
         if ($table !== '') {
