@@ -62,7 +62,7 @@ $cur = Router::uri();
 ?>
 <div class="bg-emerald-700 text-white text-xs block"><div class="max-w-7xl mx-auto px-4 py-1.5 flex justify-between items-center gap-2">
 <div class="flex gap-3 min-w-0 items-center flex-wrap"><span class="shrink-0"><i class="fa fa-calendar-day mr-1"></i><span data-clock-date><?= Helper::tgl(date('Y-m-d')) ?></span> • <span data-clock-time class="font-mono font-bold"><?= date('H:i:s') ?></span></span><span class="hidden sm:inline truncate"><i class="fa fa-location-dot mr-1"></i><?= Helper::e($top_addr) ?></span><span class="hidden md:inline"><i class="fa fa-phone mr-1"></i><?= Helper::e($top_phone) ?></span><span class="hidden xl:inline"><i class="fa fa-envelope mr-1"></i><?= Helper::e($top_email) ?></span></div>
-<div class="flex gap-3 shrink-0"><a href="#" aria-label="Facebook"><i class="fab fa-facebook"></i></a><a href="#" aria-label="Instagram"><i class="fab fa-instagram"></i></a><a href="#" aria-label="Youtube"><i class="fab fa-youtube"></i></a></div>
+<div class="flex gap-3 shrink-0"><?php foreach(['facebook'=>'fa-facebook-f','instagram'=>'fa-instagram','youtube'=>'fa-youtube','tiktok'=>'fa-tiktok'] as $sn=>$si): $su=Database::setting($sn,''); if(!$su) continue; ?><a href="<?= Helper::e($su) ?>" target="_blank" rel="noopener noreferrer" aria-label="<?= ucfirst($sn) ?>"><i class="fab <?= $si ?>"></i></a><?php endforeach; ?></div>
 </div></div>
 <header id="mainNav" class="sticky top-0 z-50 bg-white/90 dark:bg-slate-900/90 backdrop-blur border-b-0 transition">
 <div class="max-w-7xl mx-auto px-4 py-3 flex items-center justify-between gap-3">
